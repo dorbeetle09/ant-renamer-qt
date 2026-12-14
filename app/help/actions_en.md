@@ -1,6 +1,6 @@
 # Actions page
 
-This page displays the actions that can be applied to the files. Choose an action in the list on the left, set its parameters on the right, then click ![Add to batch](img/batchadd.png) "Add to batch" (Ctrl+F2) to put it in the [batch](batch_en.md). Several actions can be stacked: they are applied one after the other, in the order of the batch. The batch can also be empty: in that case the action currently displayed is the one that is applied (and previewed).
+This page displays the actions that can be applied to the files. Choose an action in the list on the left, set its parameters on the right, then click ![Add to batch](img/batchadd.png) "Add to batch" (Ctrl+F2) to put it in the [batch](batch_en.md). Several actions can be stacked: they are applied one after the other, in the order of the batch. Under the settings of each action, the **Presets** field lets you keep them under a name: type a name, click "Save"; choose a name in the list to get the settings back, "Delete" removes it. The program brings ready-made presets for the usual jobs (spaces to underscores, numbering, date in front, EXIF names, regular expressions for the common cleanups...); they are marked with a star in the list, and one of yours with the same name replaces them. (The multiple string replacement has its own "Predefined sets".) The batch can also be empty: in that case the action currently displayed is the one that is applied (and previewed).
 
 ![Actions page](img/actions_page_en.png)
 
@@ -70,7 +70,7 @@ With the "Use wildcards" option, `*` in the search field stands for any text (ev
 
 ## Multiple string replacement {#multstrrepl}
 
-You can enter here multiple strings to replace. The left column contain the strings to search in names, the right column contains the text to put instead (which can be an empty string). The replacements are done line after line, from the top to the bottom of the table. The options **Include extension in search** (off by default) and **Case sensitive** (on by default) apply to the whole table.
+You can enter here multiple strings to replace. The left column contain the strings to search in names, the right column contains the text to put instead (which can be an empty string). The replacements are done line after line, from the top to the bottom of the table. The options **Include extension in search** (off by default) and **Case sensitive** (on by default) apply to the whole table. The option **Repair names written in UTF-8 but read as ISO-8859-1** (off by default) fixes names such as `CafÃ©` (back to `Café`), a typical result of a trip between Linux and Windows. It is done before the table, and a name that is not such a mistake is left alone, so you do not need a table of replacements for it.
 
 It can be used for single characters replacement, like replacing all accented characters by their latin equivalent (a set called "Remove west-european accents" is provided), or to replace whole strings, of different lengths.
 
@@ -127,6 +127,8 @@ For example, if you want to call your images "File 0001.jpg", "File 0002.jpg", e
 See the ["Formatting"](format_en.md) page for more information about masks and tags.
 
 "Start at" is the number to give to the first file (it can be negative). "Number of digits" represent the minimum number of digits to write (if the current number as less digits, zeroes will be added in front of it; put this field at 1 if you do not want to insert zeroes in front of numbers). "Increment" is the amount added for each file (it can be negative). The numbers follow the order of the Files list: sort the list first if you want another order.
+
+"Number as" chooses between digits and letters, like the columns of a spreadsheet: `A`, `B`... `Z`, then `AA`, `AB`... (capital or lower case). The first letter is the "Start at" value as a number: 1 gives `A`, 27 gives `AA`. "Number of digits" does not apply to letters, and a value below 1 gives no letter at all.
 
 If the files are grouped by folders (i.e. the primary sort is the folder name, so the folders' contents are not mixed in the list) you can use the option "Go back to start value...". It will restart at the "Start at" value when the current file is in another folder than the previous one. This allows to make same kind of enumeration in lots of folders without having to do the operation for each folder separately.
 
@@ -228,6 +230,9 @@ The `%random%` tag will put a random string, generated according to one of these
 - **Random number (8 digits)** : Generates 8 digits randomly.
 - **Windows tick count** : This is not really a random number, it is a counter of milliseconds (the 32 low bits of the clock), so these numbers are sequential. The program waits a few milliseconds between two files to give each of them its own value. The name of this option comes from the original program.
 - **GUID** : These special strings are very long identifiers, designed to be unique. You can be sure that you will never get two identical GUID. The only downside is that they do not look very good, e.g. "{FC7F6B42-A25A-47B1-96A7-52A12BC36A02}" (curly braces included, so do not forget that the "{" and "}" characters are allowed in file names).
+- **Characters drawn from a set** : draws the number of characters you ask for (1 to 64) among the sets you tick: digits, lower case letters, capital letters, and any other characters you type in "Other characters". "Leave out look-alike characters" removes `0 O o 1 l I`, handy for names that someone has to read or type. "Text before" and "Text after" are put around the drawn characters.
+
+Whatever the option, a random name is never given twice in a run, even to files of different folders: if it happens, another one is drawn, and with this last option the name gets one character longer when the chosen set is nearly used up.
 
 ## Change case {#case}
 

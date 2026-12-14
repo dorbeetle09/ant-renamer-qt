@@ -51,22 +51,22 @@
 
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/morfredus/ant-renamer-qt/v3.4.0/docs/screenshots/English/modern-ui-dark-single-screen-bands.png</image>
-      <image xml:lang="fr">https://raw.githubusercontent.com/morfredus/ant-renamer-qt/v3.4.0/docs/screenshots/French/modern-ui-dark-single-screen-bands.png</image>
+      <image>https://raw.githubusercontent.com/morfredus/ant-renamer-qt/v3.5.0/docs/screenshots/English/modern-ui-dark-single-screen-bands.png</image>
+      <image xml:lang="fr">https://raw.githubusercontent.com/morfredus/ant-renamer-qt/v3.5.0/docs/screenshots/French/modern-ui-dark-single-screen-bands.png</image>
       <caption>The modern layout: files, actions and log on one screen - dark mode</caption>
       <caption xml:lang="fr">Interface moderne : fichiers, actions et journal sur un seul écran - thème sombre</caption>
     </screenshot>
 
     <screenshot>
-      <image>https://raw.githubusercontent.com/morfredus/ant-renamer-qt/v3.4.0/docs/screenshots/English/modern-ui-light-single-screen-bands.png</image>
-      <image xml:lang="fr">https://raw.githubusercontent.com/morfredus/ant-renamer-qt/v3.4.0/docs/screenshots/French/modern-ui-light-single-screen-bands.png</image>
+      <image>https://raw.githubusercontent.com/morfredus/ant-renamer-qt/v3.5.0/docs/screenshots/English/modern-ui-light-single-screen-bands.png</image>
+      <image xml:lang="fr">https://raw.githubusercontent.com/morfredus/ant-renamer-qt/v3.5.0/docs/screenshots/French/modern-ui-light-single-screen-bands.png</image>
       <caption>The modern layout: files, actions and log on one screen - light mode</caption>
       <caption xml:lang="fr">Interface moderne : fichiers, actions et journal sur un seul écran - thème clair</caption>
     </screenshot>
 
     <screenshot>
-      <image>https://raw.githubusercontent.com/morfredus/ant-renamer-qt/v3.4.0/docs/screenshots/English/options-light.png</image>
-      <image xml:lang="fr">https://raw.githubusercontent.com/morfredus/ant-renamer-qt/v3.4.0/docs/screenshots/French/options-light.png</image>
+      <image>https://raw.githubusercontent.com/morfredus/ant-renamer-qt/v3.5.0/docs/screenshots/English/options-light.png</image>
+      <image xml:lang="fr">https://raw.githubusercontent.com/morfredus/ant-renamer-qt/v3.5.0/docs/screenshots/French/options-light.png</image>
       <caption>Options panel - light mode</caption>
       <caption xml:lang="fr">Panneau des options - thème clair</caption>
     </screenshot>
@@ -84,6 +84,27 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.5.0" date="2026-12-14">
+      <description>
+        <p>Reusing and fixing names:</p>
+        <ul>
+          <li>Presets for every action: name the settings, pick them later; about thirty ready-made ones come with the program.</li>
+          <li>New mask tags for the size and the checksum of a file (CRC32, MD5, SHA-1).</li>
+          <li>Repair of badly encoded names, enumeration by letters, random names from chosen characters.</li>
+          <li>The font and size chosen in the options apply to the whole window at start-up.</li>
+        </ul>
+
+        <p xml:lang="fr">Réutiliser et corriger les noms :</p>
+        <ul>
+          <li xml:lang="fr">Préréglages pour toutes les opérations : donnez un nom aux réglages, retrouvez-les ensuite ; une trentaine de préréglages sont fournis.</li>
+          <li xml:lang="fr">Nouvelles balises de masque pour la taille et la somme de contrôle d'un fichier (CRC32, MD5, SHA-1).</li>
+          <li xml:lang="fr">Réparation des noms mal encodés, énumération par lettres, noms aléatoires à partir de caractères choisis.</li>
+          <li xml:lang="fr">La police et la taille choisies dans les options s'appliquent à toute la fenêtre au démarrage.</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/morfredus/ant-renamer-qt/releases/tag/v3.5.0</url>
+    </release>
+
     <release version="3.4.0" date="2026-12-02">
       <description>
         <p>Choosing the files:</p>

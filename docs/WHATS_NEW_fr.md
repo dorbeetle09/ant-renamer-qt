@@ -4,7 +4,36 @@
 Pour le détail technique : [CHANGELOG](../CHANGELOG.md). Pour le chemin parcouru depuis le programme d'origine (ce qui est
 conservé, les différences voulues, ce qui a été ajouté) : [PRESENTATION_fr.md](PRESENTATION_fr.md).
 
-Version courante : **3.5.0-beta.1**.
+Version courante : **3.5.0**.
+
+## 3.5.0
+
+| Nouveauté | Depuis |
+|---|---|
+| **Version finale** : tout ce qu'ont apporté les 3.5.0-beta.1 à beta.4 (préréglages pour toutes les opérations, balises de masque `%size%`, `%crc32%`, `%md5%`, `%sha1%`, réparation des noms mal encodés, énumération par lettres, noms aléatoires à partir de caractères choisis, police et taille des options appliquées au démarrage, paquet Linux ARM64 construit sur une machine ARM64). | 3.5.0 |
+
+## 3.5.0-beta.4
+
+| Nouveauté | Depuis |
+|---|---|
+| **Corrigé** : la police et la taille choisies dans les options (Options > Affichage) s'appliquent maintenant à toute la fenêtre au démarrage du programme (barres d'outils, onglets, listes), et plus seulement après un changement de thème. Signalé par @RobyOne77 (#90). | 3.5.0-beta.4 |
+
+## 3.5.0-beta.3
+
+| Nouveauté | Depuis |
+|---|---|
+| **Aide** : les pages des tags EPUB et MP3 préviennent qu'un nom de fichier est limité en octets, pas en caractères (255 octets sur la plupart des systèmes de fichiers Linux, 3 octets par caractère chinois, japonais ou coréen), et montrent comment vérifier les noms avant un gros lot. Rien d'autre ne change dans le programme. | 3.5.0-beta.3 |
+
+## 3.5.0-beta.2
+
+| Nouveauté | Depuis |
+|---|---|
+| **Préréglages pour toutes les opérations** : nommez les réglages d'une opération (« Photos : date + compteur »), retrouvez-les ensuite dans la liste sous les réglages. Une trentaine de préréglages tout faits sont fournis, tirés des recettes (espaces en soulignés, numérotation, date devant, noms EXIF, expressions régulières pour les nettoyages courants...). | 3.5.0-beta.2 |
+| **Balises de masque** `%size%` (taille en octets) et `%crc32%`, `%md5%`, `%sha1%` (somme de contrôle du contenu). | 3.5.0-beta.2 |
+| **Réparer les noms mal encodés** (`CafÃ©` devient `Café`) : option du remplacement de chaînes multiples. | 3.5.0-beta.2 |
+| **Énumération par lettres** (`A`...`Z`, `AA`, `AB`...). | 3.5.0-beta.2 |
+| **Noms aléatoires avec des caractères choisis** (chiffres, minuscules, majuscules, les vôtres, sans les caractères qui se ressemblent, longueur, préfixe, suffixe) ; un nom aléatoire n'est jamais donné deux fois dans un lot, même dans des dossiers différents. | 3.5.0-beta.2 |
+| Mode portable : le fichier de verrou de l'instance unique reste dans le dossier du programme ; aucun menu contextuel de l'Explorateur ne peut être ajouté. | 3.5.0-beta.2 |
 
 ## 3.5.0-beta.1
 

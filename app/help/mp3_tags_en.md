@@ -28,6 +28,7 @@ When both exist, the v2 value is used and v1 only fills what v2 does not have. A
 - **Track.** "3/12" gives `3`. The option "Two-digit track number" of the action adds a zero in front of a one-digit number ("3" becomes "03"), so that the files sort in the album order. A file without a track number gives an empty text.
 - **Genre.** v2 numeric codes such as `(17)` are replaced by the name of the genre ("Rock").
 - **Forbidden characters.** A tag can contain any character, so the values are cleaned like every file name: quotation marks (") become apostrophes ('), question marks become a dot, and `\ / : * < > |` and the control characters become a dash.
+- **Length of the name, in bytes.** On Linux most file systems refuse a name longer than 255 **bytes**, not characters. A title in Chinese, Japanese or Korean takes 3 bytes per character. The preview shows such a name without a warning, and the rename of that file then fails at the destination. Before a big batch with titles in several languages, refresh the preview and use Export preview... → Text file, new names only (.txt) to check the length of the longest names. The limit depends on the destination (it is not a Windows rule).
 - **Other formats.** Only MP3 files are read: FLAC, OGG, M4A... are not.
 
 ## Examples

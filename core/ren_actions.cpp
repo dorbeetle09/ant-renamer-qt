@@ -5,6 +5,7 @@
 #include "ren_path.h"
 
 #include <QCollator>
+#include <QCryptographicHash>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -20,6 +21,7 @@
 #include <QXmlStreamReader>
 
 #include <algorithm>
+#include <array>
 #include <climits>
 
 using namespace Qt::StringLiterals;
@@ -157,6 +159,61 @@ QString expandTemplate(const QString& t, const QRegularExpressionMatch& m) {
     return out;
 }
 
+// Size or checksum of the file; empty for a folder or an unreadable file. The file is read only when the tag is used.
+QString fileTagValue(const QString& tag, const QString& path) {
+    QFile f(path);
+    if (QFileInfo(path).isDir() || !f.open(QIODevice::ReadOnly)) {
+        return {};
+    }
+    if (tag == u"size") {
+        return QString::number(f.size());
+    }
+    if (tag == u"crc32") {
+        static const auto table = [] {
+            std::array<quint32, 256> t{};
+            for (quint32 i = 0; i < 256; ++i) {
+                quint32 c = i;
+                for (int k = 0; k < 8; ++k) {
+                    c = c & 1 ? 0xEDB88320u ^ (c >> 1) : c >> 1;
+                }
+                t[i] = c;
+            }
+            return t;
+        }();
+        quint32 crc = 0xFFFFFFFFu;
+        while (!f.atEnd()) {
+            for (const char b : f.read(1 << 16)) {
+                crc = table[(crc ^ quint8(b)) & 0xFF] ^ (crc >> 8);
+            }
+        }
+        return QString::number(~crc, 16).rightJustified(8, u'0');
+    }
+    QCryptographicHash h(tag == u"md5" ? QCryptographicHash::Md5 : QCryptographicHash::Sha1);
+    return h.addData(&f) ? QString::fromLatin1(h.result().toHex()) : QString();
+}
+
+// A name whose UTF-8 bytes were read as ISO-8859-1 ("CafÃ©" -> "Café"). A name that does not round-trip (a real "é" in
+// Latin-1 is not valid UTF-8, a character above U+00FF cannot come from Latin-1) is returned as it is.
+QString repairUtf8(const QString& s) {
+    for (const QChar c : s) {
+        if (c.unicode() > 0xFF) {
+            return s;
+        }
+    }
+    const QByteArray bytes = s.toLatin1();
+    const QString r = QString::fromUtf8(bytes);
+    return r.toUtf8() == bytes ? r : s;  // the round trip fails on bytes that are not valid UTF-8
+}
+
+// Number as letters, like the columns of a spreadsheet: 1 = A, 26 = Z, 27 = AA, 28 = AB. Below 1 there is no letter: "".
+QString letterNum(int v, bool upper) {
+    QString r;
+    for (qint64 n = v; n > 0; n = (n - 1) / 26) {
+        r.prepend(QChar(char16_t((upper ? u'A' : u'a') + (n - 1) % 26)));
+    }
+    return r;
+}
+
 struct A {
     const char* key;
     QString val;
@@ -251,6 +308,10 @@ bool Action::getTag(const QString& tag, QString& value) {
             }
             value = extractFileName(cur);
         }
+        return true;
+    }
+    if (tag == u"size" || tag == u"crc32" || tag == u"md5" || tag == u"sha1") {
+        value = fileTagValue(tag, sourcePath());
         return true;
     }
     if (tag.startsWith(u"count")) {
@@ -673,6 +734,9 @@ QString ActionMultstrRepl::description() const {
     if (caseSens) {
         r += tr(", case-sensitive");
     }
+    if (repairEncoding) {
+        r += tr(", repair UTF-8 names read as ISO-8859-1");
+    }
     return r;
 }
 QString ActionMultstrRepl::makeNewName(const QString& fn, bool isFolder) {
@@ -683,6 +747,9 @@ QString ActionMultstrRepl::makeNewName(const QString& fn, bool isFolder) {
         r = changeFileExt(r, QString());
     }
     const auto cs = caseSens ? Qt::CaseSensitive : Qt::CaseInsensitive;
+    if (repairEncoding) {
+        r = repairUtf8(r);
+    }
     for (const QString& line : splitLines(setChars)) {
         int tab = line.indexOf(u'\t');
         const QString src = tab < 0 ? QString() : line.left(tab);
@@ -697,7 +764,7 @@ QString ActionMultstrRepl::makeNewName(const QString& fn, bool isFolder) {
     return r;
 }
 void ActionMultstrRepl::save(QXmlStreamWriter& w) const {
-    begin(w, "MultstrRepl", {{"SetName", setName}, {"IncludeExt", includeExt}, {"CaseSensitive", caseSens}});
+    begin(w, "MultstrRepl", {{"SetName", setName}, {"IncludeExt", includeExt}, {"CaseSensitive", caseSens}, {"RepairEncoding", repairEncoding}});
     cdataChild(w, "SetChars", setChars);
     w.writeEndElement();
 }
@@ -705,6 +772,7 @@ void ActionMultstrRepl::load(const XmlElem& e) {
     setName = e.str("SetName", QString());
     includeExt = e.flag("IncludeExt", false);
     caseSens = e.flag("CaseSensitive", true);
+    repairEncoding = e.flag("RepairEncoding", false);
     setChars = e.childText.value("SetChars");
 }
 
@@ -877,7 +945,7 @@ QString ActionEnum::description() const {
 }
 bool ActionEnum::getTag(const QString& tag, QString& value) {
     if (tag == u"num") {
-        value = padNum(counter_.cur, digits);
+        value = numStyle == 0 ? padNum(counter_.cur, digits) : letterNum(counter_.cur, numStyle == 1);
         return true;
     }
     return Action::getTag(tag, value);
@@ -897,7 +965,8 @@ void ActionEnum::save(QXmlStreamWriter& w) const {
            {"Digits", digits},
            {"Incr", increment},
            {"Restart", restart},
-           {"SharePairs", sharePairs}});
+           {"SharePairs", sharePairs},
+           {"Style", numStyle}});
     w.writeEndElement();
 }
 void ActionEnum::load(const XmlElem& e) {
@@ -907,6 +976,7 @@ void ActionEnum::load(const XmlElem& e) {
     increment = qBound(-999999, e.num("Incr", 1), 999999);
     restart = e.flag("Restart", false);
     sharePairs = e.flag("SharePairs", false);
+    numStyle = qBound(0, e.num("Style", 0), 2);
 }
 
 // A name with no letter or digit once the extension is left out ("- .epub", " - .mp3"): the file has none of the tags the
@@ -1045,8 +1115,39 @@ QString ActionRandom::description() const {
         case 2:
             r += tr(", using GUIDs");
             break;
+        case 3:
+            r += tr(", %1 characters drawn from a chosen set").arg(length);
+            break;
         default:
             break;
+    }
+    return r;
+}
+// Characters method 3 draws from; the look-alikes (0 O o 1 l I) can be left out. Digits only if nothing else is chosen.
+QString ActionRandom::pool() const {
+    QString p;
+    if (useDigits) {
+        p += u"0123456789"_s;
+    }
+    if (useLower) {
+        p += u"abcdefghijklmnopqrstuvwxyz"_s;
+    }
+    if (useUpper) {
+        p += u"ABCDEFGHIJKLMNOPQRSTUVWXYZ"_s;
+    }
+    QString out;
+    for (const QChar c : p + custom) {
+        if (!out.contains(c) && !(noLookalike && u"0Oo1lI"_s.contains(c))) {
+            out += c;
+        }
+    }
+    return out.isEmpty() ? u"0123456789"_s : out;
+}
+QString ActionRandom::draw(int len) const {
+    const QString p = pool();
+    QString r;
+    for (int i = 0; i < len; ++i) {
+        r += p[QRandomGenerator::global()->bounded(int(p.size()))];
     }
     return r;
 }
@@ -1054,33 +1155,65 @@ bool ActionRandom::getTag(const QString& tag, QString& v) {
     if (tag != u"random") {
         return Action::getTag(tag, v);
     }
-    switch (method) {
-        case 0:
-            v = padNum(QRandomGenerator::global()->bounded(100000000), 8);
-            break;
-        case 1:
-            v = QString::number(tickCount());
-            QThread::msleep(10);
-            break;
-        case 2:
-            v = QUuid::createUuid().toString().toUpper();
-            break;
-        default:
-            v.clear();
+    int len = qBound(1, length, 64);
+    for (int tries = 1;; ++tries) {
+        switch (method) {
+            case 0:
+                v = padNum(QRandomGenerator::global()->bounded(100000000), 8);
+                break;
+            case 1:
+                v = QString::number(tickCount());
+                QThread::msleep(10);
+                break;
+            case 2:
+                v = QUuid::createUuid().toString().toUpper();
+                break;
+            case 3:
+                v = draw(len);
+                break;
+            default:
+                v.clear();
+        }
+        v = prefix + v + suffix;
+        if (used_.contains(v.toLower())) {
+            if (method == 3 && tries % 20 == 0 && len < 64) {
+                ++len;  // the set is nearly used up at this length: a longer name always exists
+            }
+            continue;
+        }
+        used_.insert(v.toLower());
+        return true;
     }
-    return true;
 }
 QString ActionRandom::makeNewName(const QString& fn, bool isFolder) {
     Action::makeNewName(fn, isFolder);
     return advancedFormat(mask, [this](auto& t, auto& v) { return getTag(t, v); });
 }
 void ActionRandom::save(QXmlStreamWriter& w) const {
-    begin(w, "Random", {{"Mask", mask}, {"Method", method}});
+    begin(w, "Random",
+          {{"Mask", mask},
+           {"Method", method},
+           {"Digits", useDigits},
+           {"Lower", useLower},
+           {"Upper", useUpper},
+           {"NoLookalike", noLookalike},
+           {"Custom", custom},
+           {"Length", length},
+           {"Prefix", prefix},
+           {"Suffix", suffix}});
     w.writeEndElement();
 }
 void ActionRandom::load(const XmlElem& e) {
     mask = e.str("Mask", "%random%%ext%");
-    method = qBound(0, e.num("Method", 0), 2);
+    method = qBound(0, e.num("Method", 0), 3);
+    useDigits = e.flag("Digits", true);
+    useLower = e.flag("Lower", false);
+    useUpper = e.flag("Upper", false);
+    noLookalike = e.flag("NoLookalike", false);
+    custom = e.str("Custom", QString());
+    length = qBound(1, e.num("Length", 8), 64);
+    prefix = e.str("Prefix", QString());
+    suffix = e.str("Suffix", QString());
 }
 
 // --- Case ---

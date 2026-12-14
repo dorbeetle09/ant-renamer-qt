@@ -8,12 +8,70 @@ C++/Qt 6 port and Linux port: Frédéric Biron ([morfredus](https://github.com/m
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-14
+
+Final version of 3.5.0. Everything the four betas brought (3.5.0-beta.1 to beta.4, below): presets for every action, the mask tags `%size%`, `%crc32%`, `%md5%`, `%sha1%`, the repair of badly encoded names, enumeration by letters, random names from chosen characters, portable mode fixes, the Linux ARM64 package built by the continuous integration, and the font and size of the options applied to the whole window at start-up.
+
+### Changed
+
+- `README` (EN, FR): the Download section lists the official channels (GitHub Releases, Flathub, and now the Microsoft Store, MSIX package signed by Microsoft) and the ALT Linux package, made by the distribution, which follows the final versions; the link to the personal openSUSE Build Service project (Fedora) is removed.
+- Flatpak MetaInfo: release 3.5.0 dated 2026-12-14, with its description, and the screenshot links pinned to the tag `v3.5.0`.
+- `README` (EN, FR): winget added to the Download section (`winget install morfredus.AntRenamerQt`, package merged on 2026-12-13, 3.4.0 tried by hand).
+
+### Documentation
+
+- About screenshots (English and French, light and dark) remade with version 3.5.0.
+- `TESTED_PLATFORMS` (EN, FR): 3.5.0-beta.4 tried by hand on Windows 11 Home (setup downloaded from the release: font at start-up and on the fly, renaming, undo, history) and on Linux Mint (`.deb` and AppImage).
+
+## [3.5.0-beta.4] - 2026-12-07
+
+Fourth beta of 3.5.0: one fix, the font and size chosen in the options now apply to the whole window at start-up.
+
 ### Fixed
 
+- The font and size chosen in the options are applied at start-up to the whole window (toolbars, tabs, lists), not only after a theme switch. The window was made with the default font and handed it to its children; the options are now loaded and the font applied before the window exists (`main.cpp`). Reported by @RobyOne77 (#90).
+- Changing the font size in the options now updates the open window at once (toolbars, tabs, lists): the style sheet is set again when the font changes, as for the theme. Before, the new size only showed after a restart.
+
+### Documentation
+
+- About screenshots (English and French, light and dark) remade with version 3.5.0.
+- `docs/TODO` (EN, FR): names too long for the destination (#88) split in two lots for 3.6.0 (warning and clear message first, shortening chosen by the user after), with the estimate.
+- `docs/TODO` (EN, FR): portable zip that does not overwrite the user's settings (no `.ini` in the zip, another portable signal, backup of the `.ini` before it is rewritten) planned for 3.6 (#91, reported by @RobyOne77).
+- `TESTED_PLATFORMS` (EN, FR): Fedora KDE 45, 3.4.0 Flatpak updated from Flathub and tried by hand.
+- `TESTED_PLATFORMS` (EN, FR): 3.5.0-beta.3 has the same program code as 3.5.0-beta.2, so the tests of 3.5.0-beta.2 apply to it.
+
+## [3.5.0-beta.3] - 2026-12-06
+
+Third beta of 3.5.0: nothing changes in what the program does, the help warns about the length of file names in bytes. Same code as 3.5.0-beta.2.
+
+### Documentation
+
+- About screenshots (English and French, light and dark) remade with version 3.5.0.
+- Help, pages "EPUB tags" and "MP3 tags" (EN, FR): note on the length of a name in bytes (255 bytes on most Linux file systems, 3 bytes per CJK character), with the check through Export preview → Text file. Suggested by @chcbz (#87, closed by this beta). Preview warning and fallback for names too long added to `docs/TODO` for 3.6 (#88).
+
+## [3.5.0-beta.2] - 2026-12-05
+
+Second beta of 3.5.0: the first one with changes in the program. Names can be reused and fixed more easily: presets for every action, new mask tags, repair of badly encoded names, enumeration by letters, and random names with chosen character sets (never the same name twice in a run).
+
+### Added
+
+- Translations: the new texts of 3.5 (presets and their names, number style, random character sets, encoding repair) are in the `<QtPort>` section of `English.lng` and in French (46 items); the Random names notes say that a name is never given twice. Other languages show them in English until a translator adds the keys.
+- Presets shipped with the program, taken from the recipes of the user guide: spaces to underscores, suffix or prefix, remove the first characters, numbering (`File 001`, restart per folder, countdown, letters), dates in front, year/month folders, EXIF names, `Artist - Title`, anonymising, capital letters, lower case extension, and seven regular expressions (numeric prefix, multiple spaces, dots, swap Artist - Title, year first, camera number, text in brackets), those that name a file type working with any extension. A test applies every shipped preset to realistic names. They appear in the *Presets* list of each action, marked with a star, after your own; a preset of yours with the same name takes the place of the shipped one.
+- Actions page: **Presets** under the settings of every action (except the multiple string replacement, which keeps its own sets): name the current settings, *Save*, pick the name later to get them back (the first, empty line of the list lets go of the chosen preset), *Delete*. Kept in the program settings, one list per action.
+- Random names: new type *Characters drawn from a set*: digits, lower case, capital letters and your own characters, an option to leave out look-alike characters (`0 O o 1 l I`), a length (1 to 64) and a text before and after. Whatever the type, a random name is now never given twice in a run, even to files of different folders (a set that is too small makes the name longer). Saved in the batch file as `Digits`, `Lower`, `Upper`, `NoLookalike`, `Custom`, `Length`, `Prefix`, `Suffix`.
+- Enumeration: the number can be written as letters (`A`, `B`... `Z`, `AA`, `AB`..., capital or lower case) instead of digits. *Start at* gives the first letter (27 = `AA`); *Number of digits* does not apply. Saved in the batch file as `Style`.
+- Multiple string replacement: option *Repair names written in UTF-8 but read as ISO-8859-1* (`CafÃ©` becomes `Café`), done before the grid; a name that is not such a mistake is left alone. Saved in the batch file as `RepairEncoding`.
+- New mask tags `%size%` (size in bytes) and `%crc32%`, `%md5%`, `%sha1%` (checksum of the content, lower case hexadecimal), available in every action that uses a mask. The file is read only when the tag is used.
+
+### Fixed
+
+- Modern layout, single screen (bands and columns): the three bands can always be resized. In a window that was not very high, the Actions band sat at its minimum height, so the Files and Log bands had nobody to take room from and their separators looked stuck; the minimum heights of the three bands are smaller (Files 90, Actions 175, Log 70 pixels). The sizes you choose were already kept in the settings, for both arrangements.
+- Presets: the empty *Presets* field no longer shows a star before anything is chosen.
 - Portable mode: the single-instance lock file is kept in the program folder (not the system temp folder), and the Explorer context menu can no longer be added (it writes in the registry); an existing entry can still be removed.
 
 ### Changed
 
+- `docs/TESTED_PLATFORMS.md` and `_fr`: 3.5.0-beta.2 tried by hand on Windows 11 Home, Linux Mint 22.3 (`.deb`) and Fedora KDE 45 (AppImage).
 - `.github/pull_request_template.md`: pull requests are pre-filled with a short checklist taken from `CONTRIBUTING.md`.
 - `docs/TESTED_PLATFORMS.md` and `_fr`: 3.5.0-beta.1 tried on the Raspberry Pi 4 (Debian 13): the `.deb` of the release installed as an update over 3.4.0, program tried by hand.
 - `docs/TESTED_PLATFORMS.md` and `_fr`: 3.5.0-beta.1 tried on Windows 11 Home: the update was reported by the program and installed over 3.4.0 with the setup.

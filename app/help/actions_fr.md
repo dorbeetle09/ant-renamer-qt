@@ -1,6 +1,6 @@
 # Page "Opérations"
 
-Cette page affiche les opérations qui peuvent être effectuées sur les fichiers. Choisissez une opération dans la liste de gauche, réglez ses paramètres à droite, puis cliquez sur ![Ajouter au job](img/batchadd.png) « Ajouter » (Ctrl+F2) pour la mettre dans le [job](batch_fr.md). Plusieurs opérations peuvent être empilées : elles sont appliquées l'une après l'autre, dans l'ordre du job. Le job peut aussi être vide : dans ce cas c'est l'opération actuellement affichée qui est appliquée (et prévisualisée).
+Cette page affiche les opérations qui peuvent être effectuées sur les fichiers. Choisissez une opération dans la liste de gauche, réglez ses paramètres à droite, puis cliquez sur ![Ajouter au job](img/batchadd.png) « Ajouter » (Ctrl+F2) pour la mettre dans le [job](batch_fr.md). Plusieurs opérations peuvent être empilées : elles sont appliquées l'une après l'autre, dans l'ordre du job. Sous les réglages de chaque opération, le champ **Préréglages** permet de les garder sous un nom : tapez un nom, cliquez « Sauver » ; choisissez un nom dans la liste pour retrouver les réglages, « Supprimer » l'enlève. Le programme apporte des préréglages tout faits pour les travaux courants (espaces en soulignés, numérotation, date devant, noms EXIF, expressions régulières pour les nettoyages usuels...) ; ils sont marqués d'une étoile dans la liste, et un des vôtres du même nom les remplace. (Le remplacement de chaînes multiples a ses propres « Sets prédéfinis ».) Le job peut aussi être vide : dans ce cas c'est l'opération actuellement affichée qui est appliquée (et prévisualisée).
 
 ![Page Opérations](img/actions_page_fr.png)
 
@@ -70,7 +70,7 @@ Avec l'option « Utiliser les jokers », `*` dans le champ de recherche représe
 
 ## Remplacement de chaînes multiples {#multstrrepl}
 
-Vous pouvez entrer ici plusieurs chaînes à remplacer. La colonne de gauche contient les chaînes à rechercher dans les noms, la colonne de droite contient le texte à mettre à la place (qui peut être une chaîne vide). Les remplacements sont faits ligne après ligne, du haut vers le bas de la grille. Les options **Inclure l'extension dans la recherche** (décochée par défaut) et **Respecter la casse (A ≠ a)** (cochée par défaut) s'appliquent à toute la grille.
+Vous pouvez entrer ici plusieurs chaînes à remplacer. La colonne de gauche contient les chaînes à rechercher dans les noms, la colonne de droite contient le texte à mettre à la place (qui peut être une chaîne vide). Les remplacements sont faits ligne après ligne, du haut vers le bas de la grille. Les options **Inclure l'extension dans la recherche** (décochée par défaut) et **Respecter la casse (A ≠ a)** (cochée par défaut) s'appliquent à toute la grille. L'option **Réparer les noms écrits en UTF-8 mais lus en ISO-8859-1** (décochée par défaut) corrige les noms comme `CafÃ©` (qui redeviennent `Café`), résultat typique d'un aller-retour entre Linux et Windows. Elle agit avant la grille, et un nom qui n'est pas victime de cette erreur reste intact : il n'y a donc pas besoin d'une grille de remplacement pour cela.
 
 Ceci peut être utilisé pour remplacer des caractères individuels, par exemple remplacer les caractères accentués par leur équivalent latin (un set appelé « Remove west-european accents » est fourni), ou remplacer des chaînes complètes de différentes longueurs.
 
@@ -127,6 +127,8 @@ Par exemple, si vous voulez appeler vos images "Fichier 0001.jpg", "Fichier 0002
 Consultez la page ["Formatage de chaînes"](format_fr.md) pour plus d'informations sur les masques et les tags.
 
 "Démarrer à" est le numéro à donner au premier fichier (il peut être négatif). "Nombre de chiffres" représente le nombre minimum de chiffres à écrire (si le numéro courant a moins de chiffres, des zéros seront ajoutés devant ; mettez ce champ à 1 si vous ne voulez pas de zéros devant les numéros). "Incrémenter de" est la valeur ajoutée pour chaque fichier (elle peut être négative). Les numéros suivent l'ordre de la liste des Fichiers : triez la liste d'abord si vous voulez un autre ordre.
+
+« Numéro en » choisit entre des chiffres et des lettres, comme les colonnes d'un tableur : `A`, `B`... `Z`, puis `AA`, `AB`... (majuscules ou minuscules). La première lettre correspond à la valeur « Démarrer à » vue comme un numéro : 1 donne `A`, 27 donne `AA`. « Nombre de chiffres » ne s'applique pas aux lettres, et une valeur inférieure à 1 ne donne aucune lettre.
 
 Si les fichiers sont groupés par dossiers (c'est-à-dire que le tri principal est le nom de dossier, de sorte que les contenus des dossiers ne sont pas mélangés dans la liste), vous pouvez utiliser l'option « Retour à la valeur de démarrage... ». Elle repart de la valeur "Démarrer à" quand le fichier courant est dans un autre dossier que le précédent. Cela permet de faire le même genre d'énumération dans beaucoup de dossiers sans devoir faire l'opération pour chaque dossier séparément.
 
@@ -228,6 +230,9 @@ Le tag `%random%` mettra une chaîne aléatoire, générée selon une de ces opt
 - **Nombre aléatoire (8 chiffres)** : Génère 8 chiffres au hasard.
 - **Compteur Windows** : Ce n'est pas vraiment un nombre aléatoire, c'est un compteur de millisecondes (les 32 bits de poids faible de l'horloge), donc ces nombres sont séquentiels. Le programme attend quelques millisecondes entre deux fichiers pour donner à chacun sa propre valeur. Le nom de cette option vient du programme d'origine.
 - **GUID** : Ces chaînes spéciales sont de très longs identifiants, conçus pour être uniques. Vous pouvez être sûr de ne jamais obtenir deux GUID identiques. Le seul inconvénient est qu'ils ne sont pas très beaux, par exemple "{FC7F6B42-A25A-47B1-96A7-52A12BC36A02}" (accolades comprises : les caractères "{" et "}" sont permis dans les noms de fichiers).
+- **Caractères tirés dans un jeu** : tire le nombre de caractères demandé (1 à 64) parmi les jeux que vous cochez : chiffres, minuscules, majuscules, et les autres caractères que vous tapez dans « Autres caractères ». « Écarter les caractères qui se ressemblent » enlève `0 O o 1 l I`, pratique pour des noms qu'une personne doit lire ou taper. « Texte avant » et « Texte après » sont placés autour des caractères tirés.
+
+Quelle que soit l'option, un nom aléatoire n'est jamais donné deux fois dans un lot, même à des fichiers de dossiers différents : si cela arrive, un autre est tiré, et avec cette dernière option le nom s'allonge d'un caractère quand le jeu choisi est presque épuisé.
 
 ## Changement de casse {#case}
 

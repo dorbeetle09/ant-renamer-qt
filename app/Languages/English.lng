@@ -203,7 +203,7 @@ If m or mm immediately follows h or hh, minute rather than month is used]]>
     <rbtRandomNumber Caption="Random number (8 digits)"/>
     <rbtRandomTick Caption="Windows tick count"/>
     <rbtRandomGUID Caption="GUID"/>
-    <lblRandomNotes Caption="Notes:&lt;BR&gt;- %name% = Original file name (without extension)&lt;BR&gt;- %ext% = Original extension (including the dot)&lt;BR&gt;- %random% = Random generated string&lt;BR&gt;- %% = % character&lt;BR&gt;see &lt;LINK&gt;Help&lt;/LINK&gt; for more information"/>
+    <lblRandomNotes Caption="Notes:&lt;BR&gt;- %name% = Original file name (without extension)&lt;BR&gt;- %ext% = Original extension (including the dot)&lt;BR&gt;- %random% = Random generated string (never the same twice in a run)&lt;BR&gt;- %% = % character&lt;BR&gt;see &lt;LINK&gt;Help&lt;/LINK&gt; for more information"/>
     <rbtCaseWords Caption="Upper first letter following any of these characters:"/>
     <rbtCaseFirst Caption="Upper the first letter of the filename"/>
     <rbtCaseUpper Caption="Upper"/>
@@ -648,5 +648,53 @@ If m or mm immediately follows h or hh, minute rather than month is used]]>
     <Item Name="cliUnknown" Value="Unknown option %1"/>
     <Item Name="cliBadValue" Value="%1: the value &quot;%2&quot; is not understood"/>
     <Item Name="cliFilterGone" Value="Filter: %1 file(s) taken out of the list"/>
+    <Item Name="presetsLabel" Value="Presets:"/>
+    <Item Name="numberAsLabel" Value="Number as:"/>
+    <Item Name="styleDigits" Value="Digits"/>
+    <Item Name="styleCapitals" Value="Capital letters (A, B... Z, AA, AB...)"/>
+    <Item Name="styleLower" Value="Lower case letters (a, b... z, aa, ab...)"/>
+    <Item Name="repairEncoding" Value="Repair names written in UTF-8 but read as ISO-8859-1 (Caf&#195;&#169; becomes Caf&#233;)"/>
+    <Item Name="repairEncodingDesc" Value=", repair UTF-8 names read as ISO-8859-1"/>
+    <Item Name="randomSetMethod" Value="Characters drawn from a set (below)"/>
+    <Item Name="randomSetDesc" Value=", %1 characters drawn from a chosen set"/>
+    <Item Name="randomDigits" Value="Digits"/>
+    <Item Name="randomLower" Value="Lower case letters"/>
+    <Item Name="randomUpper" Value="Capital letters"/>
+    <Item Name="randomOther" Value="Other characters:"/>
+    <Item Name="randomNoLookalike" Value="Leave out look-alike characters (0 O o 1 l I)"/>
+    <Item Name="randomLength" Value="Number of characters:"/>
+    <Item Name="randomBefore" Value="Text before:"/>
+    <Item Name="randomAfter" Value="Text after:"/>
+    <Item Name="presetSpacesToUnderscores" Value="Spaces to underscores"/>
+    <Item Name="presetUnderscoresToSpaces" Value="Underscores to spaces"/>
+    <Item Name="presetSuffixWeb" Value="Suffix _web before the extension"/>
+    <Item Name="presetPrefixParent" Value="Prefix with the parent folder name"/>
+    <Item Name="presetRemoveFirst5" Value="Remove the first 5 characters"/>
+    <Item Name="presetAppendBak" Value="Append .bak to the name"/>
+    <Item Name="presetEnumKeepName" Value="Keep the name, add _001"/>
+    <Item Name="presetEnumRestart" Value="Restart at 1 in each folder"/>
+    <Item Name="presetEnumCountdown" Value="Count down from 100"/>
+    <Item Name="presetEnumLetters" Value="Letters: name_A, name_B..."/>
+    <Item Name="presetDateFront" Value="File date in front: 2026-10-15_name"/>
+    <Item Name="presetDateTimeFront" Value="Date and time in front: 20261015_223515_name"/>
+    <Item Name="presetYearMonth" Value="Year/month folders: 2026/10/name"/>
+    <Item Name="presetExifDate" Value="Shooting date"/>
+    <Item Name="presetExifCamera" Value="Camera and shooting date"/>
+    <Item Name="presetExifCounter" Value="Shooting date and counter"/>
+    <Item Name="presetMp3ArtistTitle" Value="Artist - Title"/>
+    <Item Name="presetMp3TrackTitle" Value="Track - Title"/>
+    <Item Name="presetRandomGuid" Value="Anonymise with GUIDs"/>
+    <Item Name="presetRandomReadable" Value="Anonymise with 8 readable characters"/>
+    <Item Name="presetCaseWords" Value="Capital letter on every word"/>
+    <Item Name="presetCaseLower" Value="All lower case, extension included"/>
+    <Item Name="presetCaseExt" Value="Lower case extension"/>
+    <Item Name="presetReNumPrefix" Value="Remove a numeric prefix (001 - )"/>
+    <Item Name="presetReSpaces" Value="Collapse multiple spaces"/>
+    <Item Name="presetReDots" Value="Dots to spaces, except the extension's"/>
+    <Item Name="presetReSwap" Value="Swap Artist - Title"/>
+    <Item Name="presetReYear" Value="Year first: Film (1999)"/>
+    <Item Name="presetReImg" Value="Keep only the number of IMG_0042_x"/>
+    <Item Name="presetShippedTip" Value="Ready-made preset, supplied with the program"/>
+    <Item Name="presetReBrackets" Value="Remove text in brackets"/>
   </QtPort>
 </Application>

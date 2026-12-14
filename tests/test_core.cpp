@@ -506,6 +506,60 @@ int main(int argc, char** argv) {
         CHECK_EQ(d.makeNewName(dir + u"stamp.txt"_s, false).mid(4), u"-.txt"_s);
         QFile::remove(dir + u"stamp.txt"_s);
     }
+    {  // file tags: size and checksums of "abc"
+        QFile f(dir + u"abc.txt"_s);
+        CHECK_EQ(QString::number(f.open(QIODevice::WriteOnly)), u"1"_s);
+        f.write("abc");
+        f.close();
+        ActionEnum e;
+        e.mask = u"%size%_%crc32%_%md5%_%sha1%"_s;
+        CHECK_EQ(e.makeNewName(dir + u"abc.txt"_s, false),
+                 u"3_352441c2_900150983cd24fb0d6963f7d28e17f72_a9993e364706816aba3e25717850c26c9cd0d89d"_s);
+        QFile::remove(dir + u"abc.txt"_s);
+    }
+    {  // encoding repair: UTF-8 read as ISO-8859-1 is fixed, a genuine Latin-1 name is left alone
+        ActionMultstrRepl m;
+        m.repairEncoding = true;
+        CHECK_EQ(m.makeNewName(u"/data/sub/CafÃ©.txt"_s, false), u"Café.txt"_s);
+        CHECK_EQ(m.makeNewName(u"/data/sub/Café.txt"_s, false), u"Café.txt"_s);
+        CHECK_EQ(m.makeNewName(u"/data/sub/Ã©tÃ©.txt"_s, false), u"été.txt"_s);
+    }
+    {  // enumeration by letters: the counter starts at 0 here (no init), so the first name has no letter
+        ActionEnum e;
+        e.mask = u"%num%.txt"_s;
+        e.numStyle = 1;
+        e.increment = 26;
+        QString got;
+        for (int i = 0; i < 3; ++i) {
+            got += e.makeNewName(u"/data/sub/x.txt"_s, false) + u' ';
+        }
+        CHECK_EQ(got, u".txt Z.txt AZ.txt "_s);
+        ActionEnum l;
+        l.mask = u"%num%"_s;
+        l.numStyle = 2;
+        l.increment = 703;
+        l.makeNewName(u"/data/sub/x.txt"_s, false);
+        CHECK_EQ(l.makeNewName(u"/data/sub/x.txt"_s, false), u"aaa"_s);
+    }
+    {  // random names from a set: right characters, prefix and suffix, never the same name twice (even with a tiny set)
+        ActionRandom r;
+        r.method = 3;
+        r.useDigits = false;
+        r.useUpper = true;
+        r.noLookalike = true;
+        r.length = 1;
+        r.prefix = u"p"_s;
+        r.suffix = u"s"_s;
+        r.mask = u"%random%"_s;
+        QSet<QString> seen;
+        bool ok = true;
+        for (int i = 0; i < 300; ++i) {  // more names than letters (23 without O and I): the length grows
+            const QString n = r.makeNewName(u"/data/sub/x.txt"_s, false);
+            ok = ok && !seen.contains(n.toLower()) && n.startsWith(u'p') && n.endsWith(u's') && !n.contains(u'O') && !n.contains(u'I');
+            seen.insert(n.toLower());
+        }
+        CHECK_EQ(QString::number(ok), u"1"_s);
+    }
     touch(dir + u"b.txt"_s);
     touch(dir + u"a.txt"_s);
 

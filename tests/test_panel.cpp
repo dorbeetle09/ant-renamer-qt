@@ -8,6 +8,8 @@
 #include "ren_actions.h"
 
 #include <QApplication>
+#include <QComboBox>
+#include <QPushButton>
 #include <QDir>
 #include <QFile>
 #include <QRegularExpression>
@@ -185,6 +187,160 @@ int main(int argc, char** argv) {
         }
     }
     QFile::remove(file);
+    {  // presets: the settings of any action are saved under a name and come back
+        panel.selectAction(int(ActionType::Random));
+        ActionRandom r;
+        r.mask = u"preset_%random%"_s;
+        r.method = 3;
+        r.length = 5;
+        panel.setFromAction(r);
+        auto* name = panel.findChild<QComboBox*>(u"presetName"_s);
+        auto* save = panel.findChild<QPushButton*>(u"presetSave"_s);
+        if (!name || !save) {
+            std::fprintf(stderr, "FAIL presets: controls not found\n");
+            ++failures;
+        } else {
+            name->setCurrentText(u"my preset"_s);
+            save->click();
+            r.mask = u"other"_s;
+            r.length = 9;
+            panel.setFromAction(r);
+            name->setCurrentText(u"my preset"_s);
+            emit name->activated(name->findText(u"my preset"_s));
+            const auto back = panel.makeAction(false);
+            const auto* rb = dynamic_cast<ActionRandom*>(back.get());
+            if (!rb || rb->mask != u"preset_%random%"_s || rb->length != 5 || rb->method != 3) {
+                std::fprintf(stderr, "FAIL presets: the saved settings did not come back\n");
+                ++failures;
+            }
+        }
+    }
+    {  // the presets shipped with the program (from the recipes) are in the list and set the controls
+        panel.selectAction(int(ActionType::Regexp));
+        auto* name = panel.findChild<QComboBox*>(u"presetName"_s);
+        const int at = name ? name->findText(u"Collapse multiple spaces"_s) : -1;
+        const auto* rb = at < 0 ? nullptr : (name->setCurrentIndex(at), emit name->activated(at), dynamic_cast<ActionRegexp*>(panel.makeAction(false).release()));
+        if (!rb || rb->expr != u" {2,}"_s || rb->repl != u" "_s) {
+            std::fprintf(stderr, "FAIL presets: shipped preset not applied\n");
+            ++failures;
+        }
+        delete rb;
+    }
+    {  // every shipped preset does what its name says on realistic names
+        const auto shipped = [&](ActionType type, const QString& preset, const QStringList& files, const QStringList& want,
+                                 const QDateTime& mtime = {}) {
+            QTemporaryDir td;
+            const QString d = td.path() + u'/';
+            FileList fl;
+            for (const QString& f : files) {
+                QDir().mkpath(QFileInfo(d + f).absolutePath());
+                QFile w(d + f);
+                if (w.open(QIODevice::WriteOnly)) {
+                    w.write("x");
+                    w.close();
+                }
+                if (mtime.isValid()) {
+                    QFile m(d + f);
+                    if (m.open(QIODevice::ReadWrite)) {
+                        m.setFileTime(mtime, QFileDevice::FileModificationTime);
+                    }
+                }
+                fl.add(d + f);
+            }
+            panel.selectAction(int(type));
+            auto* name = panel.findChild<QComboBox*>(u"presetName"_s);
+            const int at = name ? name->findText(preset) : -1;
+            if (at < 0) {
+                std::fprintf(stderr, "FAIL shipped preset \"%s\" is not in the list\n", qPrintable(preset));
+                ++failures;
+                return;
+            }
+            name->setCurrentIndex(at);
+            emit name->activated(at);
+            ActionList al;
+            al.add(panel.makeAction(false));
+            al.perform(fl, Op::Preview);
+            QStringList got;
+            for (size_t i = 0; i < fl.size(); ++i) {
+                got << (fl.at(i).preview.isEmpty() ? fl.at(i).fileName() : fl.at(i).preview);
+            }
+            if (got != want) {
+                std::fprintf(stderr, "FAIL shipped preset \"%s\":\n  got : %s\n  want: %s\n", qPrintable(preset),
+                             qPrintable(got.join(u" | "_s)), qPrintable(want.join(u" | "_s)));
+                ++failures;
+            }
+        };
+        const auto S = [](const char* a) { return QString::fromUtf8(a); };
+        shipped(ActionType::StringRepl, S("Spaces to underscores"), {S("my file 1.txt")}, {S("my_file_1.txt")});
+        shipped(ActionType::StringRepl, S("Underscores to spaces"), {S("my_file_1.txt")}, {S("my file 1.txt")});
+        shipped(ActionType::StringInsert, S("Suffix _web before the extension"), {S("IMG_1.jpg")}, {S("IMG_1_web.jpg")});
+        shipped(ActionType::StringInsert, S("Prefix with the parent folder name"), {S("Paris/IMG_1.jpg")}, {S("Paris_IMG_1.jpg")});
+        shipped(ActionType::CharDel, S("Remove the first 5 characters"), {S("2024_IMG_1.jpg")}, {S("IMG_1.jpg")});
+        shipped(ActionType::ChangeExt, S("Append .bak to the name"), {S("a.txt")}, {S("a.txt.bak")});
+        shipped(ActionType::Enum, S("File 001, File 002..."), {S("a.jpg"), S("b.jpg")}, {S("File 001.jpg"), S("File 002.jpg")});
+        shipped(ActionType::Enum, S("Keep the name, add _001"), {S("a.jpg"), S("b.jpg")}, {S("a_001.jpg"), S("b_002.jpg")});
+        shipped(ActionType::Enum, S("Restart at 1 in each folder"), {S("x/a.jpg"), S("x/b.jpg"), S("y/c.jpg")},
+                {S("a_001.jpg"), S("b_002.jpg"), S("c_001.jpg")});
+        shipped(ActionType::Enum, S("Count down from 100"), {S("a.jpg"), S("b.jpg")}, {S("File 100.jpg"), S("File 099.jpg")});
+        shipped(ActionType::Enum, S("Letters: name_A, name_B..."), {S("a.jpg"), S("b.jpg")}, {S("a_A.jpg"), S("b_B.jpg")});
+        const QDateTime t(QDate(2026, 10, 15), QTime(22, 35, 15));
+        shipped(ActionType::DateTime, S("File date in front: 2026-10-15_name"), {S("IMG_1.jpg")}, {S("2026-10-15_IMG_1.jpg")}, t);
+        shipped(ActionType::DateTime, S("Date and time in front: 20261015_223515_name"), {S("IMG_1.jpg")},
+                {S("20261015_223515_IMG_1.jpg")}, t);
+        shipped(ActionType::DateTime, S("Year/month folders: 2026/10/name"), {S("IMG_1.jpg")}, {S("2026/10/IMG_1.jpg")}, t);
+        shipped(ActionType::Case, S("Capital letter on every word"), {S("mon beau fichier-2.txt")}, {S("Mon Beau Fichier-2.txt")});
+        shipped(ActionType::Case, S("All lower case, extension included"), {S("PHOTO Grand.JPG")}, {S("photo grand.jpg")});
+        shipped(ActionType::Case, S("Lower case extension"), {S("PHOTO.JPG")}, {S("PHOTO.jpg")});
+        shipped(ActionType::Regexp, S("Remove a numeric prefix (001 - )"), {S("001 - Titre.mp3")}, {S("Titre.mp3")});
+        shipped(ActionType::Regexp, S("Collapse multiple spaces"), {S("a   b    c.txt")}, {S("a b c.txt")});
+        shipped(ActionType::Regexp, S("Dots to spaces, except the extension's"), {S("my.great.file.name.txt")},
+                {S("my great file name.txt")});
+        shipped(ActionType::Regexp, S("Swap Artist - Title"), {S("Blur - Song 2.mp3"), S("A - B.flac")},
+                {S("Song 2 - Blur.mp3"), S("B - A.flac")});
+        shipped(ActionType::Regexp, S("Year first: Film (1999)"), {S("Film (1999).mkv"), S("Autre (2001).avi")},
+                {S("1999 - Film.mkv"), S("2001 - Autre.avi")});
+        shipped(ActionType::Regexp, S("Keep only the number of IMG_0042_x"), {S("IMG_0042_copy.jpg"), S("IMG_7.png")},
+                {S("0042.jpg"), S("7.png")});
+        shipped(ActionType::Regexp, S("Remove text in brackets"), {S("Song [HD] (live).mp3"), S("a (1).txt")},
+                {S("Song.mp3"), S("a.txt")});
+        // the random ones: shape of the names, none twice; the presets must not depend on what was set before
+        const auto randomNames = [&](const QString& preset) {
+            QTemporaryDir td;
+            FileList fl;
+            for (const char* f : {"a.jpg", "b.jpg", "c.jpg", "d.jpg", "e.jpg"}) {
+                QFile w(td.path() + u'/' + QString::fromLatin1(f));
+                w.open(QIODevice::WriteOnly);
+                w.write("x");
+                fl.add(w.fileName());
+            }
+            panel.selectAction(int(ActionType::Random));
+            auto* name = panel.findChild<QComboBox*>(u"presetName"_s);
+            const int at = name->findText(preset);
+            name->setCurrentIndex(at);
+            emit name->activated(at);
+            ActionList al;
+            al.add(panel.makeAction(false));
+            al.perform(fl, Op::Preview);
+            QStringList out;
+            for (size_t i = 0; i < fl.size(); ++i) {
+                out << fl.at(i).preview;
+            }
+            return out;
+        };
+        for (const auto& [preset, re] : {std::pair{S("Anonymise with GUIDs"), QRegularExpression(uR"(^\{[0-9A-F-]{36}\}\.jpg$)"_s)},
+                                         std::pair{S("Anonymise with 8 readable characters"),
+                                                   QRegularExpression(uR"(^[2-9A-HJ-NP-Za-km-z]{8}\.jpg$)"_s)}}) {
+            const QStringList n = randomNames(preset);
+            bool ok = n.size() == 5 && QSet<QString>(n.begin(), n.end()).size() == 5;
+            for (const QString& x : n) {
+                ok = ok && re.match(x).hasMatch();
+            }
+            if (!ok) {
+                std::fprintf(stderr, "FAIL shipped preset \"%s\": %s\n", qPrintable(preset), qPrintable(n.join(u" | "_s)));
+                ++failures;
+            }
+        }
+    }
     failures += lngChecks();
     std::fprintf(stderr, failures ? "panel round trip: %d failure(s)\n" : "panel round trip: all %d action types OK\n",
                  failures ? failures : last + 1);

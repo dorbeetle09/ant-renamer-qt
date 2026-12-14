@@ -4,7 +4,36 @@
 For the technical detail: [CHANGELOG](../CHANGELOG.md). For the road travelled since the original program (what is kept,
 the deliberate differences, what was added): [PRESENTATION.md](PRESENTATION.md).
 
-Current version: **3.5.0-beta.1**.
+Current version: **3.5.0**.
+
+## 3.5.0
+
+| What is new | Since |
+|---|---|
+| **Final version**: everything of 3.5.0-beta.1 to beta.4 (presets for every action, the mask tags `%size%`, `%crc32%`, `%md5%`, `%sha1%`, the repair of badly encoded names, enumeration by letters, random names from chosen characters, the font and size of the options applied at start-up, the Linux ARM64 package built on an ARM64 machine). | 3.5.0 |
+
+## 3.5.0-beta.4
+
+| What is new | Since |
+|---|---|
+| **Fixed**: the font and size chosen in the options (Options > Display) now apply to the whole window when the program starts (toolbars, tabs, lists), not only after switching the theme. Reported by @RobyOne77 (#90). | 3.5.0-beta.4 |
+
+## 3.5.0-beta.3
+
+| What is new | Since |
+|---|---|
+| **Help**: the EPUB and MP3 tags pages warn that a file name is limited in bytes, not in characters (255 bytes on most Linux file systems, 3 bytes per Chinese, Japanese or Korean character), and show how to check the names before a big batch. Nothing else changes in the program. | 3.5.0-beta.3 |
+
+## 3.5.0-beta.2
+
+| What is new | Since |
+|---|---|
+| **Presets for every action**: name the settings of an action ("Photos: date + counter"), pick them later from the list under the settings. About thirty ready-made presets come with the program, taken from the recipes (spaces to underscores, numbering, date in front, EXIF names, regular expressions for common cleanups...). | 3.5.0-beta.2 |
+| **Mask tags** `%size%` (size in bytes) and `%crc32%`, `%md5%`, `%sha1%` (checksum of the content). | 3.5.0-beta.2 |
+| **Repair badly encoded names** (`CafÃ©` becomes `Café`): option of the multiple string replacement. | 3.5.0-beta.2 |
+| **Enumeration by letters** (`A`...`Z`, `AA`, `AB`...). | 3.5.0-beta.2 |
+| **Random names from chosen characters** (digits, lower case, capitals, your own, without look-alikes, length, prefix, suffix); a random name is never given twice in a run, even in different folders. | 3.5.0-beta.2 |
+| Portable mode: the single-instance lock file stays in the program folder; no Explorer context menu can be added. | 3.5.0-beta.2 |
 
 ## 3.5.0-beta.1
 

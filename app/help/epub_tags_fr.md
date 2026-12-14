@@ -29,6 +29,7 @@ Les tags `%name%`, `%ext%`, `%folderN%` et `%%` sont aussi disponibles, ainsi qu
 - **Année.** Le premier `dc:date` est utilisé. Certains livres donnent la date de conversion au lieu de celle de la première publication.
 - **Espaces.** Les retours à la ligne et les espaces répétés dans une valeur sont remplacés par une seule espace.
 - **Caractères interdits.** Les valeurs sont nettoyées comme tout nom de fichier : `/ \ : * ? " < > |` sont remplacés.
+- **Longueur du nom, en octets.** Sous Linux, la plupart des systèmes de fichiers refusent un nom de plus de 255 **octets**, pas de 255 caractères. Un titre en chinois, japonais ou coréen prend 3 octets par caractère (`界` répété 84 fois plus `.epub` fait 257 octets). L'aperçu affiche ce nom sans avertissement, puis le renommage de ce fichier échoue à destination. Avant un gros lot avec des titres en plusieurs langues, rafraîchissez l'aperçu et utilisez Exporter l'aperçu... → Fichier texte, nouveaux noms seulement (.txt) pour vérifier la longueur des noms les plus longs. La limite dépend de la destination (ce n'est pas une règle de Windows).
 
 ## Exemples
 

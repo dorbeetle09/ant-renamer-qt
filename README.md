@@ -22,9 +22,10 @@ More screenshots (classic and modern interface, light and dark theme, Filter fil
 ## Download
 
 Windows installer and portable zip, Linux `.deb` (x86_64, arm64) and AppImage: [Releases](https://github.com/morfredus/ant-renamer-qt/releases).
+Windows, Microsoft Store (MSIX package, signed by Microsoft): [Ant Renamer Qt](https://apps.microsoft.com/detail/9n51489rvrtp).
+Windows, winget (final versions; a new version reaches winget some time after its release): `winget install morfredus.AntRenamerQt`.
 Linux, Flatpak: [Flathub](https://flathub.org/apps/fr.morfredus.AntRenamerQt) (`flatpak install flathub fr.morfredus.AntRenamerQt`); final versions only, a new version reaches Flathub some time after its release.
-Linux, Fedora (community package, not maintained by this project): [openSUSE Build Service](https://build.opensuse.org/package/show/home:AndnoVember:Fedora/antrenamer-qt).
-Linux, ALT Linux (community package, not maintained by this project): [Sisyphus](https://packages.altlinux.org/en/sisyphus/srpms/ant-renamer-qt/).
+Linux, ALT Linux (package made by the distribution, not by this project; it follows the final versions): [Sisyphus](https://packages.altlinux.org/en/sisyphus/srpms/ant-renamer-qt/).
 
 **Checking the Linux files.** The Linux files of the releases after 3.0.0 come with a detached GPG signature (`.asc`), also for `SHA256SUMS-linux.txt`. Public key: [`docs/antrenamer-qt-public.asc`](docs/antrenamer-qt-public.asc), fingerprint `D82C 3ED0 BE99 1611 C2C9 06FA 910B 46ED 3C84 B4A7` (Frederic Biron, Ant Renamer Qt releases). Compare the fingerprint before trusting the key.
 

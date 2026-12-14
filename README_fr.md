@@ -22,9 +22,10 @@ D'autres captures (interface classique et moderne, thème clair et sombre, Filtr
 ## Téléchargement
 
 Installeur et zip portable Windows, `.deb` Linux (x86_64, arm64) et AppImage : [Releases](https://github.com/morfredus/ant-renamer-qt/releases).
+Windows, Microsoft Store (paquet MSIX, signé par Microsoft) : [Ant Renamer Qt](https://apps.microsoft.com/detail/9n51489rvrtp).
+Windows, winget (versions finales ; une nouvelle version arrive sur winget un certain temps après sa publication) : `winget install morfredus.AntRenamerQt`.
 Linux, Flatpak : [Flathub](https://flathub.org/apps/fr.morfredus.AntRenamerQt) (`flatpak install flathub fr.morfredus.AntRenamerQt`) ; versions finales seulement, une nouvelle version arrive sur Flathub un certain temps après sa publication.
-Linux, Fedora (paquet communautaire, non maintenu par ce projet) : [openSUSE Build Service](https://build.opensuse.org/package/show/home:AndnoVember:Fedora/antrenamer-qt).
-Linux, ALT Linux (paquet communautaire, non maintenu par ce projet) : [Sisyphus](https://packages.altlinux.org/en/sisyphus/srpms/ant-renamer-qt/).
+Linux, ALT Linux (paquet fait par la distribution, pas par ce projet ; il suit les versions finales) : [Sisyphus](https://packages.altlinux.org/en/sisyphus/srpms/ant-renamer-qt/).
 
 **Vérifier les fichiers Linux.** Les fichiers Linux des versions postérieures à la 3.0.0 sont accompagnés d'une signature GPG détachée (`.asc`), y compris `SHA256SUMS-linux.txt`. Clé publique : [`docs/antrenamer-qt-public.asc`](docs/antrenamer-qt-public.asc), empreinte `D82C 3ED0 BE99 1611 C2C9 06FA 910B 46ED 3C84 B4A7` (Frederic Biron, Ant Renamer Qt releases). Comparez l'empreinte avant de faire confiance à la clé.
 

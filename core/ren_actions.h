@@ -5,6 +5,7 @@
 #include "ren_id3.h"
 
 #include <QMap>
+#include <QSet>
 #include <QString>
 #include <QXmlStreamWriter>
 
@@ -114,6 +115,7 @@ public:
     ActionMultstrRepl() : Action(ActionType::MultstrRepl) {}
     QString setName, setChars;  // setChars: one "from<TAB>to" per line
     bool includeExt = false, caseSens = true;
+    bool repairEncoding = false;  // UTF-8 read as ISO-8859-1 ("CafÃ©"), done before the replacement set
     QString description() const override;
     QString makeNewName(const QString&, bool) override;
     void save(QXmlStreamWriter&) const override;
@@ -190,6 +192,7 @@ public:
     int startAt = 1, digits = 3, increment = 1;
     bool restart = false;
     bool sharePairs = false;  // same number for files with the same base name and different extensions
+    int numStyle = 0;         // 0 = digits, 1 = capital letters (A, B... Z, AA, AB...), 2 = lower case letters
     QString description() const override;
     QString makeNewName(const QString&, bool) override;
     void save(QXmlStreamWriter&) const override;
@@ -237,7 +240,12 @@ class ActionRandom : public Action {
 public:
     ActionRandom() : Action(ActionType::Random) {}
     QString mask = QStringLiteral("%random%%ext%");
-    int method = 0;  // 0 = numbers, 1 = tick counter, 2 = GUID
+    int method = 0;  // 0 = numbers, 1 = tick counter, 2 = GUID, 3 = characters drawn from the sets below
+    // method 3: the characters to draw from, how many, and text put around them
+    bool useDigits = true, useLower = false, useUpper = false, noLookalike = false;
+    QString custom;  // extra characters
+    int length = 8;
+    QString prefix, suffix;
     QString description() const override;
     QString makeNewName(const QString&, bool) override;
     void save(QXmlStreamWriter&) const override;
@@ -245,6 +253,12 @@ public:
 
 protected:
     bool getTag(const QString&, QString&) override;
+    void init() override { used_.clear(); }
+
+private:
+    QString pool() const;
+    QString draw(int len) const;
+    QSet<QString> used_;  // the names given in this run, whatever the folder: a random name is never given twice
 };
 
 class ActionCase : public Action {

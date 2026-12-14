@@ -28,6 +28,7 @@ Les tags `%name%`, `%ext%`, `%folderN%` et `%%` sont aussi disponibles, ainsi qu
 - **Piste.** « 3/12 » donne `3`. L'option « Numéro de piste sur deux chiffres » de l'opération ajoute un zéro devant un nombre d'un seul chiffre (« 3 » devient « 03 »), pour que les fichiers soient triés dans l'ordre de l'album. Un fichier sans numéro de piste donne un texte vide.
 - **Genre.** Les codes numériques v2 comme `(17)` sont remplacés par le nom du genre (« Rock »).
 - **Caractères interdits.** Un tag peut contenir n'importe quel caractère, donc les valeurs sont nettoyées comme tout nom de fichier : les guillemets (") deviennent des apostrophes ('), les points d'interrogation un point, et `\ / : * < > |` ainsi que les caractères de contrôle un tiret.
+- **Longueur du nom, en octets.** Sous Linux, la plupart des systèmes de fichiers refusent un nom de plus de 255 **octets**, pas de 255 caractères. Un titre en chinois, japonais ou coréen prend 3 octets par caractère. L'aperçu affiche ce nom sans avertissement, puis le renommage de ce fichier échoue à destination. Avant un gros lot avec des titres en plusieurs langues, rafraîchissez l'aperçu et utilisez Exporter l'aperçu... → Fichier texte, nouveaux noms seulement (.txt) pour vérifier la longueur des noms les plus longs. La limite dépend de la destination (ce n'est pas une règle de Windows).
 - **Autres formats.** Seuls les fichiers MP3 sont lus : FLAC, OGG, M4A... ne le sont pas.
 
 ## Exemples

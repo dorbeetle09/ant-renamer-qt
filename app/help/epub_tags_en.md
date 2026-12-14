@@ -29,6 +29,7 @@ A file that is not a valid EPUB (not a ZIP, no `container.xml`, no OPF file) is 
 - **Year.** The first `dc:date` is used. Some e-books give the date of the conversion instead of the date of the first publication.
 - **Spaces.** Line breaks and repeated spaces in a value are replaced by a single space.
 - **Forbidden characters.** The values are cleaned like every file name: `/ \ : * ? " < > |` are replaced.
+- **Length of the name, in bytes.** On Linux most file systems refuse a name longer than 255 **bytes**, not characters. A title in Chinese, Japanese or Korean takes 3 bytes per character (`界` repeated 84 times plus `.epub` is 257 bytes). The preview shows such a name without a warning, and the rename of that file then fails at the destination. Before a big batch with titles in several languages, refresh the preview and use Export preview... → Text file, new names only (.txt) to check the length of the longest names. The limit depends on the destination (it is not a Windows rule).
 
 ## Examples
 

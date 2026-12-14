@@ -199,7 +199,7 @@ Si m ou mm suit h ou hh, il est interprété comme minutes plutôt que mois]]>
     <rbtRandomNumber Caption="Nombre aléatoire (8 chiffres)"/>
     <rbtRandomTick Caption="Compteur Windows"/>
     <rbtRandomGUID Caption="GUID"/>
-    <lblRandomNotes Caption="Notes :&lt;BR&gt;- %name% = Nom de fichier d'origine (sans l'extension)&lt;BR&gt;- %ext% = Extension d'origine (incluant le point)&lt;BR&gt;- %random% = Chaîne générée aléatoirement&lt;BR&gt;- %% = caractère %&lt;BR&gt;consultez l'&lt;LINK&gt;aide&lt;/LINK&gt; pour plus d'information"/>
+    <lblRandomNotes Caption="Notes :&lt;BR&gt;- %name% = Nom de fichier d'origine (sans l'extension)&lt;BR&gt;- %ext% = Extension d'origine (incluant le point)&lt;BR&gt;- %random% = Cha&#238;ne g&#233;n&#233;r&#233;e al&#233;atoirement (jamais la m&#234;me deux fois dans un lot)&lt;BR&gt;- %% = caractère %&lt;BR&gt;consultez l'&lt;LINK&gt;aide&lt;/LINK&gt; pour plus d'information"/>
     <rbtCaseWords Caption="Mettre en majuscule la première lettre suivant un des caractères suivants :"/>
     <rbtCaseFirst Caption="Mettre en majuscule la première lettre du nom"/>
     <rbtCaseUpper Caption="Tout en majuscules"/>
@@ -644,5 +644,53 @@ Si m ou mm suit h ou hh, il est interprété comme minutes plutôt que mois]]>
     <Item Name="cliUnknown" Value="Option inconnue %1"/>
     <Item Name="cliBadValue" Value="%1 : la valeur &quot;%2&quot; n'est pas comprise"/>
     <Item Name="cliFilterGone" Value="Filtre : %1 fichier(s) retir&#233;(s) de la liste"/>
+    <Item Name="presetsLabel" Value="Pr&#233;r&#233;glages :"/>
+    <Item Name="numberAsLabel" Value="Num&#233;ro en :"/>
+    <Item Name="styleDigits" Value="Chiffres"/>
+    <Item Name="styleCapitals" Value="Majuscules (A, B... Z, AA, AB...)"/>
+    <Item Name="styleLower" Value="Minuscules (a, b... z, aa, ab...)"/>
+    <Item Name="repairEncoding" Value="R&#233;parer les noms &#233;crits en UTF-8 mais lus en ISO-8859-1 (Caf&#195;&#169; devient Caf&#233;)"/>
+    <Item Name="repairEncodingDesc" Value=", r&#233;parer les noms UTF-8 lus en ISO-8859-1"/>
+    <Item Name="randomSetMethod" Value="Caract&#232;res tir&#233;s dans un jeu (ci-dessous)"/>
+    <Item Name="randomSetDesc" Value=", %1 caract&#232;res tir&#233;s dans un jeu choisi"/>
+    <Item Name="randomDigits" Value="Chiffres"/>
+    <Item Name="randomLower" Value="Minuscules"/>
+    <Item Name="randomUpper" Value="Majuscules"/>
+    <Item Name="randomOther" Value="Autres caract&#232;res :"/>
+    <Item Name="randomNoLookalike" Value="&#201;carter les caract&#232;res qui se ressemblent (0 O o 1 l I)"/>
+    <Item Name="randomLength" Value="Nombre de caract&#232;res :"/>
+    <Item Name="randomBefore" Value="Texte avant :"/>
+    <Item Name="randomAfter" Value="Texte apr&#232;s :"/>
+    <Item Name="presetSpacesToUnderscores" Value="Espaces en soulign&#233;s"/>
+    <Item Name="presetUnderscoresToSpaces" Value="Soulign&#233;s en espaces"/>
+    <Item Name="presetSuffixWeb" Value="Suffixe _web avant l'extension"/>
+    <Item Name="presetPrefixParent" Value="Pr&#233;fixer avec le nom du dossier parent"/>
+    <Item Name="presetRemoveFirst5" Value="Retirer les 5 premiers caract&#232;res"/>
+    <Item Name="presetAppendBak" Value="Ajouter .bak au nom"/>
+    <Item Name="presetEnumKeepName" Value="Garder le nom, ajouter _001"/>
+    <Item Name="presetEnumRestart" Value="Repartir &#224; 1 dans chaque dossier"/>
+    <Item Name="presetEnumCountdown" Value="Compte &#224; rebours depuis 100"/>
+    <Item Name="presetEnumLetters" Value="Lettres : nom_A, nom_B..."/>
+    <Item Name="presetDateFront" Value="Date du fichier devant : 2026-10-15_nom"/>
+    <Item Name="presetDateTimeFront" Value="Date et heure devant : 20261015_223515_nom"/>
+    <Item Name="presetYearMonth" Value="Dossiers ann&#233;e/mois : 2026/10/nom"/>
+    <Item Name="presetExifDate" Value="Date de prise de vue"/>
+    <Item Name="presetExifCamera" Value="Appareil et date de prise de vue"/>
+    <Item Name="presetExifCounter" Value="Date de prise de vue et compteur"/>
+    <Item Name="presetMp3ArtistTitle" Value="Artiste - Titre"/>
+    <Item Name="presetMp3TrackTitle" Value="Piste - Titre"/>
+    <Item Name="presetRandomGuid" Value="Anonymiser avec des GUID"/>
+    <Item Name="presetRandomReadable" Value="Anonymiser avec 8 caract&#232;res lisibles"/>
+    <Item Name="presetCaseWords" Value="Majuscule &#224; chaque mot"/>
+    <Item Name="presetCaseLower" Value="Tout en minuscules, extension comprise"/>
+    <Item Name="presetCaseExt" Value="Extension en minuscules"/>
+    <Item Name="presetReNumPrefix" Value="Retirer un pr&#233;fixe num&#233;rique (001 - )"/>
+    <Item Name="presetReSpaces" Value="R&#233;duire les espaces multiples"/>
+    <Item Name="presetReDots" Value="Points en espaces, sauf celui de l'extension"/>
+    <Item Name="presetReSwap" Value="Inverser Artiste - Titre"/>
+    <Item Name="presetReYear" Value="Ann&#233;e devant : Film (1999)"/>
+    <Item Name="presetReImg" Value="Garder seulement le num&#233;ro de IMG_0042_x"/>
+    <Item Name="presetShippedTip" Value="Pr&#233;r&#233;glage tout fait, fourni avec le programme"/>
+    <Item Name="presetReBrackets" Value="Retirer le texte entre crochets ou parenth&#232;ses"/>
   </QtPort>
 </Application>

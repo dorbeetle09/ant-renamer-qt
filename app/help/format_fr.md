@@ -81,6 +81,13 @@ Lors du renommage de dossiers, `%count%` et quelques tags dérivés sont disponi
 - `%countfolders%` = ne compte que les sous-dossiers
 - `%countfoldersr%` = pareil mais inclut les sous-dossiers des sous-dossiers (récursif)
 
+## Les tags de fichier {#file}
+
+- `%size%` = taille du fichier en octets
+- `%crc32%`, `%md5%`, `%sha1%` = somme de contrôle du contenu, en hexadécimal minuscule
+
+Ils sont vides pour un dossier. Le fichier n'est lu que si un tag est utilisé.
+
 ## La fonction $if {#if}
 
 Pour les opérations [Infos des tags mp3](actions_fr.md#mp3), [Infos EXIF](actions_fr.md#exif) et [Infos EPUB](actions_fr.md#epub), il y a aussi un tag spécial : $if. Il permet de faire du formatage conditionnel. Par exemple, quand un champ est vide vous pouvez ne pas vouloir afficher le " - " qui le suit. Ou mettre une valeur spéciale.

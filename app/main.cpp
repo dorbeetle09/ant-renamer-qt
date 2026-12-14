@@ -109,6 +109,10 @@ int main(int argc, char** argv) {
         return 0;
     }
 
+    // The font of the options before the window exists: a window made with the default font hands it to its children (toolbars,
+    // tabs, lists), which then ignore the font chosen in the options until the theme is switched.
+    appOptions().load();
+    appOptions().applyFont();
     MainWindow w;
     QLocalServer server;
     if (primary) {

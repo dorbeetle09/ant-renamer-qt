@@ -16,6 +16,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QPainter>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QRadioButton>
@@ -28,6 +29,8 @@
 #include <QTableWidget>
 #include <QVBoxLayout>
 #include <QXmlStreamReader>
+
+#include <cmath>
 
 using namespace ren;
 using namespace Qt::StringLiterals;
@@ -150,6 +153,11 @@ static const char* const kNames[] = {
     QT_TRANSLATE_NOOP("Ren", "Use EPUB info"),
 };
 
+// A preset name as a settings key: "/" and "\" would open a sub-group.
+static QString presetId(const QString& name) {
+    return QString(name).trimmed().replace(u'/', u'-').replace(u'\\', u'-');
+}
+
 ActionPanel::ActionPanel(QWidget* parent) : QWidget(parent), binds_(std::size(kNames)) {
     auto* split = new QSplitter(Qt::Horizontal);
     split->setChildrenCollapsible(false);
@@ -161,7 +169,27 @@ ActionPanel::ActionPanel(QWidget* parent) : QWidget(parent), binds_(std::size(kN
     }
     pages_ = new QStackedWidget;
     split->addWidget(list_);
-    split->addWidget(pages_);
+    auto* right = new QWidget;
+    auto* rv = new QVBoxLayout(right);
+    rv->setContentsMargins(0, 0, 0, 0);
+    rv->addWidget(pages_, 1);
+    presetBar_ = new QWidget;
+    auto* pb = new QHBoxLayout(presetBar_);
+    pb->setContentsMargins(8, 0, 8, 4);
+    pb->addWidget(new QLabel(tr("Presets:")));
+    presetName_ = new QComboBox;
+    presetName_->setEditable(true);
+    presetName_->setInsertPolicy(QComboBox::NoInsert);
+    presetName_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    pb->addWidget(presetName_, 1);
+    auto* save = new QPushButton(tr("Save"));
+    auto* del = new QPushButton(tr("Delete"));
+    presetName_->setObjectName(u"presetName"_s);  // the tests find them
+    save->setObjectName(u"presetSave"_s);
+    pb->addWidget(save);
+    pb->addWidget(del);
+    rv->addWidget(presetBar_);
+    split->addWidget(right);
     split->setStretchFactor(1, 1);
     split->setSizes({200, 500});
     auto* l = new QVBoxLayout(this);
@@ -169,13 +197,199 @@ ActionPanel::ActionPanel(QWidget* parent) : QWidget(parent), binds_(std::size(kN
     l->addWidget(split);
 
     buildPages();
+    const auto presetKey = [this](const QString& name) {  // "/" would open a settings sub-group
+        return u"presets/"_s + pageNames_[size_t(pages_->currentIndex())] + u'/' + presetId(name);
+    };
+    connect(save, &QPushButton::clicked, this, [this, presetKey] {
+        const QString n = presetName_->currentText().trimmed();
+        if (n.isEmpty() || pages_->currentIndex() < 1) {
+            return;
+        }
+        QSettings s = appSettings();
+        const QString prefix = pageNames_[size_t(pages_->currentIndex())] + u'/';
+        for (const Field& f : fields_) {
+            if (f.key.startsWith(prefix)) {
+                s.setValue(presetKey(n) + u'/' + f.key.mid(prefix.size()), f.get());
+            }
+        }
+        presetList();
+        presetName_->setCurrentText(n);
+    });
+    connect(del, &QPushButton::clicked, this, [this, presetKey] {
+        const QString n = presetName_->currentText().trimmed();
+        if (n.isEmpty() || pages_->currentIndex() < 1) {
+            return;  // an empty name would remove the key of every preset of the action
+        }
+        appSettings().remove(presetKey(n));
+        presetList();
+    });
+    connect(presetName_, &QComboBox::activated, this, [this](int) { applyPreset(presetName_->currentText()); });
     connect(list_, &QListWidget::currentRowChanged, this, [this](int r) {
         pages_->setCurrentIndex(r + 1);  // page 0 is the empty one
+        presetBar_->setVisible(r >= 0 && r != int(ren::ActionType::MultstrRepl));  // that one has its own sets
+        presetList();
         emit changed();
     });
 }
 
 ActionPanel::~ActionPanel() = default;
+
+// Presets shipped with the program, taken from the recipes of the user guide: by page, a name and the value of each control
+// (the radio buttons by index). Every control that matters is given, so a preset does not depend on what was set before.
+struct BuiltinPreset {
+    QString name;
+    QVariantMap values;
+};
+static QList<BuiltinPreset> builtinPresets(const QString& page) {
+    using P = BuiltinPreset;
+    const auto tr = [](const char* s) { return QCoreApplication::translate("ActionPanel", s); };
+    if (page == u"StrRepl") {
+        const auto plain = [](const QString& from, const QString& to) {
+            return QVariantMap{{u"Search"_s, from}, {u"Repl"_s, to}, {u"All"_s, true}, {u"Case"_s, true}, {u"Ext"_s, false},
+                               {u"OnlyExt"_s, false}, {u"Wildcards"_s, false}, {u"WhereAt"_s, 2}};
+        };
+        return {P{tr("Spaces to underscores"), plain(u" "_s, u"_"_s)}, P{tr("Underscores to spaces"), plain(u"_"_s, u" "_s)}};
+    }
+    if (page == u"StrIns") {
+        return {P{tr("Suffix _web before the extension"), {{u"Str"_s, u"_web"_s}, {u"Pos"_s, 0}, {u"Dir"_s, 1}, {u"Ext"_s, false}}},
+                P{tr("Prefix with the parent folder name"), {{u"Str"_s, u"%folder1%_"_s}, {u"Pos"_s, 0}, {u"Dir"_s, 0}, {u"Ext"_s, false}}}};
+    }
+    if (page == u"CharDel") {
+        return {P{tr("Remove the first 5 characters"),
+                  {{u"Nb"_s, 5}, {u"Where"_s, 0}, {u"Pos"_s, 0}, {u"Dir"_s, 0}, {u"Ext"_s, false}}}};
+    }
+    if (page == u"ChangeExt") {
+        return {P{tr("Append .bak to the name"), {{u"NewExt"_s, u"bak"_s}, {u"NoReplace"_s, true}}}};
+    }
+    if (page == u"Enum") {
+        const auto en = [](const QString& mask, int start, int digits, int incr, bool restart, int style) {
+            return QVariantMap{{u"Mask"_s, mask}, {u"Start"_s, start}, {u"Digits"_s, digits}, {u"Incr"_s, incr},
+                               {u"Restart"_s, restart}, {u"Style"_s, style}, {u"SharePairs"_s, false}};
+        };
+        return {P{tr("File 001, File 002..."), en(u"File %num%%ext%"_s, 1, 3, 1, false, 0)},
+                P{tr("Keep the name, add _001"), en(u"%name%_%num%%ext%"_s, 1, 3, 1, false, 0)},
+                P{tr("Restart at 1 in each folder"), en(u"%name%_%num%%ext%"_s, 1, 3, 1, true, 0)},
+                P{tr("Count down from 100"), en(u"File %num%%ext%"_s, 100, 3, -1, false, 0)},
+                P{tr("Letters: name_A, name_B..."), en(u"%name%_%num%%ext%"_s, 1, 1, 1, false, 1)}};
+    }
+    if (page == u"DateTime") {
+        const auto dt = [](const QString& mask) { return QVariantMap{{u"Mask"_s, mask}, {u"Which"_s, 1}, {u"Offset"_s, 0}}; };
+        return {P{tr("File date in front: 2026-10-15_name"), dt(u"yyyy'-'mm'-'dd'_'fe"_s)},
+                P{tr("Date and time in front: 20261015_223515_name"), dt(u"yyyymmdd'_'hhnnss'_'fe"_s)},
+                P{tr("Year/month folders: 2026/10/name"), dt(u"yyyy'/'mm'/'fe"_s)}};
+    }
+    if (page == u"Exif") {
+        const auto ex = [](const QString& mask) {
+            return QVariantMap{{u"Mask"_s, mask}, {u"Offset"_s, 0}, {u"NumStart"_s, 1}, {u"NumDigits"_s, 3}, {u"NumIncr"_s, 1},
+                               {u"NumRestart"_s, false}, {u"NumSharePairs"_s, false}};
+        };
+        return {P{tr("Shooting date"), ex(u"%DateTimeOriginal%%ext%"_s)},
+                P{tr("Camera and shooting date"), ex(u"%Make% %Model% - %DateTimeOriginal%%ext%"_s)},
+                P{tr("Shooting date and counter"), ex(u"%DateTimeOriginal%_%num%%ext%"_s)}};
+    }
+    if (page == u"MP3") {
+        return {P{tr("Artist - Title"), {{u"Mask"_s, u"%author% - %title%%ext%"_s}, {u"TwoDigit"_s, false}}},
+                P{tr("Track - Title"), {{u"Mask"_s, u"%track% - %title%%ext%"_s}, {u"TwoDigit"_s, true}}}};
+    }
+    if (page == u"Random") {
+        const auto rnd = [](int method, bool readable) {
+            return QVariantMap{{u"Mask"_s, u"%random%%ext%"_s}, {u"Method"_s, method}, {u"Digits"_s, true}, {u"Lower"_s, readable},
+                               {u"Upper"_s, readable}, {u"Custom"_s, QString()}, {u"NoLookalike"_s, readable}, {u"Length"_s, 8},
+                               {u"Prefix"_s, QString()}, {u"Suffix"_s, QString()}};
+        };
+        return {P{tr("Anonymise with GUIDs"), rnd(2, false)}, P{tr("Anonymise with 8 readable characters"), rnd(3, true)}};
+    }
+    if (page == u"Case") {
+        const auto cs = [](int type, bool onlyExt, bool inclExt = false) {
+            return QVariantMap{{u"Type"_s, type}, {u"After"_s, u"- .+("_s}, {u"Locale"_s, true}, {u"IncludeExt"_s, inclExt},
+                               {u"OnlyExt"_s, onlyExt}};
+        };
+        return {P{tr("Capital letter on every word"), cs(0, false)}, P{tr("All lower case, extension included"), cs(3, false, true)},
+                P{tr("Lower case extension"), cs(3, true)}};
+    }
+    if (page == u"Regexp") {
+        return {P{tr("Remove a numeric prefix (001 - )"), {{u"Expr"_s, uR"(^\d+ - )"_s}, {u"Repl"_s, QString()}}},
+                P{tr("Collapse multiple spaces"), {{u"Expr"_s, u" {2,}"_s}, {u"Repl"_s, u" "_s}}},
+                P{tr("Dots to spaces, except the extension's"), {{u"Expr"_s, uR"(\.(?=.*\.))"_s}, {u"Repl"_s, u" "_s}}},
+                P{tr("Swap Artist - Title"), {{u"Expr"_s, uR"((.*) - (.*)(\.[^.]+))"_s}, {u"Repl"_s, u"$2 - $1$3"_s}}},
+                P{tr("Year first: Film (1999)"), {{u"Expr"_s, uR"((.*) \((\d{4})\)(\.[^.]+))"_s}, {u"Repl"_s, u"$2 - $1$3"_s}}},
+                P{tr("Keep only the number of IMG_0042_x"), {{u"Expr"_s, uR"(^IMG_(\d+).*(\.[^.]+)$)"_s}, {u"Repl"_s, u"$1$2"_s}}},
+                P{tr("Remove text in brackets"), {{u"Expr"_s, uR"( *[\[(][^\])]*[\])])"_s}, {u"Repl"_s, QString()}}}};
+    }
+    return {};
+}
+
+// The mark of the presets that come with the program: a star in the highlight colour of the current theme.
+static QIcon shippedIcon() {
+    QPixmap pm(32, 32);
+    pm.setDevicePixelRatio(2);
+    pm.fill(Qt::transparent);
+    QPainter g(&pm);
+    g.setRenderHint(QPainter::Antialiasing);
+    g.setPen(Qt::NoPen);
+    g.setBrush(QApplication::palette().color(QPalette::Highlight));
+    QPolygonF star;
+    for (int i = 0; i < 10; ++i) {
+        const double a = M_PI / 5 * i - M_PI / 2, r = i % 2 ? 3.2 : 7.5;
+        star << QPointF(8 + r * std::cos(a), 8.3 + r * std::sin(a));
+    }
+    g.drawPolygon(star);
+    g.end();
+    return QIcon(pm);
+}
+
+// Presets of an action: its controls (the fields of its page) under presets/<page>/<name>/<field>; the ones shipped with
+// the program come after, unless the user saved one under the same name.
+void ActionPanel::presetList() {
+    presetName_->clear();
+    const int page = pages_->currentIndex();
+    if (page < 1) {
+        return;
+    }
+    QSettings s = appSettings();
+    s.beginGroup(u"presets/"_s + pageNames_[size_t(page)]);
+    presetName_->addItem(QString());  // an empty choice: to let go of the preset picked before (the settings stay as they are)
+    presetName_->addItems(s.childGroups());
+    const QStringList own = s.childGroups();
+    const QIcon star = shippedIcon();
+    for (const auto& b : builtinPresets(pageNames_[size_t(page)])) {
+        if (!own.contains(b.name)) {
+            presetName_->addItem(star, b.name);
+            presetName_->setItemData(presetName_->count() - 1, tr("Ready-made preset, supplied with the program"), Qt::ToolTipRole);
+        }
+    }
+    presetName_->setCurrentIndex(-1);  // nothing chosen yet: no star in the empty field
+    presetName_->setCurrentText(QString());
+}
+void ActionPanel::applyPreset(const QString& name) {
+    const int page = pages_->currentIndex();
+    if (page < 1 || name.trimmed().isEmpty()) {
+        return;
+    }
+    QSettings s = appSettings();
+    const QString prefix = pageNames_[size_t(page)] + u'/';
+    s.beginGroup(u"presets/"_s + pageNames_[size_t(page)] + u'/' + presetId(name));
+    QVariantMap builtin;
+    if (s.childKeys().empty()) {  // not saved by the user: maybe one shipped with the program
+        for (const auto& b : builtinPresets(pageNames_[size_t(page)])) {
+            if (b.name == name.trimmed()) {
+                builtin = b.values;
+            }
+        }
+    }
+    for (const Field& f : fields_) {
+        const QString k = f.key.mid(prefix.size());
+        if (!f.key.startsWith(prefix)) {
+            continue;
+        }
+        if (s.contains(k)) {
+            f.set(s.value(k));
+        } else if (builtin.contains(k)) {
+            f.set(builtin.value(k));
+        }
+    }
+    emit changed();
+}
 
 int ActionPanel::currentIndex() const {
     return list_->currentRow();
@@ -194,6 +408,7 @@ ActionPanel::Page ActionPanel::newPage(const QString& name) {
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setWidget(w);
     pages_->addWidget(scroll);
+    pageNames_.push_back(name);
     return {w, v, name};
 }
 
@@ -471,6 +686,8 @@ void ActionPanel::buildPages() {
         auto* enumDigits = spin(p, u"Digits"_s, tr("Number of digits:"), 3, 1, 20);
         auto* enumIncr = spin(p, u"Incr"_s, tr("Increment by:"), 1, -999999, 999999);
         auto* enumRestart = check(p, u"Restart"_s, tr("Go back to start value when changing folder"), false);
+        p.v->addWidget(new QLabel(tr("Number as:")));
+        const auto enumStyle = radios(p, u"Style"_s, {tr("Digits"), tr("Capital letters (A, B... Z, AA, AB...)"), tr("Lower case letters (a, b... z, aa, ab...)")}, 0);
         auto* enumShare = check(p, u"SharePairs"_s,
                   tr("Same number for files with the same name and different extensions (e.g. JPG + RAW + XMP)"), false);
         bind(enumMask, &ActionEnum::mask);
@@ -479,6 +696,7 @@ void ActionPanel::buildPages() {
         bind(enumIncr, &ActionEnum::increment);
         bind(enumRestart, &ActionEnum::restart);
         bind(enumShare, &ActionEnum::sharePairs);
+        bind(enumStyle, &ActionEnum::numStyle);
         notes(p, u"lblEnumNotes"_s, notesHead + tagNotes + tr("- %num% = Number<BR>") + folderNote);
         p.v->addStretch();
     }
@@ -534,12 +752,28 @@ void ActionPanel::buildPages() {
         Page p = newPage(u"Random"_s);
         auto* rndMask = combo(p, u"Mask"_s, tr("Mask:"), u"%random%%ext%"_s);
         p.v->addWidget(new QLabel(tr("Method:")));
-        const auto rndMethod = radios(p, u"Method"_s, {tr("Random number (8 digits)"), tr("Windows tick count"), tr("GUID")}, 0);
+        const auto rndMethod = radios(p, u"Method"_s, {tr("Random number (8 digits)"), tr("Windows tick count"), tr("GUID"), tr("Characters drawn from a set (below)")}, 0);
+        auto* rndDigits = check(p, u"Digits"_s, tr("Digits"), true);
+        auto* rndLower = check(p, u"Lower"_s, tr("Lower case letters"), false);
+        auto* rndUpper = check(p, u"Upper"_s, tr("Capital letters"), false);
+        auto* rndCustom = combo(p, u"Custom"_s, tr("Other characters:"), QString());
+        auto* rndNoLook = check(p, u"NoLookalike"_s, tr("Leave out look-alike characters (0 O o 1 l I)"), false);
+        auto* rndLen = spin(p, u"Length"_s, tr("Number of characters:"), 8, 1, 64);
+        auto* rndPre = combo(p, u"Prefix"_s, tr("Text before:"), QString());
+        auto* rndSuf = combo(p, u"Suffix"_s, tr("Text after:"), QString());
         bind(rndMask, &ActionRandom::mask);
         bind(rndMethod, &ActionRandom::method);
+        bind(rndDigits, &ActionRandom::useDigits);
+        bind(rndLower, &ActionRandom::useLower);
+        bind(rndUpper, &ActionRandom::useUpper);
+        bind(rndCustom, &ActionRandom::custom);
+        bind(rndNoLook, &ActionRandom::noLookalike);
+        bind(rndLen, &ActionRandom::length);
+        bind(rndPre, &ActionRandom::prefix);
+        bind(rndSuf, &ActionRandom::suffix);
         notes(p, u"lblRandomNotes"_s,
               notesHead + tagNotes +
-                  tr("- %random% = Random generated string<BR>- %% = % character<BR>see <LINK>Help</LINK> for more information"));
+                  tr("- %random% = Random generated string (never the same twice in a run)<BR>- %% = % character<BR>see <LINK>Help</LINK> for more information"));
         p.v->addStretch();
     }
     {  // 10 Change case
@@ -689,11 +923,13 @@ void ActionPanel::buildMultstr(Page& p) {
 
     auto* msExt = check(p, u"IncludeExt"_s, tr("Include extension in search"), false);
     auto* msCase = check(p, u"Case"_s, tr("Case sensitive"), true);
+    auto* msRepair = check(p, u"RepairEncoding"_s, tr("Repair names written in UTF-8 but read as ISO-8859-1 (CafÃ© becomes Café)"), false);
     bind(setName_, &ActionMultstrRepl::setName);
     bindFn<ActionMultstrRepl>([this](ActionMultstrRepl& a, bool) { a.setChars = tableText(); },
                               [this](const ActionMultstrRepl& a) { setTableText(a.setChars); });
     bind(msExt, &ActionMultstrRepl::includeExt);
     bind(msCase, &ActionMultstrRepl::caseSens);
+    bind(msRepair, &ActionMultstrRepl::repairEncoding);
     notes(p, u"lblMultstrReplNotes"_s,
           tr("Notes:") + u"<BR>"_s + tr("- Use Ctrl+Plus (+) and Ctrl+Minus (-) to insert or delete a line at current position"));
 

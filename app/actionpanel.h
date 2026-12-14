@@ -81,6 +81,8 @@ private:
     void buildMultstr(Page& p);
     void buildFromList(Page& p);
     void multstrSets();
+    void presetList();                       // fills the presets combo with those of the selected action
+    void applyPreset(const QString& name);   // the saved settings of the selected action go back into its controls
     QString tableText() const;
     void setTableText(const QString& t);
 
@@ -90,6 +92,9 @@ private:
     std::vector<HistoryCombo*> combos_;
     QTableWidget* table_ = nullptr;
     QComboBox* setName_ = nullptr;
+    QWidget* presetBar_ = nullptr;
+    QComboBox* presetName_ = nullptr;
+    std::vector<QString> pageNames_;  // by page of pages_ (0 is the empty one)
     QPlainTextEdit* listEdit_ = nullptr;
     // Each control is tied once to a member of its action (bind / bindFn, called where the control is built):
     // makeAction() and setFromAction() just run the list of the selected type.

@@ -81,6 +81,13 @@ When renaming folders, `%count%` and a few derivated tags are available:
 - `%countfolders%` = counts only sub-folders
 - `%countfoldersr%` = same but includes subfolders of subfolders (recursive)
 
+## The file tags {#file}
+
+- `%size%` = size of the file in bytes
+- `%crc32%`, `%md5%`, `%sha1%` = checksum of the content, lower case hexadecimal
+
+They are empty for a folder. The file is read only when a tag is used.
+
 ## The $if function {#if}
 
 For the [Use mp3 tags](actions_en.md#mp3), [Use EXIF info](actions_en.md#exif) and [Use EPUB info](actions_en.md#epub) actions, there is also a special tag: $if. It allows you to make conditional formatting. For example, when a field is empty you may want to not display the " - " that follows it. Or to put a special value.
