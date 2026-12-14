@@ -2,6 +2,8 @@
 
 Ant Renamer Qt, 3.x versions (C++/Qt 6 port by Frédéric Biron, developed in parallel with the original):
 
+- 3.5.0 (14/12/2026)
+  - Final version of 3.5.0: presets for every action, mask tags `%size%`, `%crc32%`, `%md5%`, `%sha1%`, repair of badly encoded names, enumeration by letters, random names from chosen characters, and the font and size of the options applied to the whole window at start-up.
 - 3.5.0-beta.4 (07/12/2026)
   - Fixed: the font and size chosen in the options now apply to the whole window at start-up (toolbars, tabs, lists), not only after switching the theme.
 - 3.5.0-beta.3 (06/12/2026)

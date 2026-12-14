@@ -4,7 +4,13 @@
 Pour le détail technique : [CHANGELOG](../CHANGELOG.md). Pour le chemin parcouru depuis le programme d'origine (ce qui est
 conservé, les différences voulues, ce qui a été ajouté) : [PRESENTATION_fr.md](PRESENTATION_fr.md).
 
-Version courante : **3.5.0-beta.4**.
+Version courante : **3.5.0**.
+
+## 3.5.0
+
+| Nouveauté | Depuis |
+|---|---|
+| **Version finale** : tout ce qu'ont apporté les 3.5.0-beta.1 à beta.4 (préréglages pour toutes les opérations, balises de masque `%size%`, `%crc32%`, `%md5%`, `%sha1%`, réparation des noms mal encodés, énumération par lettres, noms aléatoires à partir de caractères choisis, police et taille des options appliquées au démarrage, paquet Linux ARM64 construit sur une machine ARM64). | 3.5.0 |
 
 ## 3.5.0-beta.4
 

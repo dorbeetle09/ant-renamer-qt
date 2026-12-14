@@ -8,12 +8,19 @@ C++/Qt 6 port and Linux port: Frédéric Biron ([morfredus](https://github.com/m
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-14
+
+Final version of 3.5.0. Everything the four betas brought (3.5.0-beta.1 to beta.4, below): presets for every action, the mask tags `%size%`, `%crc32%`, `%md5%`, `%sha1%`, the repair of badly encoded names, enumeration by letters, random names from chosen characters, portable mode fixes, the Linux ARM64 package built by the continuous integration, and the font and size of the options applied to the whole window at start-up.
+
 ### Changed
 
 - `README` (EN, FR): the Download section lists the official channels (GitHub Releases, Flathub, and now the Microsoft Store, MSIX package signed by Microsoft) and the ALT Linux package, made by the distribution, which follows the final versions; the link to the personal openSUSE Build Service project (Fedora) is removed.
+- Flatpak MetaInfo: release 3.5.0 dated 2026-12-14, with its description, and the screenshot links pinned to the tag `v3.5.0`.
+- `README` (EN, FR): winget added to the Download section (`winget install morfredus.AntRenamerQt`, package merged on 2026-12-13, 3.4.0 tried by hand).
 
 ### Documentation
 
+- About screenshots (English and French, light and dark) remade with version 3.5.0.
 - `TESTED_PLATFORMS` (EN, FR): 3.5.0-beta.4 tried by hand on Windows 11 Home (setup downloaded from the release: font at start-up and on the fly, renaming, undo, history) and on Linux Mint (`.deb` and AppImage).
 
 ## [3.5.0-beta.4] - 2026-12-07
@@ -27,6 +34,7 @@ Fourth beta of 3.5.0: one fix, the font and size chosen in the options now apply
 
 ### Documentation
 
+- About screenshots (English and French, light and dark) remade with version 3.5.0.
 - `docs/TODO` (EN, FR): names too long for the destination (#88) split in two lots for 3.6.0 (warning and clear message first, shortening chosen by the user after), with the estimate.
 - `docs/TODO` (EN, FR): portable zip that does not overwrite the user's settings (no `.ini` in the zip, another portable signal, backup of the `.ini` before it is rewritten) planned for 3.6 (#91, reported by @RobyOne77).
 - `TESTED_PLATFORMS` (EN, FR): Fedora KDE 45, 3.4.0 Flatpak updated from Flathub and tried by hand.
@@ -38,6 +46,7 @@ Third beta of 3.5.0: nothing changes in what the program does, the help warns ab
 
 ### Documentation
 
+- About screenshots (English and French, light and dark) remade with version 3.5.0.
 - Help, pages "EPUB tags" and "MP3 tags" (EN, FR): note on the length of a name in bytes (255 bytes on most Linux file systems, 3 bytes per CJK character), with the check through Export preview → Text file. Suggested by @chcbz (#87, closed by this beta). Preview warning and fallback for names too long added to `docs/TODO` for 3.6 (#88).
 
 ## [3.5.0-beta.2] - 2026-12-05

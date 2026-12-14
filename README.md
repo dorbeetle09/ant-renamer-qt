@@ -23,6 +23,7 @@ More screenshots (classic and modern interface, light and dark theme, Filter fil
 
 Windows installer and portable zip, Linux `.deb` (x86_64, arm64) and AppImage: [Releases](https://github.com/morfredus/ant-renamer-qt/releases).
 Windows, Microsoft Store (MSIX package, signed by Microsoft): [Ant Renamer Qt](https://apps.microsoft.com/detail/9n51489rvrtp).
+Windows, winget (final versions; a new version reaches winget some time after its release): `winget install morfredus.AntRenamerQt`.
 Linux, Flatpak: [Flathub](https://flathub.org/apps/fr.morfredus.AntRenamerQt) (`flatpak install flathub fr.morfredus.AntRenamerQt`); final versions only, a new version reaches Flathub some time after its release.
 Linux, ALT Linux (package made by the distribution, not by this project; it follows the final versions): [Sisyphus](https://packages.altlinux.org/en/sisyphus/srpms/ant-renamer-qt/).
 

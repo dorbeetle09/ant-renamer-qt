@@ -2,6 +2,8 @@
 
 Ant Renamer Qt, versions 3.x (portage C++/Qt 6 par Frédéric Biron, développé en parallèle de l'original) :
 
+- 3.5.0 (14/12/2026)
+  - Version finale de la 3.5.0 : préréglages pour toutes les opérations, balises de masque `%size%`, `%crc32%`, `%md5%`, `%sha1%`, réparation des noms mal encodés, énumération par lettres, noms aléatoires à partir de caractères choisis, et police et taille des options appliquées à toute la fenêtre au démarrage.
 - 3.5.0-beta.4 (07/12/2026)
   - Corrigé : la police et la taille choisies dans les options s'appliquent maintenant à toute la fenêtre au démarrage (barres d'outils, onglets, listes), et plus seulement après un changement de thème.
 - 3.5.0-beta.3 (06/12/2026)

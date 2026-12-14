@@ -4,7 +4,13 @@
 For the technical detail: [CHANGELOG](../CHANGELOG.md). For the road travelled since the original program (what is kept,
 the deliberate differences, what was added): [PRESENTATION.md](PRESENTATION.md).
 
-Current version: **3.5.0-beta.4**.
+Current version: **3.5.0**.
+
+## 3.5.0
+
+| What is new | Since |
+|---|---|
+| **Final version**: everything of 3.5.0-beta.1 to beta.4 (presets for every action, the mask tags `%size%`, `%crc32%`, `%md5%`, `%sha1%`, the repair of badly encoded names, enumeration by letters, random names from chosen characters, the font and size of the options applied at start-up, the Linux ARM64 package built on an ARM64 machine). | 3.5.0 |
 
 ## 3.5.0-beta.4
 
