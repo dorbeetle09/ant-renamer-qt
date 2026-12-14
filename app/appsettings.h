@@ -40,7 +40,11 @@ struct AppOptions {
     // Processing
     bool forceDir = true, detectAbsDir = true, folderExt = false, copy = false, genLog = true;
     bool renameSidecar = true;  // a renamed picture takes its sidecars (.xmp, .dop) along
-    bool numberDuplicates = true;  // Date and time / EXIF: same new name for several files -> _01, _02...
+    bool numberDuplicates = true;               // Date and time / EXIF: add sequence suffix
+    bool dupAlways = true;                      // true: add suffix to every file; false: only when names collide
+    QString dupSeparator = QStringLiteral("_"); // separator before the sequence number
+    int dupStart = 0;                           // starting sequence number
+    int dupDigits = 3;                          // minimum number of digits
     bool dstRelativeToFile = true;
     // Events: tab index (0 files, 1 actions, 2 log) or -1 for "do nothing"
     int startSwitch = -1, finishSwitch = -1;

@@ -35,7 +35,11 @@ struct Options {
     bool skipHidden = true;         // files flagged `hidden` (hidden or system file) are left alone by every operation
     bool dstRelativeToFile = true;  // file times use the DST rule of the date itself (else today's offset)
     bool renameSidecar = true;      // a renamed picture takes its sidecars (IMG.xmp, IMG.CR2.xmp, IMG.dop...) along
-    bool numberDuplicates = true;   // Date and time / EXIF: files given the same name are numbered _01, _02... (see numberDuplicates())
+    bool numberDuplicates = true;               // Date and time / EXIF: add sequence suffix (see numberDuplicates())
+    bool dupAlways = true;                      // true: add suffix to every file; false: only when names collide
+    QString dupSeparator = QStringLiteral("_"); // separator before the sequence number
+    int dupStart = 0;                           // starting sequence number (0 -> _000, 1 -> _001)
+    int dupDigits = 3;                          // minimum number of digits (1..10)
 };
 // Text of the core in the language of the program (context "Ren"), for the messages of the log.
 QString tr(const char* s);

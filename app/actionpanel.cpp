@@ -23,6 +23,7 @@
 #include <QRegularExpression>
 #include <QScrollArea>
 #include <QSettings>
+#include <QSignalBlocker>
 #include <QSpinBox>
 #include <QSplitter>
 #include <QStackedWidget>
@@ -721,6 +722,7 @@ void ActionPanel::buildPages() {
         p.v->addWidget(new QLabel(tr("Date to use:")));
         const auto dtWhich = radios(p, u"Which"_s, {tr("Creation"), tr("Last modification")}, 1);
         auto* dtOffset = spin(p, u"Offset"_s, tr("Offset:"), 0, -999999999, 999999999, tr("seconds"));
+        buildSuffixRow(p);
         bind(dtMask, &ActionDateTime::mask);
         bind(dtWhich, &ActionDateTime::whichDate);
         bind(dtOffset, &ActionDateTime::offset);
@@ -816,6 +818,7 @@ void ActionPanel::buildPages() {
         Page p = newPage(u"Exif"_s);
         auto* exifMask = combo(p, u"Mask"_s, tr("Mask:"), u"%datetime%%ext%"_s);
         auto* exifOffset = spin(p, u"Offset"_s, tr("Offset:"), 0, -999999999, 999999999, tr("seconds"));
+        buildSuffixRow(p);
         auto* exStart = spin(p, u"NumStart"_s, tr("Start at:"), 1, -999999999, 999999999);
         auto* exDigits = spin(p, u"NumDigits"_s, tr("Number of digits:"), 3, 1, 20);
         auto* exIncr = spin(p, u"NumIncr"_s, tr("Increment by:"), 1, -999999, 999999);
@@ -1094,6 +1097,73 @@ void ActionPanel::saveState() const {
     s.setValue(u"last/action"_s, list_->currentRow());
 }
 
+void ActionPanel::buildSuffixRow(Page& p) {
+    auto* row = new QHBoxLayout;
+    row->setContentsMargins(0, 2, 0, 2);
+    auto* en = new QCheckBox(tr("Sequence suffix:"));
+    auto* always = new QCheckBox(tr("Always"));
+    auto* sepLbl = new QLabel(tr("Separator:"));
+    auto* sep = new QLineEdit;
+    sep->setMaxLength(10);
+    sep->setMaximumWidth(48);
+    auto* startLbl = new QLabel(tr("Start at:"));
+    auto* start = new QSpinBox;
+    start->setRange(0, 999999);
+    auto* digLbl = new QLabel(tr("Number of digits:"));
+    auto* dig = new QSpinBox;
+    dig->setRange(1, 10);
+    row->addWidget(en);
+    row->addWidget(always);
+    row->addSpacing(6);
+    row->addWidget(sepLbl);
+    row->addWidget(sep);
+    row->addSpacing(6);
+    row->addWidget(startLbl);
+    row->addWidget(start);
+    row->addSpacing(6);
+    row->addWidget(digLbl);
+    row->addWidget(dig);
+    row->addStretch();
+    p.v->addLayout(row);
+
+    auto sync = [en, always, sepLbl, sep, startLbl, start, digLbl, dig] {
+        const AppOptions& o = appOptions();
+        const QSignalBlocker b1(en), b2(always), b3(sep), b4(start), b5(dig);
+        en->setChecked(o.numberDuplicates);
+        always->setChecked(o.dupAlways);
+        if (sep->text() != o.dupSeparator) {
+            sep->setText(o.dupSeparator);
+        }
+        start->setValue(o.dupStart);
+        dig->setValue(o.dupDigits);
+        for (QWidget* w : std::initializer_list<QWidget*>{always, sepLbl, sep, startLbl, start, digLbl, dig}) {
+            w->setEnabled(o.numberDuplicates);
+        }
+    };
+    syncSuffix_.push_back(sync);
+    sync();
+
+    auto update = [this, en, always, sep, start, dig] {
+        AppOptions& o = appOptions();
+        o.numberDuplicates = en->isChecked();
+        o.dupAlways = always->isChecked();
+        o.dupSeparator = sep->text();
+        o.dupStart = start->value();
+        o.dupDigits = dig->value();
+        o.applyToCore();
+        o.save();
+        for (const auto& fn : syncSuffix_) {
+            fn();
+        }
+        emit changed();
+    };
+    connect(en, &QCheckBox::toggled, this, update);
+    connect(always, &QCheckBox::toggled, this, update);
+    connect(sep, &QLineEdit::textEdited, this, update);
+    connect(start, qOverload<int>(&QSpinBox::valueChanged), this, update);
+    connect(dig, qOverload<int>(&QSpinBox::valueChanged), this, update);
+}
+
 void ActionPanel::applyOptions() {
     for (HistoryCombo* c : combos_) {
         if (appOptions().autoComplete) {
@@ -1108,6 +1178,9 @@ void ActionPanel::applyOptions() {
         while (c->count() > qMax(1, appOptions().historyMax)) {
             c->removeItem(c->count() - 1);
         }
+    }
+    for (const auto& fn : syncSuffix_) {
+        fn();
     }
 }
 

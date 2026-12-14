@@ -72,7 +72,7 @@ bool setPortable(bool on) {
 
 // --- options ---
 // clang-format off
-#define KEYS(X)     X(realtime) X(resizeCols) X(fileIcons) X(forceFont) X(fontName) X(fontSize) X(iconSet) X(historyMax)     X(autoComplete) X(dragNoAsk) X(launchFile) X(addHidden) X(naturalSort) X(undoButton) X(newUi)     X(pageLayout) X(theme) X(checkUpdates) X(checkPrereleases) X(lastUpdateCheck) X(addFiles) X(addFolders)     X(recursive) X(forceDir) X(detectAbsDir) X(folderExt) X(renameSidecar) X(numberDuplicates) X(copy) X(genLog)     X(dstRelativeToFile) X(startSwitch) X(finishSwitch) X(startClearLog) X(finishClearFiles)     X(finishClearBatch) X(saveLog) X(saveLogAppend) X(saveLogFile)
+#define KEYS(X)     X(realtime) X(resizeCols) X(fileIcons) X(forceFont) X(fontName) X(fontSize) X(iconSet) X(historyMax)     X(autoComplete) X(dragNoAsk) X(launchFile) X(addHidden) X(naturalSort) X(undoButton) X(newUi)     X(pageLayout) X(theme) X(checkUpdates) X(checkPrereleases) X(lastUpdateCheck) X(addFiles) X(addFolders)     X(recursive) X(forceDir) X(detectAbsDir) X(folderExt) X(renameSidecar) X(numberDuplicates) X(dupAlways)     X(dupSeparator) X(dupStart) X(dupDigits) X(copy) X(genLog)     X(dstRelativeToFile) X(startSwitch) X(finishSwitch) X(startClearLog) X(finishClearFiles)     X(finishClearBatch) X(saveLog) X(saveLogAppend) X(saveLogFile)
 // clang-format on
 
 void AppOptions::load() {
@@ -101,6 +101,8 @@ void AppOptions::load() {
     iconSet = qBound(0, iconSet, iconSetCount() - 1);
     historyMax = qBound(1, historyMax, 200);
     fontSize = qBound(6, fontSize, 32);
+    dupStart = qBound(0, dupStart, 999999);
+    dupDigits = qBound(1, dupDigits, 10);
     startSwitch = qBound(-1, startSwitch, 2);
     finishSwitch = qBound(-1, finishSwitch, 2);
     pageLayout = qBound(0, pageLayout, 2);
@@ -122,6 +124,10 @@ void AppOptions::applyToCore() const {
     o.folderExt = folderExt;
     o.renameSidecar = renameSidecar;
     o.numberDuplicates = numberDuplicates;
+    o.dupAlways = dupAlways;
+    o.dupSeparator = dupSeparator;
+    o.dupStart = dupStart;
+    o.dupDigits = dupDigits;
     o.copy = copy;
     o.dstRelativeToFile = dstRelativeToFile;
 }

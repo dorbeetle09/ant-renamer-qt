@@ -488,7 +488,7 @@ a/p	將前面的 h 或 hh 改為 12 小時制
     <Item Name="couldNotChangeThe" Value="無法變更檔案總管右鍵選單。" />
     <Item Name="seconds" Value="秒" />
     <Item Name="alsoRenameTheSidecar" Value="同時更名照片對應的附屬檔（.xmp、.dop 等）" />
-    <Item Name="numberFilesGivenThe" Value="日期時間或 EXIF 更名一律加上流水號後綴（_000、_001...）" />
+    <Item Name="numberFilesGivenThe" Value="日期時間或 EXIF 更名加上流水號後綴" />
     <Item Name="sidecarFileRenamedTo" Value="附屬檔 %1 已更名為 %2" />
     <Item Name="sidecarFileNotRenamed" Value="附屬檔 %1 未更名：%2" />
     <Item Name="noFileFoundIn" Value="在 %1 中找不到任何檔案" />
@@ -704,5 +704,9 @@ a/p	將前面的 h 或 hh 改為 12 小時制
     <Item Name="presetShippedTip" Value="程式內建預設範本" />
     <Item Name="presetReBrackets" Value="移除括號內的文字" />
     <Item Name="dtNotesLegend" Value="f&#09;原始檔名（不含副檔名）&#10;e&#09;原始副檔名（包含點號 .）&#10;c&#09;日期與時間（Windows 標準格式）&#10;d&#09;日（不補零，1-31）&#10;dd&#09;日（補零，01-31）&#10;ddd&#09;星期簡稱（Sun-Sat）&#10;dddd&#09;星期全稱（Sunday-Saturday）&#10;ddddd&#09;日期（Windows 簡短格式）&#10;dddddd&#09;日期（Windows 完整格式）&#10;m&#09;月份（不補零，1-12）&#10;mm&#09;月份（補零，01-12）&#10;mmm&#09;月份簡稱（Jan-Dec）&#10;mmmm&#09;月份全稱（January-December）&#10;yy&#09;年份（兩位數，00-99）&#10;yyyy&#09;年份（四位數，0000-9999）&#10;h&#09;時（不補零，0-23）&#10;hh&#09;時（補零，00-23）&#10;n&#09;分（不補零，0-59）&#10;nn&#09;分（補零，00-59）&#10;s&#09;秒（不補零，0-59）&#10;ss&#09;秒（補零，00-59）&#10;z&#09;毫秒（不補零，0-999）&#10;zzz&#09;毫秒（補零，000-999）&#10;am/pm&#09;將前面的 h 或 hh 改為 12 小時制&#10;a/p&#09;將前面的 h 或 hh 改為 12 小時制&#10;&quot;xx&quot;&#09;引號內的文字保持不變&#10;若 m 或 mm 緊接在 h 或 hh 之後，會視為「分鐘」而非「月份」" />
+    <Item Name="dupAlwaysLabel" Value="所有檔案一律加上後綴（取消勾選則僅在撞名時補號）" />
+    <Item Name="dupSeqSuffix" Value="流水號後綴:" />
+    <Item Name="dupAlwaysShort" Value="一律加上" />
+    <Item Name="dupSeparator" Value="分隔符號:" />
   </QtPort>
 </Application>

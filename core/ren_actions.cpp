@@ -378,6 +378,10 @@ static qint64 shotMs(const QString& path) {
 }
 
 void numberDuplicates(std::vector<DupItem>& items) {
+    const Options& opt = options();
+    const QString sep = validateFileName(opt.dupSeparator);
+    const int startNum = qMax(0, opt.dupStart);
+    const int minDigits = qBound(1, opt.dupDigits, 10);
     auto lc = [](const QString& s) { return QDir::fromNativeSeparators(s).toLower(); };
     QSet<QString> sources;  // current names of the batch: a number is never given to a name another file still has
     QHash<QString, QList<int>> groups;
@@ -391,13 +395,35 @@ void numberDuplicates(std::vector<DupItem>& items) {
         const QString k = lc(it.folder + name);
         return k != lc(it.source) && (sources.contains(k) || QFileInfo::exists(it.folder + name));
     };
-    QSet<QString> taken;  // final names (lower case) already assigned in this pass
+    QSet<QString> taken;  // final names (lower case) already assigned or kept unnumbered
+    QStringList numbered;
     QStringList keys = groups.keys();
     keys.sort();  // same result whatever the order of the hash
+    if (opt.dupAlways) {
+        numbered = keys;
+    } else {
+        for (const QString& key : std::as_const(keys)) {
+            const QList<int>& g = groups[key];
+            QSet<QString> exts;
+            bool need = false;
+            for (int i : g) {
+                const QString e = lc(extractFileExt(items[i].name));
+                need = need || exts.contains(e) || busy(items[i], items[i].name);
+                exts.insert(e);
+            }
+            if (need) {
+                numbered << key;
+            } else {
+                for (int i : g) {
+                    taken.insert(lc(items[i].folder + items[i].name));
+                }
+            }
+        }
+    }
     QCollator col;
     col.setNumericMode(true);
     col.setCaseSensitivity(Qt::CaseInsensitive);
-    for (const QString& key : std::as_const(keys)) {
+    for (const QString& key : std::as_const(numbered)) {
         QHash<QString, QList<int>> byExt;
         for (int i : groups[key]) {
             byExt[lc(extractFileExt(items[i].name))].append(i);
@@ -417,15 +443,16 @@ void numberDuplicates(std::vector<DupItem>& items) {
                 const int c = col.compare(extractFileName(items[a].source), extractFileName(items[b].source));
                 return c != 0 ? c < 0 : items[a].source < items[b].source;
             });
-            const int width = qMax(3, int(QString::number(qMax<qsizetype>(0, l.size() - 1)).size()));
-            int n = 0;
+            const qint64 maxNum = qint64(startNum) + qMax<qint64>(0, qint64(l.size()) - 1);
+            const int width = qMax(minDigits, int(QString::number(maxNum).size()));
+            qint64 n = startNum;
             for (int i : l) {
                 DupItem& it = items[i];
                 const QString base = changeFileExt(it.name, QString()), ext = extractFileExt(it.name);
                 QString cand;
                 // the numbers skip busy names per extension, so a picture and its RAW can differ if a name is busy
                 do {
-                    cand = base + u'_' + QString::number(n++).rightJustified(width, u'0') + ext;
+                    cand = base + sep + QString::number(n++).rightJustified(width, u'0') + ext;
                 } while (taken.contains(lc(it.folder + cand)) || busy(it, cand));
                 taken.insert(lc(it.folder + cand));
                 it.name = cand;

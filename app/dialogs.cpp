@@ -498,12 +498,13 @@ bool FilterDialog::putBack() const {
 // --- Options ---
 struct OptionsDialog::Ui {
     QCheckBox *realtime, *resizeCols, *icons, *forceFont, *autoComplete, *dragNoAsk, *launch, *addHidden, *naturalSort, *newUi,
-        *forceDir, *detectAbs, *copy, *genLog, *folderExt, *sidecar, *numDup, *dst, *portable, *shellMenu;
+        *forceDir, *detectAbs, *copy, *genLog, *folderExt, *sidecar, *numDup, *dupAlways, *dst, *portable, *shellMenu;
     QCheckBox *dropFiles, *dropFolders, *dropRecursive;
     QComboBox* pageLayout = nullptr;
     QComboBox* undoButton = nullptr;
-    QSpinBox *historyMax, *fontSize;
+    QSpinBox *historyMax, *fontSize, *dupStart, *dupDigits;
     QComboBox* theme;
+    QLineEdit* dupSep;
     QCheckBox *checkUpdates, *checkPre;
     QFontComboBox* font;
     QComboBox* iconSet;
@@ -661,7 +662,34 @@ OptionsDialog::OptionsDialog(QWidget* parent) : QDialog(parent), ui_(std::make_u
         ui_->genLog = box(l, tr("Generate log"), o.genLog);
         ui_->dst = box(l, tr("DST offset related to file date"), o.dstRelativeToFile);
         ui_->sidecar = box(l, tr("Also rename the sidecar files (.xmp, .dop) of a renamed picture"), o.renameSidecar);
-        ui_->numDup = box(l, tr("Always add sequence suffix for Date and time or EXIF (_000, _001...)"), o.numberDuplicates);
+        ui_->numDup = box(l, tr("Add sequence suffix for Date and time or EXIF"), o.numberDuplicates);
+        auto* dupBox = new QWidget;
+        auto* dupLay = new QVBoxLayout(dupBox);
+        dupLay->setContentsMargins(20, 0, 0, 0);
+        ui_->dupAlways = box(dupLay, tr("Always add suffix to every file (unchecked: duplicates only)"), o.dupAlways);
+        auto* dupRow = new QHBoxLayout;
+        dupRow->addWidget(new QLabel(tr("Separator:")));
+        ui_->dupSep = new QLineEdit(o.dupSeparator);
+        ui_->dupSep->setMaxLength(10);
+        ui_->dupSep->setMaximumWidth(60);
+        dupRow->addWidget(ui_->dupSep);
+        dupRow->addSpacing(8);
+        dupRow->addWidget(new QLabel(tr("Start at:")));
+        ui_->dupStart = new QSpinBox;
+        ui_->dupStart->setRange(0, 999999);
+        ui_->dupStart->setValue(o.dupStart);
+        dupRow->addWidget(ui_->dupStart);
+        dupRow->addSpacing(8);
+        dupRow->addWidget(new QLabel(tr("Number of digits:")));
+        ui_->dupDigits = new QSpinBox;
+        ui_->dupDigits->setRange(1, 10);
+        ui_->dupDigits->setValue(o.dupDigits);
+        dupRow->addWidget(ui_->dupDigits);
+        dupRow->addStretch();
+        dupLay->addLayout(dupRow);
+        dupBox->setEnabled(o.numberDuplicates);
+        connect(ui_->numDup, &QCheckBox::toggled, dupBox, &QWidget::setEnabled);
+        l->addWidget(dupBox);
         header(l, tr("Folder rules"));
         ui_->forceDir = box(l, tr("Force directories (allows to create folders if \"\\\" are found in names)"), o.forceDir);
         ui_->detectAbs =
@@ -804,6 +832,10 @@ void OptionsDialog::accept() {
     o.dstRelativeToFile = ui_->dst->isChecked();
     o.renameSidecar = ui_->sidecar->isChecked();
     o.numberDuplicates = ui_->numDup->isChecked();
+    o.dupAlways = ui_->dupAlways->isChecked();
+    o.dupSeparator = ui_->dupSep->text();
+    o.dupStart = ui_->dupStart->value();
+    o.dupDigits = ui_->dupDigits->value();
     o.folderExt = ui_->folderExt->isChecked();
     o.startSwitch = ui_->startSwitch->isChecked() ? ui_->startTab->currentIndex() : -1;
     o.startClearLog = ui_->startClearLog->isChecked();

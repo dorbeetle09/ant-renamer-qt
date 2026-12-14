@@ -78,6 +78,7 @@ private:
                                       QWidget* firstExtra = nullptr);
 
     void buildPages();
+    void buildSuffixRow(Page& p);
     void buildMultstr(Page& p);
     void buildFromList(Page& p);
     void multstrSets();
@@ -90,6 +91,7 @@ private:
     QStackedWidget* pages_;
     std::vector<Field> fields_;
     std::vector<HistoryCombo*> combos_;
+    std::vector<std::function<void()>> syncSuffix_;
     QTableWidget* table_ = nullptr;
     QComboBox* setName_ = nullptr;
     QWidget* presetBar_ = nullptr;

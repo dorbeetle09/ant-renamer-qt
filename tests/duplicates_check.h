@@ -184,4 +184,25 @@ static void duplicatesCheck() {
         numberDuplicates(k);
         CHECK_EQ(k[0].name + k[1].name + k[2].name, u"burst_001.jpgburst_002.jpgx_000.jpg"_s);
     }
+
+    // custom suffix options: separator, start, digits, and duplicates-only mode
+    {
+        QTemporaryDir td;
+        const QString d = td.path() + u'/';
+        mk(d, u"lone.jpg"_s, at(14, 3, 21));
+        mk(d, u"b1.jpg"_s, at(14, 3, 22));
+        mk(d, u"b2.jpg"_s, at(14, 3, 22));
+        options().dupAlways = false;
+        options().dupSeparator = u"-"_s;
+        options().dupStart = 1;
+        options().dupDigits = 2;
+        ActionList al = dateAction();
+        rename(d, {u"lone.jpg"_s, u"b1.jpg"_s, u"b2.jpg"_s}, al);
+        CHECK_EQ(names(d), u"2026-11-10_14-03-21.jpg,2026-11-10_14-03-22-01.jpg,2026-11-10_14-03-22-02.jpg"_s);
+        // restore defaults
+        options().dupAlways = true;
+        options().dupSeparator = u"_"_s;
+        options().dupStart = 0;
+        options().dupDigits = 3;
+    }
 }
