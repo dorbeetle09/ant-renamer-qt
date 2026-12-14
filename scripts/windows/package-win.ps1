@@ -5,7 +5,8 @@
 # Usage: powershell -ExecutionPolicy Bypass -File scripts\windows\package-win.ps1 [-SkipBuild]
 # Requirements: MSYS2 (see vscode-mingw.ps1); Inno Setup 6 for the installer (https://jrsoftware.org/isinfo.php).
 param(
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [switch]$PortableOnly
 )
 
 $ErrorActionPreference = "Stop"
@@ -37,18 +38,20 @@ Copy-Item (Join-Path $root "README.md") $stage
 Copy-Item (Join-Path $root "README_fr.md") $stage
 
 # --- installer (without antrenamer-qt.ini: an installation is not portable) ---
-$iscc = @(
-    (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source,
-    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
-    "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
-    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
-) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
-if ($iscc) {
-    & $iscc "/DAppVersion=$version" "/DAppVersionNum=$versionNum" "/DStageDir=$stage" "/O$dist" `
-        "/FAntRenamerQt-$version-win64-setup" (Join-Path $root "installer\antrenamer-qt.iss")
-    if ($LASTEXITCODE -ne 0) { throw "ISCC failed." }
-} else {
-    Write-Warning "Inno Setup 6 not found: installer not built (the portable zip still is)."
+if (-not $PortableOnly) {
+    $iscc = @(
+        (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source,
+        "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+        "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+        "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+    ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+    if ($iscc) {
+        & $iscc "/DAppVersion=$version" "/DAppVersionNum=$versionNum" "/DStageDir=$stage" "/O$dist" `
+            "/FAntRenamerQt-$version-win64-setup" (Join-Path $root "installer\antrenamer-qt.iss")
+        if ($LASTEXITCODE -ne 0) { throw "ISCC failed." }
+    } else {
+        Write-Warning "Inno Setup 6 not found: installer not built (the portable zip still is)."
+    }
 }
 
 # --- portable zip: an empty antrenamer-qt.ini next to the exe turns portable mode on ---

@@ -30,17 +30,11 @@ jobs:
             mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-qt6-base
             mingw-w64-ucrt-x86_64-qt6-tools
-      - name: Inno Setup
-        shell: pwsh
-        run: |
-          if (-not (Get-Command ISCC.exe -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
-            choco install innosetup --no-progress -y
-          }
-      - name: Build and packages
+      - name: Build portable package
         shell: pwsh
         env:
           MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
-        run: powershell -ExecutionPolicy Bypass -File scripts\windows\package-win.ps1
+        run: powershell -ExecutionPolicy Bypass -File scripts\windows\package-win.ps1 -PortableOnly
       # Engine only: the panel test opens Qt windows and hangs on the Windows runner (no "offscreen" plugin). It runs on Linux.
       - name: Tests (engine)
         shell: msys2 {0}
@@ -48,10 +42,8 @@ jobs:
         run: ctest --test-dir build-mingw -R core --output-on-failure
       - uses: actions/upload-artifact@v7
         with:
-          name: windows-dist
-          path: |
-            dist/*.zip
-            dist/*-setup.exe
+          name: windows-portable
+          path: dist/*.zip
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
@@ -59,7 +51,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = $env:GITHUB_REF_NAME
-          $files = Get-ChildItem dist -File | Where-Object { $_.Name -like '*.zip' -or $_.Name -like '*-setup.exe' }
+          $files = Get-ChildItem dist -File | Where-Object { $_.Name -like '*.zip' }
           $sums = $files | ForEach-Object {
             $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
             "$h  $($_.Name)"
