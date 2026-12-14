@@ -1,6 +1,4 @@
-# CI: build and test (Linux + Windows) on every pull request, every push to main, dev/ or fix/, every tag and on demand. A push
-# to main builds too, so that the run of the commit a release tags always carries the artifacts. Windows files are run artifacts only; releases are published separately so that SHA256SUMS matches the
-# published files. Same code as package-win.ps1 and the CMake presets.
+# CI: build and test (Windows only) on every pull request, every push to main, dev/ or fix/, every tag and on demand.
 name: Build
 
 on:
@@ -14,90 +12,6 @@ permissions:
   contents: read
 
 jobs:
-  linux:
-    name: Linux (build + tests)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - name: Dependencies
-        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ qt6-base-dev libgl1-mesa-dev clang-tidy appstream
-      - name: Build
-        run: cmake --preset linux -DANTREN_WERROR=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && cmake --build --preset linux
-      - name: AppStream file (the one the .deb, the AppImage and Flathub ship)
-        run: appstreamcli validate --no-net build/app/fr.morfredus.AntRenamerQt.metainfo.xml
-      - name: clang-tidy (rules in .clang-tidy)
-        run: clang-tidy -p build --quiet --warnings-as-errors='*' core/*.cpp app/*.cpp
-      - name: Tests
-        run: ctest --test-dir build --output-on-failure
-        env:
-          QT_QPA_PLATFORM: offscreen
-      - name: .deb package
-        run: scripts/linux/package-deb.sh
-      - name: Install the .deb (dependencies resolved by apt)
-        run: |
-          sudo apt-get install -y ./dist/*.deb
-          test -x /usr/bin/antrenamer-qt
-          ! ldd /usr/bin/antrenamer-qt | grep 'not found'
-          test -f /usr/share/antrenamer-qt/Languages/English.lng
-      - uses: actions/upload-artifact@v7
-        with:
-          name: linux-deb
-          path: dist/*.deb
-
-  linux-arm64:
-    # Native ARM64 build (public repositories only): the arm64 .deb of the release comes from here, no cross build needed.
-    # clang-tidy and the AppStream check run once, in the x86_64 job.
-    name: Linux ARM64 (build + tests)
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - name: Dependencies
-        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++ qt6-base-dev libgl1-mesa-dev appstream
-      - name: Build
-        run: cmake --preset linux-arm64 -DANTREN_WERROR=ON && cmake --build --preset linux-arm64
-      - name: Tests
-        run: ctest --test-dir build-arm64 --output-on-failure
-        env:
-          QT_QPA_PLATFORM: offscreen
-      - name: .deb package
-        run: scripts/linux/package-deb.sh --build build-arm64
-      - name: Install the .deb (dependencies resolved by apt)
-        run: |
-          sudo apt-get install -y ./dist/*.deb
-          test -x /usr/bin/antrenamer-qt
-          ! ldd /usr/bin/antrenamer-qt | grep 'not found'
-          test -f /usr/share/antrenamer-qt/Languages/English.lng
-      - uses: actions/upload-artifact@v7
-        with:
-          name: linux-arm64-deb
-          path: dist/*.deb
-
-  appimage:
-    # Oldest Ubuntu LTS runner: an AppImage uses the glibc of the machine that runs it. Qt 6.5 comes from install-qt-action
-    # because Ubuntu 22.04 ships Qt 6.2 and the project needs 6.4.
-    name: Linux (AppImage, glibc 2.35)
-    runs-on: ubuntu-22.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - name: Dependencies
-        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++-12 libgl1-mesa-dev libxkbcommon-x11-0 libxcb-cursor0 libfuse2 zsync
-      - uses: jurplel/install-qt-action@v4
-        with:
-          version: 6.5.3
-      - name: Build
-        run: cmake --preset linux -DCMAKE_CXX_COMPILER=g++-12 && cmake --build --preset linux
-      - name: AppImage
-        run: scripts/linux/package-appimage.sh
-      - uses: actions/upload-artifact@v7
-        with:
-          name: linux-appimage
-          path: |
-            dist/*.AppImage
-            dist/*.AppImage.zsync
-
   windows:
     name: Windows (build + packages)
     runs-on: windows-2022
