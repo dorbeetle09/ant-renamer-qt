@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   windows:
@@ -52,3 +52,18 @@ jobs:
           path: |
             dist/*.zip
             dist/*-setup.exe
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $files = Get-ChildItem dist -File | Where-Object { $_.Name -like '*.zip' -or $_.Name -like '*-setup.exe' }
+          $sums = $files | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($_.Name)"
+          }
+          $sums | Set-Content -Path dist\SHA256SUMS.txt -Encoding ascii
+          $assets = @($files | ForEach-Object { $_.FullName }) + (Resolve-Path dist\SHA256SUMS.txt).Path
+          gh release create $tag @assets --title "Ant Renamer Qt $tag" --generate-notes
