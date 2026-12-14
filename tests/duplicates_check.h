@@ -72,8 +72,8 @@ static void duplicatesCheck() {
     const QDate day(2026, 11, 10);
     auto at = [&](int h, int m, int s, int ms = 0) { return QDateTime(day, QTime(h, m, s, ms)); };
 
-    // a lone photo is left alone, a burst is numbered from _01 in the order of the names, whatever the list order;
-    // a name already on the disk makes the new file take a number; the bursts are independent
+    // every photo gets a _000 suffix; a burst is numbered from _000 in the order of the names, whatever the list order;
+    // a _000 already on the disk makes the new file take _001; the groups are independent
     {
         QTemporaryDir td;
         const QString d = td.path() + u'/';
@@ -84,24 +84,24 @@ static void duplicatesCheck() {
         mk(d, u"p2.jpg"_s, at(14, 3, 23));
         mk(d, u"c1.jpg"_s, at(14, 3, 40));
         mk(d, u"c2.jpg"_s, at(14, 3, 40));
-        mk(d, u"2026-11-10_14-03-30.jpg"_s, at(8, 0, 0));  // already there, not in the batch
+        mk(d, u"2026-11-10_14-03-30_000.jpg"_s, at(8, 0, 0));  // already there, not in the batch
         mk(d, u"q.jpg"_s, at(14, 3, 30));
         ActionList al = dateAction();
         rename(d, {u"b3.jpg"_s, u"p2.jpg"_s, u"c2.jpg"_s, u"b1.jpg"_s, u"q.jpg"_s, u"b4.jpg"_s, u"p1.jpg"_s, u"c1.jpg"_s,
                    u"b2.jpg"_s},
                al);
         CHECK_EQ(names(d),
-                 u"2026-11-10_14-03-21.jpg,2026-11-10_14-03-22_01.jpg,2026-11-10_14-03-22_02.jpg,"
-                 u"2026-11-10_14-03-22_03.jpg,2026-11-10_14-03-22_04.jpg,2026-11-10_14-03-23.jpg,"
-                 u"2026-11-10_14-03-30.jpg,2026-11-10_14-03-30_01.jpg,2026-11-10_14-03-40_01.jpg,"
-                 u"2026-11-10_14-03-40_02.jpg"_s);
-        CHECK_EQ(content(d + u"2026-11-10_14-03-22_01.jpg"_s) + content(d + u"2026-11-10_14-03-22_04.jpg"_s), u"b1.jpgb4.jpg"_s);
-        CHECK_EQ(content(d + u"2026-11-10_14-03-30_01.jpg"_s), u"q.jpg"_s);
+                 u"2026-11-10_14-03-21_000.jpg,2026-11-10_14-03-22_000.jpg,2026-11-10_14-03-22_001.jpg,"
+                 u"2026-11-10_14-03-22_002.jpg,2026-11-10_14-03-22_003.jpg,2026-11-10_14-03-23_000.jpg,"
+                 u"2026-11-10_14-03-30_000.jpg,2026-11-10_14-03-30_001.jpg,2026-11-10_14-03-40_000.jpg,"
+                 u"2026-11-10_14-03-40_001.jpg"_s);
+        CHECK_EQ(content(d + u"2026-11-10_14-03-22_000.jpg"_s) + content(d + u"2026-11-10_14-03-22_003.jpg"_s), u"b1.jpgb4.jpg"_s);
+        CHECK_EQ(content(d + u"2026-11-10_14-03-30_001.jpg"_s), u"q.jpg"_s);
         // run again on the result: nothing moves
         const QString before = names(d);
         FileList fl;
         for (const QString& n : QDir(d).entryList(QDir::Files, QDir::Name)) {
-            if (n != u"2026-11-10_14-03-30.jpg"_s) {  // the file that was not in the batch stays out of it
+            if (n != u"2026-11-10_14-03-30_000.jpg"_s) {  // the file that was not in the batch stays out of it
                 fl.add(d + n);
             }
         }
@@ -109,7 +109,7 @@ static void duplicatesCheck() {
         CHECK_EQ(names(d), before);
     }
 
-    // the option off: the old behaviour, the later files of a burst are refused
+    // the option off: the old behaviour, no suffix and the later files of a burst are refused
     {
         options().numberDuplicates = false;
         QTemporaryDir td;
@@ -130,7 +130,7 @@ static void duplicatesCheck() {
         mk(d, u"z.jpg"_s, at(14, 3, 22, 100));
         ActionList al = dateAction();
         rename(d, {u"a.jpg"_s, u"z.jpg"_s}, al);
-        CHECK_EQ(content(d + u"2026-11-10_14-03-22_01.jpg"_s) + content(d + u"2026-11-10_14-03-22_02.jpg"_s), u"z.jpga.jpg"_s);
+        CHECK_EQ(content(d + u"2026-11-10_14-03-22_000.jpg"_s) + content(d + u"2026-11-10_14-03-22_001.jpg"_s), u"z.jpga.jpg"_s);
     }
 
     // EXIF: the sub-seconds tell the order (the names say the opposite), and an unreadable one falls back on the name
@@ -146,12 +146,12 @@ static void duplicatesCheck() {
         const QStringList n = QDir(d).entryList(QDir::Files, QDir::Name);
         CHECK_EQ(QString::number(n.size()), u"3"_s);
         if (n.size() == 3) {
-            CHECK_EQ(n[0].contains(u"_01"_s) && n[1].contains(u"_02"_s) && n[2].contains(u"_03"_s) ? u"ok"_s : u"bad"_s, u"ok"_s);
+            CHECK_EQ(n[0].contains(u"_000"_s) && n[1].contains(u"_001"_s) && n[2].contains(u"_002"_s) ? u"ok"_s : u"bad"_s, u"ok"_s);
             CHECK_EQ(content(d + n[0]) + content(d + n[1]) + content(d + n[2]), u"m.jpgz.jpga.jpg"_s);
         }
     }
 
-    // a picture and its RAW: same numbers; more than 99 files: wider numbers; a name taken by the batch is skipped
+    // a picture and its RAW: same numbers; 101 files fit in 3 digits (_000.._100); a name taken by the batch is skipped
     {
         QTemporaryDir td;
         const QString d = td.path() + u'/';
@@ -164,7 +164,7 @@ static void duplicatesCheck() {
             }
         }
         numberDuplicates(v);
-        CHECK_EQ(v[0].name + v[1].name + v[2].name + v[3].name, u"s_02.jpgs_01.jpgs_02.dngs_01.dng"_s);
+        CHECK_EQ(v[0].name + v[1].name + v[2].name + v[3].name, u"s_001.jpgs_000.jpgs_001.dngs_000.dng"_s);
         std::vector<DupItem> w;
         for (int i = 0; i < 101; ++i) {
             const QString n = u"r%1.jpg"_s.arg(i, 3, 10, QChar(u'0'));
@@ -173,15 +173,15 @@ static void duplicatesCheck() {
         }
         std::reverse(w.begin(), w.end());
         numberDuplicates(w);
-        CHECK_EQ(w[100].name + u" "_s + w[0].name, u"burst_001.jpg burst_101.jpg"_s);
-        // the batch already holds burst_01.jpg: nobody else gets that name
-        mk(d, u"burst_01.jpg"_s, t);
+        CHECK_EQ(w[100].name + u" "_s + w[0].name, u"burst_000.jpg burst_100.jpg"_s);
+        // the batch already holds burst_000.jpg: nobody else gets that name
+        mk(d, u"burst_000.jpg"_s, t);
         mk(d, u"n1.jpg"_s, t);
         mk(d, u"n2.jpg"_s, t);
         std::vector<DupItem> k = {{d, u"burst.jpg"_s, d + u"n1.jpg"_s},
                                   {d, u"burst.jpg"_s, d + u"n2.jpg"_s},
-                                  {d, u"x.jpg"_s, d + u"burst_01.jpg"_s}};
+                                  {d, u"x.jpg"_s, d + u"burst_000.jpg"_s}};
         numberDuplicates(k);
-        CHECK_EQ(k[0].name + k[1].name + k[2].name, u"burst_02.jpgburst_03.jpgx.jpg"_s);
+        CHECK_EQ(k[0].name + k[1].name + k[2].name, u"burst_001.jpgburst_002.jpgx_000.jpg"_s);
     }
 }

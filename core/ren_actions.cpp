@@ -391,31 +391,13 @@ void numberDuplicates(std::vector<DupItem>& items) {
         const QString k = lc(it.folder + name);
         return k != lc(it.source) && (sources.contains(k) || QFileInfo::exists(it.folder + name));
     };
-    QSet<QString> taken;  // final names (lower case) of the files that are not numbered
-    QStringList numbered;
+    QSet<QString> taken;  // final names (lower case) already assigned in this pass
     QStringList keys = groups.keys();
     keys.sort();  // same result whatever the order of the hash
-    for (const QString& key : std::as_const(keys)) {
-        const QList<int>& g = groups[key];
-        QSet<QString> exts;
-        bool need = false;
-        for (int i : g) {
-            const QString e = lc(extractFileExt(items[i].name));
-            need = need || exts.contains(e) || busy(items[i], items[i].name);
-            exts.insert(e);
-        }
-        if (need) {
-            numbered << key;
-        } else {
-            for (int i : g) {
-                taken.insert(lc(items[i].folder + items[i].name));
-            }
-        }
-    }
     QCollator col;
     col.setNumericMode(true);
     col.setCaseSensitivity(Qt::CaseInsensitive);
-    for (const QString& key : std::as_const(numbered)) {
+    for (const QString& key : std::as_const(keys)) {
         QHash<QString, QList<int>> byExt;
         for (int i : groups[key]) {
             byExt[lc(extractFileExt(items[i].name))].append(i);
@@ -435,13 +417,13 @@ void numberDuplicates(std::vector<DupItem>& items) {
                 const int c = col.compare(extractFileName(items[a].source), extractFileName(items[b].source));
                 return c != 0 ? c < 0 : items[a].source < items[b].source;
             });
-            const int width = qMax(2, int(QString::number(l.size()).size()));
-            int n = 1;
+            const int width = qMax(3, int(QString::number(qMax<qsizetype>(0, l.size() - 1)).size()));
+            int n = 0;
             for (int i : l) {
                 DupItem& it = items[i];
                 const QString base = changeFileExt(it.name, QString()), ext = extractFileExt(it.name);
                 QString cand;
-                // ponytail: the numbers skip busy names per extension, so a picture and its RAW can differ if a name is busy
+                // the numbers skip busy names per extension, so a picture and its RAW can differ if a name is busy
                 do {
                     cand = base + u'_' + QString::number(n++).rightJustified(width, u'0') + ext;
                 } while (taken.contains(lc(it.folder + cand)) || busy(it, cand));

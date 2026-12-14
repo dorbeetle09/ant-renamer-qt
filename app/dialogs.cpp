@@ -661,7 +661,7 @@ OptionsDialog::OptionsDialog(QWidget* parent) : QDialog(parent), ui_(std::make_u
         ui_->genLog = box(l, tr("Generate log"), o.genLog);
         ui_->dst = box(l, tr("DST offset related to file date"), o.dstRelativeToFile);
         ui_->sidecar = box(l, tr("Also rename the sidecar files (.xmp, .dop) of a renamed picture"), o.renameSidecar);
-        ui_->numDup = box(l, tr("Number files given the same name by Date and time or EXIF (_01, _02...)"), o.numberDuplicates);
+        ui_->numDup = box(l, tr("Always add sequence suffix for Date and time or EXIF (_000, _001...)"), o.numberDuplicates);
         header(l, tr("Folder rules"));
         ui_->forceDir = box(l, tr("Force directories (allows to create folders if \"\\\" are found in names)"), o.forceDir);
         ui_->detectAbs =
