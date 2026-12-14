@@ -481,7 +481,7 @@ If m or mm immediately follows h or hh, minute rather than month is used]]>
     <Item Name="couldNotChangeThe" Value="Could not change the Explorer context menu."/>
     <Item Name="seconds" Value="seconds"/>
     <Item Name="alsoRenameTheSidecar" Value="Also rename the sidecar files (.xmp, .dop) of a renamed picture"/>
-    <Item Name="numberFilesGivenThe" Value="Number files given the same name by Date and time or EXIF (_01, _02...)"/>
+    <Item Name="numberFilesGivenThe" Value="Always add sequence suffix for Date and time or EXIF (_000, _001...)"/>
     <Item Name="sidecarFileRenamedTo" Value="sidecar file %1 renamed to %2"/>
     <Item Name="sidecarFileNotRenamed" Value="sidecar file %1 not renamed: %2"/>
     <Item Name="noFileFoundIn" Value="No file found in %1"/>
@@ -696,5 +696,6 @@ If m or mm immediately follows h or hh, minute rather than month is used]]>
     <Item Name="presetReImg" Value="Keep only the number of IMG_0042_x"/>
     <Item Name="presetShippedTip" Value="Ready-made preset, supplied with the program"/>
     <Item Name="presetReBrackets" Value="Remove text in brackets"/>
+    <Item Name="dtNotesLegend" Value="f&#9;Original filename (without extension)&#10;e&#9;Original extension (including dot)&#10;c&#9;Date and time using the standard format in Windows&#10;d&#9;Day without a leading zero (1-31)&#10;dd&#9;Day with a leading zero (01-31)&#10;ddd&#9;Day, short name (Sun-Sat)&#10;dddd&#9;Day, full name (Sunday-Saturday)&#10;ddddd&#9;Date using Windows' short date format&#10;dddddd&#9;Date using Windows' long date format&#10;m&#9;Month without a leading zero (1-12)&#10;mm&#9;Month with a leading zero (01-12)&#10;mmm&#9;Month, short name (Jan-Dec)&#10;mmmm&#9;Month, full name (January-December)&#10;yy&#9;Year, 2-digit number (00-99)&#10;yyyy&#9;Year, 4-digit number (0000-9999)&#10;h&#9;Hour without a leading zero (0-23)&#10;hh&#9;Hour with a leading zero (00-23)&#10;n&#9;Minute without a leading zero (0-59)&#10;nn&#9;Minute with a leading zero (00-59)&#10;s&#9;Second without a leading zero (0-59)&#10;ss&#9;Second with a leading zero (00-59)&#10;z&#9;Millisecond without a leading zero (0-999)&#10;zzz&#9;Millisecond with a leading zero (000-999)&#10;am/pm&#9;Uses the 12-hour clock for the preceding h or hh&#10;a/p&#9;Uses the 12-hour clock for the preceding h or hh&#10;&quot;xx&quot;&#9;Characters enclosed in quotes remain unchanged&#10;If m or mm immediately follows h or hh, minute rather than month is used"/>
   </QtPort>
 </Application>

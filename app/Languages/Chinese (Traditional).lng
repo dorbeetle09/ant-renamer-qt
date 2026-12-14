@@ -1,433 +1,708 @@
-<?xml version="1.0" encoding="big5"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <!--
-Icon=Qk32AAAAAAAAAHYAAAAoAAAAEAAAABAAAAABAAQAAAAAAIAAAAATCwAAEwsAAAAAAAAAAAAAAAAAAKoAAADuAAAA/WUAAP+ZMwAAAKoAAAD9AGVl/wDd3d0A////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJmZmZmZmZmZmZmZmZmZmZkAAAAAAAAAAAVVVVVVVVVgBWZmZmZmZnAFZmZmZmZmcAVmZmZmZmZwBWZmZmZmZnABIoIiZmZmcAEoSCJmZmZwAYSEgmZmZnABKEgiZmZmcAIzkzN3d3dwAAAAAAAAAACZmZmZmZmZmZmZmZmZmZmZ
+VersionFormat=1.0
 Name=Chinese (Traditional)
-LocalName=���餤��
-Version=2.08
-VersionFormat=2.13
-Comments=The Traditional Chinese language pack. If you wanna use Chinese, use the original one!
-Authors=Jim Liu|Jim.Inspirit@Gmail.com
--->
-<!--
-Note for translators: If you want to complete this translation, simple search for the text <n/> that indicate new lines that should be translated.
-Replace the English text by the correct translation, and once done you can send the file to antrenamer-contact@antp.be to have it included in the next update.
+LocalName=繁體中文
+Version=3.5.0
+Comments=Traditional Chinese translation for Ant Renamer Qt
+Authors=Wang Bo-Sheng (v2.09)|dorbeetle09 (Qt 3.5.0)
 -->
 <Application>
   <MainForm>
-<n/>    <tbTabs Caption="Pages"/>
-<n/>    <tbProgram Caption="Program"/>
-<n/>    <tbFiles Caption="Files"/>
-<n/>    <tbMove Caption="Move Items"/>
-<n/>    <tbActions Caption="Actions"/>
-<n/>    <tbLog Caption="Log"/>
-    <ActionBatchAddAction Caption="�s�W��妸�B�z" Hint="�[�J�妸�B�z|�s�W��ܪ��ʧ@�M�]�w��妸�B�z"/>
-    <ActionBatchOpen Caption="�}�ҧ妸" Hint="�}��|�}�ҧ妸��"/>
-    <ActionBatchSaveAs Caption="�x�s�妸" Hint="�x�s|�x�s�妸��"/>
-    <ActionBatchRemoveSel Caption="����" Hint="������ܪ��ʧ@|�q�妸�B�z��������ܪ��ʧ@"/>
-    <ActionBatchClear Caption="�M��" Hint="�M���妸�B�z|�q�妹�B�z�������Ҧ��ʧ@"/>
-    <ActionBatchNoRecent Caption="(�S���̪��ɮ�)"/>
-    <ActionAddFiles Caption="�s�W�ɮ�..." Hint="�s�W�ɮ�|�s�W�ɮר�M�椤"/>
-    <ActionAddFolders Caption="�s�W��Ƨ�..." Hint="�s�W��Ƨ�|�s�W��Ƨ���M�椤"/>
-    <ActionRemoveSelected Caption="������ܪ��ɮ�" Hint="������ܪ��ɮ�|�N��ܪ��ɮצ۲M�椤����"/>
-    <ActionRemoveAll Caption="��������" Hint="�����Ҧ��ɮ�|�N�Ҧ��ɮצ۲M�椤����"/>
-    <ActionRemoveDead Caption="�����L�Ī��ɮ�" Hint="�����L�Ī��ɮ�|�N�L�Ī��ɮצ۲M�椤����"/>
-    <ActionPreview Caption="�w��" Hint="�w��|�w���ثe���ʧ@"/>
-    <ActionFromListClear Caption="�M��" Hint="�M���M��|�M���M��"/>
-    <ActionFromListOpen Caption="�}�ҲM��" Hint="�}��|���ɮ׶}�ҲM��"/>
-    <ActionFromListSave Caption="�x�s�M��" Hint="Save|�x�s�M����ɮ�"/>
-    <ActionMultistrReplClear Caption="�M����u" Hint="�M����u"/>
-<n/>    <ActionMultistrReplCopy Caption="Copy/Export" Hint="|Copy the whole string table to the clipboard as tab-delimited text for importing in Excel or text editors"/>
-<n/>    <ActionMultistrReplPaste Caption="Paste/Import" Hint="|Paste the whole string table from the clipboard as tab-delimited text, for importing from Excel or text editors"/>
-    <ActionMultistrReplSave Caption="�x�s" Hint="|�x�s�ثe���]�w�W��"/>
-    <ActionMultistrReplDelete Caption="�R��" Hint="|�R����ܪ��]�w�W��"/>
-    <ActionMoveUp Caption="�W" Hint="�W��|�N��ܪ�����W��"/>
-    <ActionMoveDown Caption="�U" Hint="�U��|�N��ܪ�����U��"/>
-    <ActionMoveTop Caption="�̤W" Hint="����̤W|�N��ܪ����󲾨�M��W��"/>
-    <ActionMoveBottom Caption="�̤U" Hint="����̤U|�N��ܪ����󲾨�M��U��"/>
-    <ActionItemsUnsort Caption="�L�Ƨ�" Hint="|�����ثe���Ƨ�"/>
-    <ActionItemsSelectAll Caption="����" Hint="����|��ܥ�������"/>
-    <ActionItemsSelectNone Caption="�������" Hint="�������|������ܥ�������"/>
-    <ActionItemsSelectInvert Caption="�ϦV���" Hint="�ϦV���|��ܥ��諸����"/>
-    <ActionLogClear Caption="�M��" Hint="�M��|�M���O��"/>
-    <ActionLogSave Caption="�x�s" Hint="�x�s|�x�s�O�����ɮ�"/>
-    <ActionLogCopy Caption="�ƻs" Hint="�ƻs|�ƻs�O����ŶKï"/>
-    <ActionLogFilter Caption="�z��" Hint="�z��|�z��O��"/>
-    <ActionLogFilterOk Caption="���\" Hint="��ܭ��s�R�W���ɮ�|��ܭ��s�R�W���ɮ�"/>
-    <ActionLogFilterError Caption="���~" Hint="��ܿ��~|��ܥX�{���~���ɮ�"/>
-    <ActionLogFilterNot Caption="�����s�R�W" Hint="��ܲ��L���ɮ�|��ܳQ���L���ɮ�"/>
-    <ActionActionGo Caption="����" Hint="����|�}�l���s�R�W"/>
-    <ActionActionStop Caption="����" Hint="����|����s�R�W"/>
-    <ActionOptions Caption="�ﶵ..." Hint="�ﶵ|�ܧ�]�w"/>
-    <ActionActionUndo Caption="�_��" Hint="�_��|�_��W�@�B"/>
-    <ActionHelpContents Caption="����" Hint="�������e|�}�һ������e"/>
-    <ActionHelpAbout Caption="����..." Hint="����|���� Ant Renamer"/>
-    <ActionExit Caption="����" Hint="����|���� Ant Renamer"/>
-    <ActionAlwaysOnTop Caption="�̤W�h���" Hint="�̤W�h���|�N�����O���b�̤W�h"/>
-    <ActionTabFiles Caption="�ɮ�" Hint="�ɮ�|����ɮ�"/>
-    <ActionTabActions Caption="�ʧ@" Hint="�ʧ@|��ܰʧ@"/>
-    <ActionTabLog Caption="�O��" Hint="�O��|��ܰO��"/>
-    <lstFiles Hint="|�ɮײM�� - ���U�k��w�ۭq��">
+    <tbTabs Caption="分頁" />
+    <tbProgram Caption="程式" />
+    <tbFiles Caption="檔案" />
+    <tbMove Caption="移動項目" />
+    <tbActions Caption="操作" />
+    <tbLog Caption="記錄" />
+    <ActionBatchAddAction Caption="新增到批次處理" Hint="加入批次處理|新增選擇的動作和設定到批次處理" />
+    <ActionBatchOpen Caption="開啟批次" Hint="開此|開啟批次檔" />
+    <ActionBatchSaveAs Caption="儲存批次" Hint="儲存|儲存批次檔" />
+    <ActionBatchRemoveSel Caption="移除" Hint="移除選擇的動作|從批次處理中移除選擇的動作" />
+    <ActionBatchClear Caption="清除" Hint="清除批次處理|從批此處理中移除所有動作" />
+    <ActionBatchNoRecent Caption="(沒有最近的檔案)" />
+    <ActionAddFiles Caption="新增檔案..." Hint="新增檔案|新增檔案到清單中" />
+    <ActionAddFolders Caption="新增資料夾..." Hint="新增資料夾|新增資料夾到清單中" />
+    <ActionRemoveSelected Caption="移除選擇的檔案" Hint="移除選擇的檔案|將選擇的檔案自清單中移除" />
+    <ActionRemoveAll Caption="全部移除" Hint="移除所有檔案|將所有檔案自清單中移除" />
+    <ActionRemoveDead Caption="移除無效的檔案" Hint="移除無效的檔案|將無效的檔案自清單中移除" />
+    <ActionPreview Caption="預覽" Hint="預覽|預覽目前的動作" />
+    <ActionChangedOnly Caption="僅顯示有變更" Hint="僅顯示有變更|只顯示預覽中檔名有變更的檔案" />
+    <ActionFromListClear Caption="清除" Hint="清除清單|清除清單" />
+    <ActionFromListOpen Caption="開啟清單" Hint="開啟|自檔案開啟清單" />
+    <ActionFromListSave Caption="儲存清單" Hint="Save|儲存清單到檔案" />
+    <ActionMultistrReplClear Caption="清除格線" Hint="清除格線" />
+    <n />
+    <ActionMultistrReplCopy Caption="複製／匯出" Hint="|將整個字串對應表以 Tab 分隔文字複製到剪貼簿，方便貼到 Excel 或文字編輯器" />
+    <n />
+    <ActionMultistrReplPaste Caption="貼上／匯入" Hint="|從剪貼簿貼上以 Tab 分隔的字串對應表（可由 Excel 或文字編輯器複製）" />
+    <ActionMultistrReplSave Caption="儲存" Hint="|儲存目前的設定名稱" />
+    <ActionMultistrReplDelete Caption="刪除" Hint="|刪除選擇的設定名稱" />
+    <ActionMoveUp Caption="上" Hint="上移|將選擇的物件上移" />
+    <ActionMoveDown Caption="下" Hint="下移|將選擇的物件下移" />
+    <ActionMoveTop Caption="最上" Hint="移到最上|將選擇的物件移到清單上方" />
+    <ActionMoveBottom Caption="最下" Hint="移到最下|將選擇的物件移到清單下方" />
+    <ActionItemsUnsort Caption="無排序" Hint="|移除目前的排序" />
+    <ActionItemsSelectAll Caption="全選" Hint="全選|選擇全部物件" />
+    <ActionItemsSelectNone Caption="取消選擇" Hint="取消選擇|取消選擇全部物件" />
+    <ActionItemsSelectInvert Caption="反向選擇" Hint="反向選擇|選擇未選的物件" />
+    <ActionLogClear Caption="清除" Hint="清除|清除記錄" />
+    <ActionLogSave Caption="儲存" Hint="儲存|儲存記錄到檔案" />
+    <ActionLogCopy Caption="複製" Hint="複製|複製記錄到剪貼簿" />
+    <ActionLogFilter Caption="篩選" Hint="篩選|篩選記錄" />
+    <ActionLogFilterOk Caption="成功" Hint="顯示重新命名的檔案|顯示重新命名的檔案" />
+    <ActionLogFilterError Caption="錯誤" Hint="顯示錯誤|顯示出現錯誤的檔案" />
+    <ActionLogFilterNot Caption="未重新命名" Hint="顯示略過的檔案|顯示被略過的檔案" />
+    <ActionActionGo Caption="執行" Hint="執行|開始重新命名" />
+    <ActionActionStop Caption="停止" Hint="停止|停止重新命名" />
+    <ActionOptions Caption="選項..." Hint="選項|變更設定" />
+    <ActionActionUndo Caption="復原" Hint="復原|復原上一步" />
+    <ActionHelpContents Caption="說明" Hint="說明內容|開啟說明內容" />
+    <ActionHelpAbout Caption="關於..." Hint="關於|關於 Ant Renamer" />
+    <ActionExit Caption="關閉" Hint="關閉|結束 Ant Renamer" />
+    <ActionAlwaysOnTop Caption="最上層顯示" Hint="最上層顯示|將視窗保持在最上層" />
+    <ActionTabFiles Caption="檔案" Hint="檔案|顯示檔案" />
+    <ActionTabActions Caption="動作" Hint="動作|顯示動作" />
+    <ActionTabLog Caption="記錄" Hint="記錄|顯示記錄" />
+    <lstFiles Hint="|檔案清單 - 按下右鍵已自訂欄">
       <Header>
         <Columns>
-          <Item Index="0" Text="��Ƨ�"/>
-          <Item Index="1" Text="�W��"/>
-          <Item Index="2" Text="������|"/>
-          <Item Index="3" Text="���ɦW"/>
-          <Item Index="4" Text="�w��"/>
-          <Item Index="5" Text="�j�p"/>
-          <Item Index="6" Text="�إߤ��"/>
-          <Item Index="7" Text="�ק���"/>
+          <Item Index="0" Text="資料夾" />
+          <Item Index="1" Text="名稱" />
+          <Item Index="2" Text="完整路徑" />
+          <Item Index="3" Text="副檔名" />
+          <Item Index="4" Text="預覽" />
+          <Item Index="5" Text="大小" />
+          <Item Index="6" Text="建立日期" />
+          <Item Index="7" Text="修改日期" />
         </Columns>
       </Header>
     </lstFiles>
-    <grpPreview Caption="       �w����ܪ��ɮ� "/>
-    <grpBatch Caption="       �妸�B�z���e "/>
-    <lstBatch Hint="|�妸�B�z���e"/>
-    <lblPreviewOld Caption="�ثe�W��:"/>
-    <lblPreviewNew Caption="���s�R�W��W��:"/>
-    <lstActions Hint="|�ʧ@�M��">
+    <grpPreview Caption="       預覽選擇的檔案 " />
+    <grpBatch Caption="       批次處理內容 " />
+    <lstBatch Hint="|批次處理內容" />
+    <lblPreviewOld Caption="目前名稱:" />
+    <lblPreviewNew Caption="重新命名後名稱:" />
+    <lstActions Hint="|動作清單">
       <Items>
-        <Item Index="0" Value="�ܧ���ɦW"/>
-        <Item Index="1" Value="���N�r��"/>
-        <Item Index="2" Value="���N�h���r��"/>
-        <Item Index="3" Value="���J�r��"/>
-        <Item Index="4" Value="���ʦr��"/>
-        <Item Index="5" Value="�R���r��"/>
-        <Item Index="6" Value="�C�|"/>
-        <Item Index="7" Value="�פJMP3����(ID3)"/>
-        <Item Index="8" Value="�פJ���"/>
-        <Item Index="9" Value="�H���R�W"/>
-        <Item Index="10" Value="�ܧ�j�p�g"/>
-        <Item Index="11" Value="�פJ�M��"/>
-<n/>        <Item Index="12" Value="Regular expression"/>
-<n/>        <Item Index="13" Value="Use EXIF info"/>
+        <Item Index="0" Value="變更副檔名" />
+        <Item Index="1" Value="取代字串" />
+        <Item Index="2" Value="取代多重字串" />
+        <Item Index="3" Value="插入字串" />
+        <Item Index="4" Value="移動字串" />
+        <Item Index="5" Value="刪除字元" />
+        <Item Index="6" Value="列舉" />
+        <Item Index="7" Value="匯入MP3標籤(ID3)" />
+        <Item Index="8" Value="匯入日期" />
+        <Item Index="9" Value="隨機命名" />
+        <Item Index="10" Value="變更大小寫" />
+        <Item Index="11" Value="匯入清單" />
+        <Item Index="12" Value="正規表達式" />
+        <Item Index="13" Value="使用 EXIF 資訊" />
+        <Item Index="14" Value="使用 EPUB 資訊" />
       </Items>
     </lstActions>
-    <lblChangeExt Caption="�N���ɦW�ܧ�:"/>
-    <cbxChangeExtNoRepl Caption="���ܧ���ɦW, �Ȩ֤J�W�٤�"/>
-    <lblChangeExtNotes Caption="����:&lt;br&gt;- �ȿ�J���]�t�����ɦW&lt;br&gt;- �Y�z�n���ͻ��W��, �Шϥ�&lt;LINK&gt;�C�|&lt;/LINK&gt;�ʧ@"/>
-    <lblStrReplSearch Caption="�M��:"/>
-    <lblStrReplBy Caption="���N��:"/>
-    <cbxStrReplAll Caption="�������N"/>
-    <cbxStrReplCase Caption="�Ϥ��j�p�g"/>
-    <cbxStrReplExt Caption="�M��(�]�t���ɦW)"/>
-    <cbxStrReplOnlyExt Caption="�M�Ψ���ɦW�ӫD�W��"/>
-    <lblMultstrSearch Caption="�M��:"/>
-    <lblMultstrReplBy Caption="���N:"/>
-    <lblMultstrReplSet Caption="�w�]:"/>
-    <cbxMultstrReplExt Caption="�M��(�]�t���ɦW)"/>
-    <cbxMultstrReplCase Caption="�Ϥ��j�p�g"/>
-    <lblMultstrReplNotes Caption="����:&lt;BR&gt;- �ϥ�Ctrl+Plus (+)��Ctrl+Minus (-)�b�ثe����m�s�W�ΧR���@��"/>
-    <lblStrInsStr Caption="�s�W���r��:"/>
-    <lblStrInsPos Caption="���J����m:"/>
-    <rbtStrInsBegin Caption="�q�Y"/>
-    <rbtStrInsEnd Caption="�q��"/>
-    <cbxStrInsExt Caption="�M�Ψ���ɦW�ӫD�W��"/>
-    <lblStrInsNotes Caption="����:&lt;br&gt;- �Y�z�n�b�r��e�ᴡ�J�t�@�r��, �Шϥ�&lt;LINK&gt;���N�r��&lt;/LINK&gt;�ʧ@&lt;br&gt;- %name% = ��l�W��(���t���ɦW)&lt;BR&gt;- %ext% = ��l���ɦW(�]�t.)&lt;BR&gt;- %folderN% = ��Ƨ��W��&lt;BR&gt;- %% = �ʤ���Ÿ�(%)&lt;BR&gt;�Ѿ\&lt;LINK&gt;����&lt;/LINK&gt;�H��o��h�T��"/>
-    <lblMoveStrFrom Caption="��l��m:"/>
-    <rbtMoveStrFromBegin Caption="�q�Y"/>
-    <rbtMoveStrFromEnd Caption="�q��"/>
-    <lblMoveStrCount Caption="���ʪ��r����:"/>
-    <lblMoveStrTo Caption="�s����m:"/>
-    <rbtMoveStrToBegin Caption="�q�Y"/>
-    <rbtMoveStrToEnd Caption="�q��"/>
-    <lblMoveStrNotes Caption="����:&lt;br&gt;- �Y�z�n���ʤ��w��m���r��, �Х��ϥ�&lt;link&gt;���N�r��&lt;/link&gt;�R����r��, �A�ϥ�&lt;link&gt;���J�r��&lt;/link&gt;�N�s�r���S�w��m&lt;BR&gt;- ���w&#34;�s����m&#34;���]�t�ݭn���ʪ��r��"/>
-    <lblCharDel Caption="�R�����r����:"/>
-    <rbtCharDelPos Caption="��m:"/>
-    <rbtCharDelBegin Caption="�q�Y"/>
-    <rbtCharDelEnd Caption="�q��"/>
-    <rbtCharDelStr Caption="�b�r�ꤧ��:"/>
-    <rbtCharDelStr2 Caption="Before the string:"/>
-    <cbxCharDelExt Caption="�M�Ψ���ɦW�ӫD�W��"/>
-    <lblCharDelNotes Caption="����:&lt;BR&gt;- �Y�z�n�R���S�w���r��, �Шϥ�&lt;LINK&gt;���N�r��&lt;/LINK&gt;�ʧ@�N�n�R�����r��H�Ŧr����N"/>
-    <lblEnumMask Caption="�榡:"/>
-    <lblEnumStart Caption="�_�l��:"/>
-    <lblEnumDigits Caption="�ƥ�:"/>
-    <lblEnumIncr Caption="���W�q:"/>
-    <cbxEnumRestart Caption="�󴫥ؿ���N�_�l���k�s"/>
-    <lblEnumNotes Caption="����:&lt;BR&gt;- %name% = ��l�W��(���t���ɦW)&lt;BR&gt;- %ext% = ��l���ɦW(�]�t.)&lt;BR&gt;- %num% = �ƥ�&lt;BR&gt;- %folderN% = ��Ƨ��W��&lt;BR&gt;- %% = �ʤ���Ÿ�(%)&lt;BR&gt;�Ѿ\&lt;LINK&gt;����&lt;/LINK&gt;�H��o��h�T��"/>
-    <lblMP3Mask Caption="�榡:"/>
-    <cbxMP3TwoDigit Caption="�j����� (�ݭn�ɦb�ƥثe�W�[0)"/>
-    <cbxMP3Convert Caption="�ഫ�L�Ī��W�٦p: ? / \ : &lt; &gt; | | *"/>
-    <lblMP3Notes Caption="����:&lt;BR&gt;- %author% = �@��&lt;BR&gt;- %title% = ���W&lt;BR&gt;- %album% = �M��&lt;BR&gt;- %year% = �~��&lt;BR&gt;- %genre% = ����&lt;BR&gt;- %comm% = ����&lt;BR&gt;- %track% = ����(ID3V1.1)&lt;BR&gt;- %name% = ��l�W��(���t���ɦW)&lt;BR&gt;- %ext% = ��l���ɦW(�]�t.)&lt;BR&gt;- %folderN% = ��Ƨ��W��&lt;BR&gt;- %% = �ʤ���Ÿ�(%)&lt;BR&gt;- $if(����,�u��,����)&lt;BR&gt;�Ѿ\&lt;LINK&gt;����&lt;/LINK&gt;�H��o��h�T��"/>
-    <lblDTMask Caption="�榡:"/>
-    <cbxDTSuffix Caption="�s�W���(�Y�h���ɮצ��P�˪����)"/>
-    <lblDTWhich Caption="�ϥ�:"/>
-    <rbtDTWhichCreation Caption="�إߤ��"/>
-    <rbtDTWhichModif Caption="�ק���"/>
-<n/>    <lblDTOffset Caption="Offset:"/>
-<n/>    <lblDTOffsetSec Caption="seconds"/>
-    <lblDTNotes Caption="����:"/>
+    <lblChangeExt Caption="將副檔名變更為:" />
+    <cbxChangeExtNoRepl Caption="不變更副檔名, 僅併入名稱中" />
+    <lblChangeExtNotes Caption="附註:&lt;br&gt;- 僅輸入不包含的副檔名&lt;br&gt;- 若您要產生遞增的, 請使用&lt;LINK&gt;列舉&lt;/LINK&gt;動作" />
+    <lblStrReplSearch Caption="尋找:" />
+    <lblStrReplBy Caption="取代為:" />
+    <cbxStrReplAll Caption="全部取代" />
+    <cbxStrReplCase Caption="區分大小寫" />
+    <cbxStrReplExt Caption="尋找(包含副檔名)" />
+    <cbxStrReplOnlyExt Caption="套用到副檔名而非名稱" />
+    <cbxStrReplWildcards Caption="使用萬用字元（* = 任意文字，? = 任意單一字元）" />
+    <rbtStrReplAnywhere Caption="檔名任意位置" />
+    <rbtStrReplBegin Caption="僅限開頭" />
+    <rbtStrReplEnd Caption="僅限結尾" />
+    <lblMultstrSearch Caption="尋找:" />
+    <lblMultstrReplBy Caption="取代:" />
+    <lblMultstrReplSet Caption="預設:" />
+    <cbxMultstrReplExt Caption="尋找(包含副檔名)" />
+    <cbxMultstrCase Caption="區分大小寫" />
+    <lblMultstrReplNotes Caption="附註:&lt;BR&gt;- 使用Ctrl+Plus (+)及Ctrl+Minus (-)在目前的位置新增或刪除一行" />
+    <lblStrInsStr Caption="新增的字串:" />
+    <lblStrInsPos Caption="插入的位置:" />
+    <rbtStrInsBegin Caption="從頭" />
+    <rbtStrInsEnd Caption="從尾" />
+    <cbxStrInsExt Caption="套用到副檔名而非名稱" />
+    <n />
+    <lblStrInsNotes Caption="附註:&lt;br&gt;- 若您要在字串前後插入另一字串, 請使用&lt;LINK&gt;取代字串&lt;/LINK&gt;動作&lt;br&gt;- %name% = 原始名稱(不含副檔名)&lt;BR&gt;- %ext% = 原始副檔名(包含.)&lt;BR&gt;- %folderN% = 資料夾名稱&lt;BR&gt;- %% = 百分比符號(%)&lt;BR&gt;參閱&lt;LINK&gt;說明&lt;/LINK&gt;以獲得更多訊息" />
+    <lblMoveStrFrom Caption="原始位置:" />
+    <rbtMoveStrFromBegin Caption="從頭" />
+    <rbtMoveStrFromEnd Caption="從尾" />
+    <lblMoveStrCount Caption="移動的字元數:" />
+    <lblMoveStrTo Caption="新的位置:" />
+    <rbtMoveStrToBegin Caption="從頭" />
+    <rbtMoveStrToEnd Caption="從尾" />
+    <lblMoveStrNotes Caption="附註:&lt;br&gt;- 若您要移動不定位置的字串, 請先使用&lt;link&gt;取代字串&lt;/link&gt;刪除原字串, 再使用&lt;link&gt;插入字串&lt;/link&gt;將新字串到特定位置&lt;BR&gt;- 指定&quot;新的位置&quot;不包含需要移動的字串" />
+    <lblCharDel Caption="刪除的字元數:" />
+    <rbtCharDelPos Caption="位置:" />
+    <rbtCharDelBegin Caption="從頭" />
+    <rbtCharDelEnd Caption="從尾" />
+    <rbtCharDelStr Caption="在字串之後:" />
+    <rbtCharDelStr2 Caption="在指定字串之前:" />
+    <cbxCharDelExt Caption="套用到副檔名而非名稱" />
+    <lblCharDelNotes Caption="附註:&lt;BR&gt;- 若您要刪除特定的字串, 請使用&lt;LINK&gt;取代字串&lt;/LINK&gt;動作將要刪除的字串以空字串取代" />
+    <lblEnumMask Caption="格式:" />
+    <lblEnumStart Caption="起始值:" />
+    <lblEnumDigits Caption="數目:" />
+    <lblEnumIncr Caption="遞增量:" />
+    <cbxEnumRestart Caption="更換目錄後將起始值歸零" />
+    <cbxEnumSharePairs Caption="同名不同副檔名共用相同編號（例如 JPG + RAW + XMP）" />
+    <cbxExifNumSharePairs Caption="同名不同副檔名共用相同編號（例如 JPG + RAW + XMP）" />
+    <n />
+    <lblEnumNotes Caption="附註:&lt;BR&gt;- %name% = 原始名稱(不含副檔名)&lt;BR&gt;- %ext% = 原始副檔名(包含.)&lt;BR&gt;- %num% = 數目&lt;BR&gt;- %folderN% = 資料夾名稱&lt;BR&gt;- %% = 百分比符號(%)&lt;BR&gt;參閱&lt;LINK&gt;說明&lt;/LINK&gt;以獲得更多訊息" />
+    <lblMP3Mask Caption="格式:" />
+    <cbxMP3TwoDigit Caption="強制兩位數 (需要時在數目前增加0)" />
+    <cbxMP3Convert Caption="轉換無效的名稱如: ? / \ : &lt; &gt; | | *" />
+    <n />
+    <lblMP3Notes Caption="附註:&lt;BR&gt;- %author% = 作者&lt;BR&gt;- %title% = 曲名&lt;BR&gt;- %album% = 專輯&lt;BR&gt;- %year% = 年份&lt;BR&gt;- %genre% = 風格&lt;BR&gt;- %comm% = 附註&lt;BR&gt;- %track% = 曲號(ID3V1.1)&lt;BR&gt;- %name% = 原始名稱(不含副檔名)&lt;BR&gt;- %ext% = 原始副檔名(包含.)&lt;BR&gt;- %folderN% = 資料夾名稱&lt;BR&gt;- %% = 百分比符號(%)&lt;BR&gt;- $if(條件,真值,偽值)&lt;BR&gt;參閱&lt;LINK&gt;說明&lt;/LINK&gt;以獲得更多訊息" />
+    <lblDTMask Caption="格式:" />
+    <cbxDTSuffix Caption="新增後標(若多個檔案有同樣的日期)" />
+    <lblDTWhich Caption="使用:" />
+    <rbtDTWhichCreation Caption="建立日期" />
+    <rbtDTWhichModif Caption="修改日期" />
+    <n />
+    <lblDTOffset Caption="時間偏移:" />
+    <n />
+    <lblDTOffsetSec Caption="秒" />
+    <lblDTNotes Caption="附註:" />
     <lblDTNotes2>
       <Lines>
-        <![CDATA[f	��l�W��(���t���ɦW)
-e	��l���ɦW(�]�t.)
-c	����ɶ�(Windows�榡)
-d	���(1-31)
-dd	���(01-31)
-ddd	�P��(Sun-Sat)
-dddd	�P��(Sunday-Saturday)
-ddddd	���(Windows²�u�榡)
-dddddd	���(Windows����榡)
-m	���(1-12)
-mm	���(01-12)
-mmm	���(Jan-Dec)
-mmmm	���(January-December)
-yy	�~��(00-99)
-yyyy	�~��(0000-9999)
-h	��(0-23)
-hh	��(00-23)
-n	��(0-59)
-nn	��(00-59)
-s	��(0-59)
-ss	��(00-59)
-z	Millisecond without a leading zero (0-999)
-zzz	Millisecond with a leading zero (000-999)
-am/pm	�ϥ�12�ɨ�
-a/p	�ϥ�12�ɨ�
-'xx'/"xx"	�޸������޸������r��O������
-
-�Ym��mm�򱵦bh��hh��X�{, �h���ܤ����ӫD���]]>
+f	原始檔名（不含副檔名）
+e	原始副檔名（包含點號 .）
+c	日期與時間（Windows 標準格式）
+d	日（不補零，1-31）
+dd	日（補零，01-31）
+ddd	星期簡稱（Sun-Sat）
+dddd	星期全稱（Sunday-Saturday）
+ddddd	日期（Windows 簡短格式）
+dddddd	日期（Windows 完整格式）
+m	月份（不補零，1-12）
+mm	月份（補零，01-12）
+mmm	月份簡稱（Jan-Dec）
+mmmm	月份全稱（January-December）
+yy	年份（兩位數，00-99）
+yyyy	年份（四位數，0000-9999）
+h	時（不補零，0-23）
+hh	時（補零，00-23）
+n	分（不補零，0-59）
+nn	分（補零，00-59）
+s	秒（不補零，0-59）
+ss	秒（補零，00-59）
+z	毫秒（不補零，0-999）
+zzz	毫秒（補零，000-999）
+am/pm	將前面的 h 或 hh 改為 12 小時制
+a/p	將前面的 h 或 hh 改為 12 小時制
+"xx"	引號內的文字保持不變
+若 m 或 mm 緊接在 h 或 hh 之後，會視為「分鐘」而非「月份」
       </Lines>
     </lblDTNotes2>
-    <lblRandomMask Caption="�榡:"/>
-    <lblRandomMethod Caption="�üƺt��k:"/>
-    <rbtRandomNumber Caption="�üƺؤl(8���)"/>
-    <rbtRandomTick Caption="�t�ήɶ�"/>
-    <rbtRandomGUID Caption="GUID"/>
-    <lblRandomNotes Caption="����:&lt;BR&gt;- %name% = ��l�W��(���t���ɦW)&lt;BR&gt;- %ext% = ��l���ɦW(�]�t.)&lt;BR&gt;- %random% = �H���r��&lt;BR&gt;- %% = �ʤ���Ÿ�(%)&lt;BR&gt;�Ѿ\&lt;LINK&gt;Help&lt;/LINK&gt;�H��o��h�T��"/>
-    <rbtCaseWords Caption="�H�U�r���᪺���r�j�g:"/>
-    <rbtCaseFirst Caption="�W�٪����r�j�g"/>
-    <rbtCaseUpper Caption="�����j�g"/>
-    <rbtCaseLower Caption="�����p�g"/>
-    <cbxCaseLocale Caption="�ϥ�Windows���a�ϳ]�w"/>
-    <cbxCaseIncludeExt Caption="�M�Ψ�W�٤ΰ��ɦW"/>
-    <cbxCaseOnlyExt Caption="�ȮM�Ψ���ɦW"/>
-    <cbxFromListExt Caption="�b�W�ٵ����[�J��l���ɦW"/>
-    <cbxFromListOnlyExt Caption="�N����������ɦW"/>
-    <lblFromListNotes Caption="����:&lt;BR&gt;- �M�椤���C�@��̧ǥN���C�@���ɮצW��.&lt;BR&gt;- �Y���檺���e�ťթάO��Ƥ���, �������ɮױN���|�Q���s�R�W"/>
-<n/>    <lblRegexp Caption="Expression:"/>
-<n/>    <lblRegexpRepl Caption="New name:"/>
-<n/>    <lblRegexpNotes Caption="Notes:&lt;BR&gt;- \ character can be used to escape special characters (like $ and others), use a \\ for a simple \ in new name (if you want to target the new name to another folder)&lt;BR&gt;- Use ^ to indicate the beginning of the name and $ for the end of name&lt;BR&gt;- The new name must contain $1, $2, etc. to specify where found characters will come&lt;BR&gt;see &lt;LINK&gt;Help&lt;/LINK&gt; for more information on regular expressions"/>
-<n/>    <lblExifMask Caption="Mask:"/>
-<n/>    <lblExifOffset Caption="Offset:"/>
-<n/>    <lblExifOffsetSec Caption="seconds"/>
-<n/>    <lblExifNotes Caption="Notes:&lt;BR&gt;- %name% = Original file name (without extension)&lt;BR&gt;- %ext% = Original extension (including the dot)&lt;BR&gt;- %datetimeoriginal% / %datetime% = Original date and time of the picture&lt;BR&gt;- %orientation% = Picture orientation&lt;BR&gt;- %flash% = Flash was on or off&lt;BR&gt;- %% = % character&lt;BR&gt;see &lt;LINK&gt;Help&lt;/LINK&gt; for more information and for complete list of EXIF tags"/>
-    <lstLog Hint="|�O��"/>
+    <lblRandomMask Caption="格式:" />
+    <lblRandomMethod Caption="亂數演算法:" />
+    <rbtRandomNumber Caption="亂數種子(8位數)" />
+    <rbtRandomTick Caption="系統時間" />
+    <rbtRandomGUID Caption="GUID" />
+    <lblRandomNotes Caption="附註:&lt;BR&gt;- %name% = 原始名稱(不含副檔名)&lt;BR&gt;- %ext% = 原始副檔名(包含.)&lt;BR&gt;- %random% = 隨機字串&lt;BR&gt;- %% = 百分比符號(%)&lt;BR&gt;參閱&lt;LINK&gt;Help&lt;/LINK&gt;以獲得更多訊息" />
+    <rbtCaseWords Caption="以下字元後的首字大寫:" />
+    <rbtCaseFirst Caption="名稱的首字大寫" />
+    <rbtCaseUpper Caption="全部大寫" />
+    <rbtCaseLower Caption="全部小寫" />
+    <cbxCaseLocale Caption="使用Windows的地區設定" />
+    <cbxCaseIncludeExt Caption="套用到名稱及副檔名" />
+    <cbxCaseOnlyExt Caption="僅套用到副檔名" />
+    <cbxFromListExt Caption="在名稱結尾加入原始副檔名" />
+    <cbxFromListOnlyExt Caption="將物件視為副檔名" />
+    <lblFromListNotes Caption="附註:&lt;BR&gt;- 清單中的每一行依序代表每一個檔案名稱.&lt;BR&gt;- 若為行的內容空白或是行數不足, 對應的檔案將不會被重新命名" />
+    <lblRegexp Caption="正規表達式:" />
+    <lblRegexpRepl Caption="新名稱:" />
+    <lblRegexpNotes Caption="附註:&lt;BR&gt;- \ 字元可用於跳脫特殊字元（如 $ 等）；若要在新名稱中輸入單一 \（例如移動到其他資料夾），請輸入 \\&lt;BR&gt;- 使用 ^ 表示檔名開頭，$ 表示檔名結尾&lt;BR&gt;- 新名稱可使用 $1、$2 等代表對應的擷取群組&lt;BR&gt;詳細用法請參閱&lt;LINK&gt;說明&lt;/LINK&gt;" />
+    <lblExifMask Caption="格式:" />
+    <n />
+    <lblExifOffset Caption="時間偏移:" />
+    <n />
+    <lblExifOffsetSec Caption="秒" />
+    <lblExifNotes Caption="附註:&lt;BR&gt;- %name% = 原始檔名（不含副檔名）&lt;BR&gt;- %ext% = 原始副檔名（包含點號）&lt;BR&gt;- %datetimeoriginal% 或 %datetime% = 照片原始拍攝日期與時間&lt;BR&gt;- %orientation% = 照片方向&lt;BR&gt;- %flash% = 閃光燈是否開啟&lt;BR&gt;- %% = 百分比符號 (%)&lt;BR&gt;完整的 EXIF、IPTC 與 XMP 標籤清單請參閱&lt;LINK&gt;說明&lt;/LINK&gt;" />
+    <lblEpubMask Caption="格式:" />
+    <cbxEpubTwoDigit Caption="系列編號強制兩位數（需要時在數字前補 0）" />
+    <lblEpubNotes Caption="附註:&lt;BR&gt;- %author% = 作者（多位作者以 &quot; &amp; &quot; 連接）&lt;BR&gt;- %title% = 書名&lt;BR&gt;- %year% = 出版年份&lt;BR&gt;- %publisher% = 出版社&lt;BR&gt;- %lang% = 語言&lt;BR&gt;- %isbn% = ISBN&lt;BR&gt;- %series% = 系列名稱&lt;BR&gt;- %seriesnum% = 系列編號&lt;BR&gt;- %name% = 原始檔名（不含副檔名）&lt;BR&gt;- %ext% = 原始副檔名（包含點號）&lt;BR&gt;- %folderN% = 資料夾名稱，N 為層級（1 = 目前資料夾，2 = 上層，以此類推）&lt;BR&gt;- %% = 百分比符號 (%)&lt;BR&gt;- $if(條件,真值,偽值)&lt;BR&gt;範例（無系列編號時不留多餘連字號）：%author% - %title%$if(%seriesnum%, - %seriesnum%,)%ext%&lt;BR&gt;詳細資訊請參閱&lt;LINK&gt;說明&lt;/LINK&gt;" />
+    <lstLog Hint="|記錄" />
     <VarMessages>
-      <Item Name="strfltAllFiles" Value="�Ҧ��ɮ�"/>
-      <Item Name="strfltTextFiles" Value="��r�ɮ�"/>
-      <Item Name="strfltBatchFiles" Value="Ant Renamer �妸��"/>
-      <Item Name="strmsgSelectFiles" Value="����ɮ�"/>
-      <Item Name="strmsgSelectFolder" Value="��ܸ�Ƨ�"/>
-      <Item Name="strmsgStatusAddingFiles" Value="�s�W�ɮ�"/>
-      <Item Name="strmsgStatusRenaming" Value="����ɮצW��"/>
-      <Item Name="strmsgFilesCount" Value="%d���ɮ�"/>
-      <Item Name="strmsgBusy" Value="���s�R�W��...."/>
-      <Item Name="strmsgNothingToDo" Value="�п�ܦܤ֤@���ɮפΤ@�Ӱʧ@�Ӱ���."/>
-      <Item Name="strlogStartRename" Value="���s�R�W�}�l"/>
-      <Item Name="strlogStartPreview" Value="���s��z"/>
-      <Item Name="strlogStartRevert" Value="�_��"/>
-      <Item Name="strlogEndRename" Value="���s�R�W����"/>
-      <Item Name="strlogEndPreview" Value="�w������"/>
-      <Item Name="strlogEndRevert" Value="�_��"/>
-      <Item Name="strlogStoppedByUser" Value="�ϥΪ̤���s�R�W"/>
-      <Item Name="stradUnknown" Value="�L�R�O"/>
-      <Item Name="stradInclExt" Value=", �P�ɮM�Ψ���ɦW"/>
-      <Item Name="stradOnlyExt" Value=", �ȮM�Ψ���ɦW"/>
-      <Item Name="stradChangeExt" Value="�N���ɦW���s�R�W��%s"/>
-      <Item Name="stradChangeExtRmv" Value="�������ɦW"/>
-      <Item Name="stradChangeExtNoRepl" Value="�s�W���ɦW%s"/>
-      <Item Name="stradStringRepl" Value="�N%s���N��%s"/>
-      <Item Name="stradStringReplAll" Value=", �������N"/>
-      <Item Name="stradStringReplCase" Value=", �Ϥ��j�p�g"/>
-      <Item Name="stradMultstrRepl" Value="�ϥγ]�w&#34;%s&#34;���N�h�Ӧr��"/>
-      <Item Name="stradStringIns" Value="���J%s��%d"/>
-<n/>      <Item Name="stradMoveStr" Value="Move %d characters from position %d%s, to position %d%s"/>
-      <Item Name="stradCharDel" Value="�R��%d�Ӧr��"/>
-      <Item Name="stradCharDelPos" Value=" �b%d"/>
-      <Item Name="stradCharDelStr" Value=" �b�r��%s����"/>
-<n/>      <Item Name="stradCharDelStr2" Value=" before the string &#34;%s&#34;"/>
-      <Item Name="stradEnum" Value="�ϥή榡%s�إ߱q%d��%d�W�[�q��%d���@����"/>
-      <Item Name="stradMP3" Value="�ϥή榡%s�HMP3����(ID3)���s�R�W"/>
-      <Item Name="stradMP3TwoDigit" Value=", ���J'0'�즱�ؽs��(�p�ݭn)"/>
-      <Item Name="stradMP3Convert" Value=", �ഫ�L�Ī��r��"/>
-      <Item Name="stradFromBegin" Value=", �q�Y"/>
-      <Item Name="stradFromEnd" Value=", �q��"/>
-      <Item Name="stradDateTime" Value="�ϥ�%s�榡�H�ɮפ�����s�R�W"/>
-<n/>      <Item Name="stradDateTimeCreat" Value=" using creation date"/>
-<n/>      <Item Name="stradDateTimeModif" Value=" using last modification date"/>
-      <Item Name="stradDateTimeSuffix" Value=", �[�J���(�Y�ݭn)"/>
-<n/>      <Item Name="stradDateTimeOffset" Value=" with %d s offset"/>
-      <Item Name="stradRandom" Value="�H%s�榡�üƭ��s�R�W"/>
-      <Item Name="stradRandomNumbers" Value=", �ϥζüƺؤl"/>
-      <Item Name="stradRandomTick" Value=", �ϥΨt�ήɶ�"/>
-      <Item Name="stradRandomGUID" Value=", �ϥ�GUID"/>
-      <Item Name="stradCase" Value="���j�p�g:"/>
-      <Item Name="stradCaseWords" Value=" �H�U�r���᪺���r�j�g&#34;%s&#34;"/>
-      <Item Name="stradCaseFirst" Value=" �W�٪����r�j�g"/>
-      <Item Name="stradCaseUpper" Value=" �����j�g"/>
-      <Item Name="stradCaseLower" Value=" �����p�g"/>
-      <Item Name="stradCaseLocale" Value=", �ϥ�Windows�a�ϳ]�w"/>
-      <Item Name="stradFromList" Value="�ϥβM��ӭ��s�R�W"/>
-      <Item Name="stradFromListExt" Value=", �[�J��l���ɦW"/>
-      <Item Name="stradFromListOnlyExt" Value=", �N����������ɦW"/>
-<n/>      <Item Name="stradRegexp" Value="Rename files using a regular expression"/>
-<n/>      <Item Name="stradExif" Value="Generate namees with EXIF info, based on the mask &#34;%s&#34;"/>
-      <Item Name="straeFromListEmpty" Value="�ťզ�"/>
-      <Item Name="straeFromListEnd" Value="�M�浲��"/>
-<n/>      <Item Name="straeExifNoInfo" Value="No EXIF info found"/>
-      <Item Name="strfsNotRenamed" Value="%s�����s�R�W: %s"/>
-      <Item Name="strfsRenamed" Value="%s���s�R�W��%s"/>
-      <Item Name="strfsReverted" Value="%s�_�쬰%s"/>
-      <Item Name="strfsRenError" Value="�L�k�N%s���s�R�W��%s: %s"/>
-      <Item Name="strfsNoOldName" Value="�䤣��%s, �L�k�_��"/>
-      <Item Name="strfs404" Value="�䤣��ӷ��ɮ�"/>
-      <Item Name="strfsAlreadyExist" Value="�ۦP�W�٪��ɮשθ�Ƨ��w�s�b"/>
-      <Item Name="strfeIdentical" Value="�s�W�ٻP�¦W�٬ۦP"/>
-      <Item Name="strhintNotAgain" Value="���A��ܳo�Ӵ���"/>
-      <Item Name="strhintShowPreview" Value="�w����{�b���i��. �Y�z�n����, �Цb���W���@�U�ƹ��k��."/>
+      <Item Name="strfltAllFiles" Value="所有檔案" />
+      <Item Name="strfltTextFiles" Value="文字檔案" />
+      <Item Name="strfltBatchFiles" Value="Ant Renamer 批次檔" />
+      <Item Name="strmsgSelectFiles" Value="選擇檔案" />
+      <Item Name="strmsgSelectFolder" Value="選擇資料夾" />
+      <Item Name="strmsgStatusAddingFiles" Value="新增檔案" />
+      <Item Name="strmsgStatusRenaming" Value="更改檔案名稱" />
+      <Item Name="strmsgFilesCount" Value="%d個檔案" />
+      <Item Name="strmsgBusy" Value="重新命名中...." />
+      <Item Name="strmsgNothingToDo" Value="請選擇至少一個檔案及一個動作來執行." />
+      <Item Name="strlogStartRename" Value="重新命名開始" />
+      <Item Name="strlogStartPreview" Value="重新整理" />
+      <Item Name="strlogStartRevert" Value="復原" />
+      <Item Name="strlogEndRename" Value="重新命名完成" />
+      <Item Name="strlogEndPreview" Value="預覽完成" />
+      <Item Name="strlogEndRevert" Value="復原" />
+      <Item Name="strlogStoppedByUser" Value="使用者中止重新命名" />
+      <Item Name="stradUnknown" Value="無命令" />
+      <Item Name="stradInclExt" Value=", 同時套用到副檔名" />
+      <Item Name="stradOnlyExt" Value=", 僅套用到副檔名" />
+      <Item Name="stradChangeExt" Value="將副檔名重新命名為%s" />
+      <Item Name="stradChangeExtRmv" Value="移除副檔名" />
+      <Item Name="stradChangeExtNoRepl" Value="新增副檔名%s" />
+      <Item Name="stradStringRepl" Value="將%s取代為%s" />
+      <Item Name="stradStringReplAll" Value=", 全部取代" />
+      <Item Name="stradStringReplCase" Value=", 區分大小寫" />
+      <Item Name="stradStringReplWild" Value="，使用萬用字元" />
+      <Item Name="stradStringReplBegin" Value="，僅限開頭" />
+      <Item Name="stradStringReplEnd" Value="，僅限結尾" />
+      <Item Name="stradMultstrRepl" Value="使用設定&quot;%s&quot;取代多個字串" />
+      <Item Name="stradStringIns" Value="插入%s到%d" />
+      <Item Name="stradMoveStr" Value="將位置 %d%s 起共 %d 個字元移動至位置 %d%s" />
+      <Item Name="stradCharDel" Value="刪除%d個字元" />
+      <Item Name="stradCharDelPos" Value=" 在%d" />
+      <Item Name="stradCharDelStr" Value=" 在字串%s之後" />
+      <n />
+      <Item Name="stradCharDelStr2" Value=" 在字串 &quot;%s&quot; 之前" />
+      <Item Name="stradEnum" Value="使用格式%s建立從%d到%d增加量為%d的一覽表" />
+      <Item Name="stradMP3" Value="使用格式%s以MP3標籤(ID3)重新命名" />
+      <Item Name="stradMP3TwoDigit" Value=", 插入'0'到曲目編號(如需要)" />
+      <Item Name="stradMP3Convert" Value=", 轉換無效的字元" />
+      <Item Name="stradFromBegin" Value=", 從頭" />
+      <Item Name="stradFromEnd" Value=", 從尾" />
+      <Item Name="stradDateTime" Value="使用%s格式以檔案日期重新命名" />
+      <Item Name="stradDateTimeCreat" Value="（使用建立日期）" />
+      <Item Name="stradDateTimeModif" Value="（使用最後修改日期）" />
+      <Item Name="stradDateTimeSuffix" Value=", 加入後標(若需要)" />
+      <n />
+      <Item Name="stradDateTimeOffset" Value="，偏移 %d 秒" />
+      <Item Name="stradRandom" Value="以%s格式亂數重新命名" />
+      <Item Name="stradRandomNumbers" Value=", 使用亂數種子" />
+      <Item Name="stradRandomTick" Value=", 使用系統時間" />
+      <Item Name="stradRandomGUID" Value=", 使用GUID" />
+      <Item Name="stradCase" Value="更改大小寫:" />
+      <Item Name="stradCaseWords" Value=" 以下字元後的首字大寫&quot;%s&quot;" />
+      <Item Name="stradCaseFirst" Value=" 名稱的首字大寫" />
+      <Item Name="stradCaseUpper" Value=" 全部大寫" />
+      <Item Name="stradCaseLower" Value=" 全部小寫" />
+      <Item Name="stradCaseLocale" Value=", 使用Windows地區設定" />
+      <Item Name="stradFromList" Value="使用清單來重新命名" />
+      <Item Name="stradFromListExt" Value=", 加入原始副檔名" />
+      <Item Name="stradFromListOnlyExt" Value=", 將物件視為副檔名" />
+      <Item Name="stradRegexp" Value="使用正規表達式重新命名檔案" />
+      <Item Name="stradExif" Value="Generate namees with EXIF info, based on the mask &quot;%s&quot;" />
+      <Item Name="stradEpub" Value="依格式 &quot;%s&quot; 使用 EPUB 中繼資料產生檔名" />
+      <Item Name="stradEpubTwoDigit" Value="，必要時在系列編號補 0" />
+      <Item Name="straeFromListEmpty" Value="空白行" />
+      <Item Name="straeFromListEnd" Value="清單結尾" />
+      <n />
+      <Item Name="straeExifNoInfo" Value="找不到 EXIF 資訊" />
+      <Item Name="straeNoUsableTag" Value="沒有可用的標籤：新檔名將為空" />
+      <Item Name="straeDateTimeNoDate" Value="無法取得檔案日期" />
+      <Item Name="strfsNotRenamed" Value="%s未重新命名: %s" />
+      <Item Name="strfsRenamed" Value="%s重新命名為%s" />
+      <Item Name="strfsReverted" Value="%s復原為%s" />
+      <Item Name="strfsRenError" Value="無法將%s重新命名為%s: %s" />
+      <Item Name="strfsNoOldName" Value="找不到%s, 無法復原" />
+      <Item Name="strfs404" Value="找不到來源檔案" />
+      <Item Name="strfsAlreadyExist" Value="相同名稱的檔案或資料夾已存在" />
+      <Item Name="strfeIdentical" Value="新名稱與舊名稱相同" />
+      <Item Name="strhintNotAgain" Value="不再顯示這個提示" />
+      <Item Name="strhintShowPreview" Value="預覽欄現在為可見. 若您要隱藏, 請在欄位上按一下滑鼠右鍵." />
     </VarMessages>
   </MainForm>
-  <AboutForm Caption="���� Ant Renamer">
-    <btn1 Caption="���v"/>
-    <btn2 Caption="����"/>
-    <tshGeneral Caption="�@��"/>
-    <tshCredits Caption="���v�ŧi"/>
+  <AboutForm Caption="關於 Ant Renamer">
+    <btn1 Caption="歷史" />
+    <btn2 Caption="關閉" />
+    <tshGeneral Caption="一般" />
+    <tshCredits Caption="版權宣告" />
   </AboutForm>
   <MessageWin>
     <Captions>
       <Strings>
-        <Item Index="0" Value="ĵ�i"/>
-        <Item Index="1" Value="���~"/>
-        <Item Index="2" Value="��T"/>
-        <Item Index="3" Value="�T�{"/>
-        <Item Index="4" Value="&#38;�O"/>
-        <Item Index="5" Value="&#38;�_"/>
-        <Item Index="6" Value="&#38;�T�{"/>
-        <Item Index="7" Value="&#38;����"/>
-        <Item Index="8" Value="&#38;�פ�"/>
-        <Item Index="9" Value="&#38;����"/>
-        <Item Index="10" Value="&#38;����"/>
-        <Item Index="11" Value="&#38;����"/>
-        <Item Index="12" Value="�����ҧ_"/>
-        <Item Index="13" Value="�����ҬO"/>
-        <Item Index="14" Value="&#38;����"/>
+        <Item Index="0" Value="警告" />
+        <Item Index="1" Value="錯誤" />
+        <Item Index="2" Value="資訊" />
+        <Item Index="3" Value="確認" />
+        <Item Index="4" Value="&amp;是" />
+        <Item Index="5" Value="&amp;否" />
+        <Item Index="6" Value="&amp;確認" />
+        <Item Index="7" Value="&amp;取消" />
+        <Item Index="8" Value="&amp;終止" />
+        <Item Index="9" Value="&amp;重試" />
+        <Item Index="10" Value="&amp;忽略" />
+        <Item Index="11" Value="&amp;全部" />
+        <Item Index="12" Value="全部皆否" />
+        <Item Index="13" Value="全部皆是" />
+        <Item Index="14" Value="&amp;說明" />
       </Strings>
     </Captions>
   </MessageWin>
-  <OptionsForm Caption="�ﶵ">
-    <btn1 Caption="����"/>
-    <btn2 Caption="����"/>
-    <btn3 Caption="�T�{"/>
-    <tshDisplay Caption="���"/>
-    <tshAdding Caption="�ɮפθ�Ƨ�"/>
-    <tshProcessing Caption="�B�z��"/>
-<n/>    <tshEvents Caption="Events"/>
-    <tshLanguage Caption="�y��"/>
-    <lbhLists Caption="�M��"/>
-    <cbxRealtimeUpdate Caption="���s�R�W�ɧY�ɧ�s"/>
-    <cbxResizeColsFiles Caption="�۰���e"/>
-    <cbxFilesIcons Caption="�b�ɮײM������ɮ������ϥ�"/>
-    <lbhFonts Caption="�r��"/>
-    <cbxForceFont Caption="�j��H�o�Ӧr����ܯS���r��:"/>
+  <OptionsForm Caption="選項">
+    <btn1 Caption="說明" />
+    <btn2 Caption="取消" />
+    <btn3 Caption="確認" />
+    <tshDisplay Caption="顯示" />
+    <tshAdding Caption="檔案及資料夾" />
+    <tshProcessing Caption="處理中" />
+    <tshEvents Caption="事件" />
+    <tshLanguage Caption="語言" />
+    <lbhLists Caption="清單" />
+    <cbxRealtimeUpdate Caption="重新命名時即時更新" />
+    <cbxResizeColsFiles Caption="自動欄寬" />
+    <cbxFilesIcons Caption="在檔案清單顯示檔案類型圖示" />
+    <lbhFonts Caption="字型" />
+    <cbxForceFont Caption="強制以這個字型顯示特殊字元:" />
     <cmbForceFont>
       <Items>
-        <Item Index="0" Value="�w�]�r��"/>
+        <Item Index="0" Value="預設字型" />
       </Items>
     </cmbForceFont>
-    <lblForceFont Caption="����: ��ĳ�ϥ�Noto Sans, DejaVu Sans �� Arial Unicode MS"/>
-    <lbhDropdown Caption="�U�ԲM��"/>
-    <lblDropdownMax Caption="���v�O���ƥ�:"/>
-    <cbxDropdownComplete Caption="�۰ʧ���"/>
-    <lbhToolbars Caption="�u��C"/>
-    <lblIconSet Caption="�ϥܶ�:"/>
-    <lblColorType Caption="�C��:"/>
+    <n />
+    <lblForceFont Caption="附註: 建議使用Noto Sans, DejaVu Sans 或 Arial Unicode MS" />
+    <lbhDropdown Caption="下拉清單" />
+    <lblDropdownMax Caption="歷史記錄數目:" />
+    <cbxDropdownComplete Caption="自動完成" />
+    <lbhToolbars Caption="工具列" />
+    <lblIconSet Caption="圖示集:" />
+    <lblColorType Caption="顏色:" />
     <cmbColorType>
       <Items>
-        <Item Index="0" Value="�۰�"/>
-        <Item Index="1" Value="���m�ɥH�Ƕ����"/>
-        <Item Index="2" Value="���m�ɥH�G����� (Windows XP�˦�)"/>
-        <Item Index="3" Value="���m�ɥH�t�����"/>
-        <Item Index="4" Value="�û��H�m�����"/>
+        <Item Index="0" Value="自動" />
+        <Item Index="1" Value="閒置時以灰階顯示" />
+        <Item Index="2" Value="閒置時以亮色顯示 (Windows XP樣式)" />
+        <Item Index="3" Value="閒置時以暗色顯示" />
+        <Item Index="4" Value="永遠以彩色顯示" />
       </Items>
     </cmbColorType>
-    <cbxOfficeXP Caption="Office XP�˦�"/>
-    <lbhDragdrop Caption="Drag &#38; Drop"/>
-    <cbxDragdropNoAsk Caption="�û��ϥγo�ǳ]�w:"/>
+    <cbxOfficeXP Caption="Office XP樣式" />
+    <lbhDragdrop Caption="拖放操作" />
+    <cbxDragdropNoAsk Caption="永遠使用這些設定:" />
     <DragdropOptions>
-      <cbxFiles Caption="�s�W��ܪ��ؿ������ɮ�"/>
-      <cbxFolders Caption="�s�W��ܪ��ؿ�"/>
-      <cbxRecursive Caption="�M�ΥH�W��ӳ]�w��l�ؿ�"/>
+      <cbxFiles Caption="新增選擇的目錄中的檔案" />
+      <cbxFolders Caption="新增選擇的目錄" />
+      <cbxRecursive Caption="套用以上兩個設定到子目錄" />
     </DragdropOptions>
-    <lbhBehaviour Caption="�M��欰"/>
-    <cbxLaunchFile Caption="�s����U�ɶ}���ɮ�"/>
-    <lbhRenaming Caption="���s�R�W"/>
-    <cbxCopy Caption="�H�s�W�ٽƻs��l�ɮ�"/>
-    <cbxGenerLog Caption="���ͰO��"/>
-<n/>    <cbxDSTRelativeToFile Caption="DST offset related to file date"/> <!-- note for translators: DST = daylight saving time -->
-<n/>    <lbhFoldersRules Caption="Folder rules"/>
-    <cbxForceDir Caption="�j��s�W��Ƨ�(�Y�W�٤��X�{&#34;\&#34;)"/>
-    <cbxDetectAbsdir Caption="������&#34;:\&#34;��&#34;\\&#34;�h�O��������|(���\�����ɮר�����m)"/>
-<n/>    <cbxFolderExt Caption="Consider the last &#34;.&#34; in a folder name as extension delimiter, like for files"/>
-<n/>    <lbhWhenStarted Caption="When renaming starts"/>
-    <cbxStartSwitch Caption="������:"/>
+    <lbhBehaviour Caption="清單行為" />
+    <cbxLaunchFile Caption="連按兩下時開啟檔案" />
+    <lbhRenaming Caption="重新命名" />
+    <cbxCopy Caption="以新名稱複製原始檔案" />
+    <cbxGenerLog Caption="產生記錄" />
+    <n />
+    <cbxDSTRelativeToFile Caption="依檔案日期套用日光節約時間偏移" />
+    <lbhFoldersRules Caption="資料夾規則" />
+    <cbxForceDir Caption="強制新增資料夾(若名稱中出現&quot;\&quot;)" />
+    <cbxDetectAbsdir Caption="偵測到&quot;:\&quot;或&quot;\\&quot;則是為絕對路徑(允許移動檔案到任何位置)" />
+    <cbxFolderExt Caption="將資料夾名稱中最後一個 &quot;.&quot; 視為副檔名分隔符（與檔案相同）" />
+    <lbhWhenStarted Caption="開始更名時" />
+    <cbxStartSwitch Caption="切換至:" />
     <cmbStartSwitch>
       <Items>
-        <Item Index="0" Value="�ɮײM��"/>
-        <Item Index="1" Value="�ʧ@"/>
-        <Item Index="2" Value="�O��"/>
+        <Item Index="0" Value="檔案清單" />
+        <Item Index="1" Value="動作" />
+        <Item Index="2" Value="記錄" />
       </Items>
     </cmbStartSwitch>
-    <cbxStartClearLog Caption="�M���O��"/>
-<n/>    <lbhWhenFinished Caption="When renaming ends"/>
-    <cbxFinishSwitch Caption="������:"/>
+    <cbxStartClearLog Caption="清除記錄" />
+    <lbhWhenFinished Caption="完成更名時" />
+    <cbxFinishSwitch Caption="切換至:" />
     <cmbFinishSwitch>
       <Items>
-        <Item Index="0" Value="�ɮײM��"/>
-        <Item Index="1" Value="�ʧ@"/>
-        <Item Index="2" Value="�O��"/>
+        <Item Index="0" Value="檔案清單" />
+        <Item Index="1" Value="動作" />
+        <Item Index="2" Value="記錄" />
       </Items>
     </cmbFinishSwitch>
-    <cbxClearFilesList Caption="�M���ɮײM��"/>
-    <cbxClearBatchList Caption="�M���妸�B�z�M��"/>
-    <cbxSaveLog Caption="�x�s�O�����ɮ�:"/>
-    <btnSaveLog Hint="�s��..."/>
-    <cbxSaveLogAppend Caption="�[�J��ثe���ɮצW�ٵ���"/>
-    <lbhLanguage Caption="�y��"/>
+    <cbxClearFilesList Caption="清除檔案清單" />
+    <cbxClearBatchList Caption="清除批次處理清單" />
+    <cbxSaveLog Caption="儲存記錄到檔案:" />
+    <btnSaveLog Hint="瀏覽..." />
+    <cbxSaveLogAppend Caption="加入到目前的檔案名稱結尾" />
+    <lbhLanguage Caption="語言" />
     <LanguageFrame>
       <lstLanguages>
         <Columns>
-          <Column Index="0" Caption="�W��"/>
-          <Column Index="1" Caption="���a�W��"/>
+          <Column Index="0" Caption="名稱" />
+          <Column Index="1" Caption="當地名稱" />
         </Columns>
       </lstLanguages>
-      <lblVersion Caption="����:"/>
-      <lblMadeby Caption="�@��:"/>
-      <lblComments Caption="����:"/>
+      <lblVersion Caption="版本:" />
+      <lblMadeby Caption="作者:" />
+      <lblComments Caption="說明:" />
     </LanguageFrame>
   </OptionsForm>
-  <SelectDirectoryForm Caption="��ܭn�[�J����Ƨ�">
-    <btn1 Caption="����"/>
-    <btn2 Caption="����"/>
-    <btn3 Caption="�T�{"/>
-    <btn4 Caption="����..."/>
+  <SelectDirectoryForm Caption="選擇要加入的資料夾">
+    <btn1 Caption="說明" />
+    <btn2 Caption="取消" />
+    <btn3 Caption="確認" />
+    <btn4 Caption="網路..." />
     <Options>
-      <cbxFiles Caption="�s�W��ܪ��ؿ������ɮ�"/>
-      <cbxFolders Caption="�s�W��ܪ��ؿ�"/>
-      <cbxRecursive Caption="�M�ΥH�W��ӳ]�w��l�ؿ�"/>
+      <cbxFiles Caption="新增選擇的目錄中的檔案" />
+      <cbxFolders Caption="新增選擇的目錄" />
+      <cbxRecursive Caption="套用以上兩個設定到子目錄" />
     </Options>
   </SelectDirectoryForm>
-  <DragdropOptionsForm Caption="Drag &#38; Drop�ﶵ">
-    <btn1 Caption="����"/>
-    <btn2 Caption="����"/>
-    <btn3 Caption="�T�{"/>
-    <lblOptions Caption="�s�W�즲�ɮ׿ﶵ:"/>
+  <DragdropOptionsForm Caption="Drag &amp; Drop選項">
+    <btn1 Caption="說明" />
+    <btn2 Caption="取消" />
+    <btn3 Caption="確認" />
+    <lblOptions Caption="新增拖曳檔案選項:" />
     <Options>
-      <cbxFiles Caption="�s�W��ܪ��ؿ������ɮ�"/>
-      <cbxFolders Caption="�s�W��ܪ��ؿ�"/>
-      <cbxRecursive Caption="�M�ΥH�W��ӳ]�w��l�ؿ�"/>
+      <cbxFiles Caption="新增選擇的目錄中的檔案" />
+      <cbxFolders Caption="新增選擇的目錄" />
+      <cbxRecursive Caption="套用以上兩個設定到子目錄" />
     </Options>
-    <cbxNotAgain Caption="���A��ܳo�ӵ���(�����{�b���]�w)"/>
+    <cbxNotAgain Caption="不再顯示這個視窗(維持現在的設定)" />
   </DragdropOptionsForm>
+  <QtPort>
+    <Item Name="portableModeKeepThe" Value="可攜模式（Portable）：將設定檔儲存在程式資料夾內" />
+    <Item Name="settingsStorage" Value="設定檔儲存位置" />
+    <Item Name="couldNotWriteThe" Value="無法將設定寫入程式資料夾。" />
+    <Item Name="theNewLanguageIs" Value="新的語言設定將於下次啟動程式時生效。" />
+    <Item Name="history" Value="歷史記錄" />
+    <Item Name="naturalSortInFiles" Value="檔案清單採用自然排序（2 排在 10 之前）而非字母排序" />
+    <Item Name="modernInterfaceLayoutUsed" Value="現代化介面配置" />
+    <Item Name="theNewInterfaceIs" Value="新的介面配置將於下次啟動程式時生效。" />
+    <Item Name="modify" Value="修改" />
+    <Item Name="pagesLayoutModernInterface" Value="頁面排列方式（現代化介面）:" />
+    <Item Name="tabs" Value="分頁模式" />
+    <Item Name="theme" Value="佈景主題:" />
+    <Item Name="followTheSystem" Value="跟隨系統設定" />
+    <Item Name="light" Value="淺色" />
+    <Item Name="dark" Value="深色" />
+    <Item Name="lightDark" Value="淺色／深色" />
+    <Item Name="switchBetweenTheLight" Value="切換淺色與深色佈景主題" />
+    <Item Name="singleScreenInBands" Value="單一畫面（上下排列）" />
+    <Item Name="singleScreenInColumns" Value="單一畫面（左右並排）" />
+    <Item Name="validateTheModification" Value="確認修改" />
+    <Item Name="cancelTheModification" Value="取消修改" />
+    <Item Name="modificationOfAction" Value="正在修改第 %1 項操作" />
+    <Item Name="replaceTheSelectedAction" Value="以目前設定取代選取的操作（雙擊操作可載入其設定）" />
+    <Item Name="settingsLoadedChangeThem" Value="已載入設定：修改完成後請按「確認修改」" />
+    <Item Name="windowsExplorer" Value="Windows 檔案總管" />
+    <Item Name="addToAntRenamer" Value="加入到 Ant Renamer Qt" />
+    <Item Name="addAddToAnt" Value="在檔案與資料夾的右鍵選單加入「加入到 Ant Renamer Qt」" />
+    <Item Name="onWindowsTheEntry" Value="在 Windows 11 中，此項目會出現在「顯示其他選項」（或按 Shift+F10）裡。" />
+    <Item Name="couldNotChangeThe" Value="無法變更檔案總管右鍵選單。" />
+    <Item Name="seconds" Value="秒" />
+    <Item Name="alsoRenameTheSidecar" Value="同時更名照片對應的附屬檔（.xmp、.dop 等）" />
+    <Item Name="numberFilesGivenThe" Value="日期時間或 EXIF 更名一律加上流水號後綴（_000、_001...）" />
+    <Item Name="sidecarFileRenamedTo" Value="附屬檔 %1 已更名為 %2" />
+    <Item Name="sidecarFileNotRenamed" Value="附屬檔 %1 未更名：%2" />
+    <Item Name="noFileFoundIn" Value="在 %1 中找不到任何檔案" />
+    <Item Name="alreadyRunning" Value="Ant Renamer Qt 已在執行中：同時只能開啟一個程式視窗。" />
+    <Item Name="iptckeywordsXmptitleIptcAnd" Value="%IptcKeywords%、%XmpTitle%... = IPTC 與 XMP 資料（關鍵字、標題、作者、地點...）" />
+    <Item Name="position" Value="位置:" />
+    <Item Name="string" Value="字串:" />
+    <Item Name="license" Value="授權條款:" />
+    <Item Name="webSiteAddress" Value="網站位址: " />
+    <Item Name="eMailAddress" Value="電子郵件: " />
+    <Item Name="antRenamerQtIs" Value="Ant Renamer Qt 是 Antoine Potten 原作 Ant Renamer 的 C++/Qt 移植版本，與原版並行開發。移植作者（Windows 與 Linux）：Frédéric Biron。" />
+    <Item Name="antRenamerQtSupport" Value="Ant Renamer Qt 支援: " />
+    <Item Name="issuesAndDiscussions" Value="問題回報與討論" />
+    <Item Name="supportByEmail" Value="電子郵件支援（不需 GitHub 帳號）: " />
+    <Item Name="port" Value="移植版本:" />
+    <Item Name="cQtPortAnd" Value="C++/Qt 6 與 Linux 移植: " />
+    <Item Name="components" Value="使用元件:" />
+    <Item Name="icons" Value="圖示:" />
+    <Item Name="thanksAuthorOriginal" Value="原版程式作者" />
+    <Item Name="thanksChineseUpdate" Value="簡體中文翻譯更新" />
+    <Item Name="translations" Value="翻譯貢獻:" />
+    <Item Name="thanksTo" Value="特別感謝:" />
+    <Item Name="andAllThePeople" Value="...以及所有提供建議與回饋的使用者" />
+    <Item Name="thisProgramIsFree" Value="本程式為自由軟體；您可以依據自由軟體基金會發布的 GNU 通用公共授權條款（第 2 版或更新版本）重新散布或修改本程式。本程式之發布旨在提供實用性，但不提供任何擔保，亦不包含適售性或特定用途適用性之默示擔保。詳情請參閱 &lt;a href='https://www.gnu.org/licenses/old-licenses/gpl-2.0.html'&gt;GNU General Public License&lt;/a&gt;。" />
+    <Item Name="updatesHeader" Value="更新檢查" />
+    <Item Name="updatesCheckAtStart" Value="啟動時檢查新版本（每天最多一次，僅查詢 GitHub，不傳送其他資料）" />
+    <Item Name="updatesIncludePre" Value="同時通知測試版（Beta / RC）（未勾選則僅通知正式版）" />
+    <Item Name="updatesCheckButton" Value="立即檢查更新" />
+    <Item Name="updatesTitle" Value="檢查更新" />
+    <Item Name="updatesError" Value="無法檢查更新：%1" />
+    <Item Name="updatesUpToDate" Value="目前已經是最新版本。" />
+    <Item Name="updatesAvailable" Value="有新版本可用：%1（目前版本：%2）。是否開啟下載頁面？" />
+    <Item Name="addHiddenFiles" Value="新增資料夾時包含隱藏檔與系統檔" />
+    <Item Name="renameHiddenWarning" Value="清單中包含 %1 個隱藏檔或系統檔並將被更名。更名這些檔案可能導致程式或系統異常，確定要繼續嗎？" />
+    <Item Name="showHiddenCaption" Value="隱藏檔" />
+    <Item Name="showHiddenHint" Value="顯示清單中的隱藏檔與系統檔；隱藏時不會更名這些檔案" />
+    <Item Name="undoHistoryCaption" Value="歷史記錄" />
+    <Item Name="undoHistoryHint" Value="更名歷史記錄：可還原至指定的更名步驟" />
+    <Item Name="undoHistoryTitle" Value="更名歷史記錄" />
+    <Item Name="undoHistoryInfo" Value="依執行階段列出更名記錄（最新在最上方，關閉程式後仍會保留）。同一階段內會從最後一次依序往回還原：選擇某次記錄會一併還原該次及之後同階段的所有更名，其他階段不受影響。" />
+    <Item Name="undoHistorySession" Value="階段：%1" />
+    <Item Name="undoHistoryRow" Value="#%1  %2  -  %3 個檔案  -  %4" />
+    <Item Name="undoHistoryButton" Value="還原至此步驟" />
+    <Item Name="undoHistoryConfirm" Value="確定要還原這 %1 次更名嗎？" />
+    <Item Name="undoNothing" Value="沒有可還原的項目：歷史記錄中沒有更名記錄。" />
+    <Item Name="undoHistoryClear" Value="清除歷史記錄" />
+    <Item Name="undoHistoryClearConfirm" Value="確定要清除所有歷史記錄嗎？清除後將無法再還原。" />
+    <Item Name="undoChanged" Value="檔案在更名後曾被修改" />
+    <Item Name="undoCopyNotDeleted" Value="無法刪除複本 %1" />
+    <Item Name="undoCopyDeleted" Value="已刪除複本 %1" />
+    <Item Name="dateChangeFailed" Value="無法變更 %1 的日期：%2" />
+    <Item Name="dateChanged" Value="%1：修改日期已從 %2 變更為 %3" />
+    <Item Name="dateUndone" Value="%1：修改日期已還原為 %2" />
+    <Item Name="datePassSummary" Value="依 EXIF 拍攝日期設定檔案修改日期" />
+    <Item Name="dateNotChanged" Value="%1 未變更：%2" />
+    <Item Name="dateAlready" Value="修改日期已經等於 EXIF 拍攝日期" />
+    <Item Name="dateNoExif" Value="無 EXIF 拍攝日期" />
+    <Item Name="dateFolder" Value="資料夾沒有 EXIF 日期" />
+    <Item Name="dateHidden" Value="隱藏檔" />
+    <Item Name="dateAlreadyIs" Value="%1：修改日期已經是 %2" />
+    <Item Name="dateSidecarsFollowed" Value="（已同步設定 %1 個附屬檔的日期）" />
+    <Item Name="dateFollows" Value="跟隨對應的照片" />
+    <Item Name="dateWillChangeSidecars" Value="將會變更（含 %1 個附屬檔）" />
+    <Item Name="dateMenu" Value="依 EXIF 設定檔案日期..." />
+    <Item Name="dateMenuHint" Value="將檔案的修改日期設為 EXIF 拍攝日期" />
+    <Item Name="dateDlgTitle" Value="依 EXIF 設定檔案日期" />
+    <Item Name="dateNoFiles" Value="沒有檔案：請先新增檔案。" />
+    <Item Name="dateIntro" Value="下列檔案的系統修改日期將會改為其 EXIF 拍攝日期。只會變更檔案系統的日期欄位，不會改動檔案內容、EXIF 與標籤。沒有 EXIF 拍攝日期的檔案將保持不變。&#10;&#10;修改日期不具真實性證明效力。若原檔需保留作為證據，請以複本操作（勾選「複製檔案而不更名」）。此操作可透過歷史記錄還原。" />
+    <Item Name="dateColFile" Value="檔案" />
+    <Item Name="dateColCurrent" Value="修改日期" />
+    <Item Name="dateColShot" Value="EXIF 拍攝日期" />
+    <Item Name="dateColResult" Value="結果" />
+    <Item Name="dateWillChange" Value="將會變更" />
+    <Item Name="dateAlreadyRight" Value="已一致" />
+    <Item Name="dateCount" Value="共有 %1 個檔案將套用新的修改日期。" />
+    <Item Name="dateGo" Value="套用日期" />
+    <Item Name="dateLogStart" Value="開始依 EXIF 拍攝日期設定檔案修改日期" />
+    <Item Name="dateLogEnd" Value="日期設定作業已完成" />
+    <Item Name="dateLogSummary" Value="已變更日期：%1，錯誤：%2" />
+    <Item Name="undoLogStart" Value="正在還原最近的更名步驟" />
+    <Item Name="undoOptHeader" Value="還原按鈕" />
+    <Item Name="undoOptLabel" Value="點擊「還原」按鈕時:" />
+    <Item Name="undoOptLast" Value="還原最後一次更名" />
+    <Item Name="undoOptHistory" Value="開啟更名歷史記錄視窗" />
+    <Item Name="openCaption" Value="開啟" />
+    <Item Name="saveLogCaption" Value="儲存記錄" />
+    <Item Name="textFilesTxtAll" Value="文字檔 (*.txt);;所有檔案 (*.*)" />
+    <Item Name="textFilesLog" Value="記錄／文字檔 (*.log *.txt)" />
+    <Item Name="versionNumber" Value="版本 %1" />
+    <Item Name="helpBack" Value="上一頁" />
+    <Item Name="helpForward" Value="下一頁" />
+    <Item Name="exportPreviewMenu" Value="匯出預覽..." />
+    <Item Name="filterMenu" Value="篩選檔案..." />
+    <Item Name="filterTitle" Value="篩選檔案" />
+    <Item Name="filterDateKind" Value="比對日期類型:" />
+    <Item Name="filterModified" Value="修改日期" />
+    <Item Name="filterCreated" Value="建立日期" />
+    <Item Name="filterShot" Value="拍攝日期（EXIF；若無則用修改日期）" />
+    <Item Name="filterFrom" Value="從" />
+    <Item Name="filterTo" Value="到" />
+    <Item Name="filterTimeFrom" Value="每日時段，從" />
+    <Item Name="filterTimeTo" Value="到" />
+    <Item Name="filterMin" Value="檔案大小至少" />
+    <Item Name="filterMax" Value="檔案大小至多" />
+    <Item Name="filterKeep" Value="保留符合條件的檔案" />
+    <Item Name="filterRemove" Value="移除符合條件的檔案" />
+    <Item Name="filterNothing" Value="沒有篩選條件：請至少勾選一項條件。" />
+    <Item Name="filterCount" Value="%1 個檔案（已篩選隱藏 %2 個）" />
+    <Item Name="filterActiveHint" Value="目前篩選已隱藏清單中的 %1 個檔案。點擊以修改或清除篩選。" />
+    <Item Name="filterClear" Value="清除篩選" />
+    <Item Name="filterHint" Value="依名稱、日期、時段或大小保留或移除清單中的檔案" />
+    <Item Name="filterPutBack" Value="先恢復前一次篩選所移除的 %1 個檔案" />
+    <Item Name="filterNoFile" Value="沒有可篩選的檔案：請先新增檔案。" />
+    <Item Name="exportPreview" Value="匯出預覽" />
+    <Item Name="exportPreviewCsv" Value="CSV 檔案，含原始與新檔名 (*.csv)" />
+    <Item Name="saveLogCsv" Value="CSV 檔案 (*.csv)" />
+    <Item Name="exportPreviewTxt" Value="文字檔，僅含新檔名 (*.txt)" />
+    <Item Name="typeFolderPath" Value="或直接輸入資料夾路徑" />
+    <Item Name="webSiteQt" Value="Ant Renamer Qt 網站: " />
+    <Item Name="onlineHelp" Value="線上說明: " />
+    <Item Name="webSiteOriginal" Value="原版程式網站（Antoine Potten）: " />
+    <Item Name="batchFilterXml" Value="Ant Renamer 批次檔 (*.arb *.xml)" />
+    <Item Name="batchFilter" Value="Ant Renamer 批次檔 (*.arb)" />
+    <Item Name="couldNotRead" Value="無法讀取 %1" />
+    <Item Name="couldNotWriteFile" Value="無法寫入 %1" />
+    <Item Name="invalidRegexp" Value="無效的正規表達式：%1" />
+    <Item Name="logReverted" Value="已還原" />
+    <Item Name="helpNotFound" Value="在下列位置找不到說明檔案：&#10;%1&#10;&#10;是否改為開啟線上說明？" />
+    <Item Name="newNameInvalidChar" Value="新檔名包含無效字元" />
+    <Item Name="renameSummary" Value="已更名檔案：%1，錯誤：%2" />
+    <Item Name="pasteFolder" Value="從剪貼簿貼上" />
+    <Item Name="addFolderButton" Value="新增資料夾..." />
+    <Item Name="removeSelectedButton" Value="移除選取項目" />
+    <Item Name="whatChanges" Value="更新內容:" />
+    <Item Name="flatpakSingleFilesWarning" Value="單獨加入 Flatpak 沙盒的檔案無法直接更名，請改為加入包含它們的資料夾。" />
+    <Item Name="flatpakAskFileFolder" Value="單獨加入 Flatpak 沙盒的檔案無法更名。是否授權本程式存取包含這些檔案的資料夾？" />
+    <Item Name="flatpakDropInvisible" Value="Flatpak 沙盒無法讀取此檔案管理員拖放的項目，請改用「新增資料夾」或「新增檔案」。" />
+    <Item Name="flatpakAskDroppedFolder" Value="透過拖放加入 Flatpak 沙盒的資料夾「%1」可能無法直接更名，是否重新選擇以授予永久存取權限？" />
+    <Item Name="flatpakNotSameFolder" Value="所選的不是同一個資料夾，將保留原本拖放的資料夾。" />
+    <Item Name="flatpakSingleFileRefused" Value="單獨傳入 Flatpak 沙盒的檔案無法更名（未做任何變更），請改為加入該資料夾" />
+    <Item Name="findAction" Value="在清單中尋找..." />
+    <Item Name="findHint" Value="依檔名、資料夾、日期或時間在清單中尋找並選取檔案" />
+    <Item Name="findTitle" Value="在清單中尋找" />
+    <Item Name="findPlaceholder" Value="檔名、資料夾、日期（2024-05-01）或時間（14:30）" />
+    <Item Name="findPrevious" Value="上一個" />
+    <Item Name="findNext" Value="下一個" />
+    <Item Name="findSelectAll" Value="全選" />
+    <Item Name="findNone" Value="找不到符合的檔案" />
+    <Item Name="findCount" Value="找到 %1 個檔案" />
+    <Item Name="findAt" Value="第 %1 項，共 %2 項" />
+    <Item Name="findSelected" Value="已選取 %1 個檔案" />
+    <Item Name="maskRegex" Value="正規表達式" />
+    <Item Name="maskPlaceholder" Value="例如 *.jpg;*.png（留空表示全部檔案）" />
+    <Item Name="maskTip" Value="僅加入檔名符合的檔案（不影響資料夾）。萬用字元支援 * 與 ?，多組請以 ; 分隔。勾選後改以正規表達式比對檔名任意位置。此設定不會保留至下次新增。" />
+    <Item Name="maskLabel" Value="僅加入符合檔名:" />
+    <Item Name="addFilesTitle" Value="新增檔案" />
+    <Item Name="badRegex" Value="無效的正規表達式：%1" />
+    <Item Name="filterNameMatches" Value="檔名符合" />
+    <Item Name="filterNamePlaceholder" Value="例如 *.jpg;*.png" />
+    <Item Name="filterNameMasks" Value="萬用字元（* 與 ?，多組請以 ; 分隔）" />
+    <Item Name="filterNameRegex" Value="正規表達式（比對檔名任意位置）" />
+    <Item Name="filterCase" Value="區分大小寫" />
+    <Item Name="cliNeedsValue" Value="%1 需要指定數值" />
+    <Item Name="cliUnknown" Value="未知的參數 %1" />
+    <Item Name="cliBadValue" Value="%1：無法辨識數值「%2」" />
+    <Item Name="cliFilterGone" Value="篩選：已從清單移除 %1 個檔案" />
+    <Item Name="presetsLabel" Value="預設範本:" />
+    <Item Name="numberAsLabel" Value="編號樣式:" />
+    <Item Name="styleDigits" Value="數字" />
+    <Item Name="styleCapitals" Value="大寫英文字母（A, B... Z, AA, AB...）" />
+    <Item Name="styleLower" Value="小寫英文字母（a, b... z, aa, ab...）" />
+    <Item Name="repairEncoding" Value="修復誤將 UTF-8 當作 ISO-8859-1 讀取的亂碼檔名（如 CafÃ© 變回 Café）" />
+    <Item Name="repairEncodingDesc" Value="，修復 UTF-8 編碼亂碼" />
+    <Item Name="randomSetMethod" Value="從下方自訂字元集隨機抽取" />
+    <Item Name="randomSetDesc" Value="，從自訂字元集抽取 %1 個字元" />
+    <Item Name="randomDigits" Value="數字" />
+    <Item Name="randomLower" Value="小寫字母" />
+    <Item Name="randomUpper" Value="大寫字母" />
+    <Item Name="randomOther" Value="其他字元:" />
+    <Item Name="randomNoLookalike" Value="排除易混淆字元（0 O o 1 l I）" />
+    <Item Name="randomLength" Value="字元長度:" />
+    <Item Name="randomBefore" Value="前置文字:" />
+    <Item Name="randomAfter" Value="後置文字:" />
+    <Item Name="presetSpacesToUnderscores" Value="空白改為底線" />
+    <Item Name="presetUnderscoresToSpaces" Value="底線改為空白" />
+    <Item Name="presetSuffixWeb" Value="在副檔名前加上 _web" />
+    <Item Name="presetPrefixParent" Value="在開頭加上上層資料夾名稱" />
+    <Item Name="presetRemoveFirst5" Value="移除前 5 個字元" />
+    <Item Name="presetAppendBak" Value="在檔名結尾加上 .bak" />
+    <Item Name="presetEnumKeepName" Value="保留原檔名並加上 _001" />
+    <Item Name="presetEnumRestart" Value="每個資料夾重新從 1 開始編號" />
+    <Item Name="presetEnumCountdown" Value="從 100 開始倒數編號" />
+    <Item Name="presetEnumLetters" Value="字母編號：name_A、name_B..." />
+    <Item Name="presetDateFront" Value="檔名前加檔案日期：2026-10-15_name" />
+    <Item Name="presetDateTimeFront" Value="檔名前加日期時間：20261015_223515_name" />
+    <Item Name="presetYearMonth" Value="依年／月分類資料夾：2026/10/name" />
+    <Item Name="presetExifDate" Value="拍攝日期" />
+    <Item Name="presetExifCamera" Value="相機型號與拍攝日期" />
+    <Item Name="presetExifCounter" Value="拍攝日期與編號" />
+    <Item Name="presetMp3ArtistTitle" Value="演出者 - 曲名" />
+    <Item Name="presetMp3TrackTitle" Value="曲目編號 - 曲名" />
+    <Item Name="presetRandomGuid" Value="使用 GUID 匿名化檔名" />
+    <Item Name="presetRandomReadable" Value="使用 8 個易讀隨機字元匿名化" />
+    <Item Name="presetCaseWords" Value="每個單字首字大寫" />
+    <Item Name="presetCaseLower" Value="全部小寫（含副檔名）" />
+    <Item Name="presetCaseExt" Value="副檔名轉為小寫" />
+    <Item Name="presetReNumPrefix" Value="移除開頭數字前綴（001 - ）" />
+    <Item Name="presetReSpaces" Value="合併多個連續空白" />
+    <Item Name="presetReDots" Value="將點號改為空白（保留副檔名）" />
+    <Item Name="presetReSwap" Value="對調「演出者 - 曲名」" />
+    <Item Name="presetReYear" Value="年份移至開頭：Film (1999)" />
+    <Item Name="presetReImg" Value="只保留 IMG_0042_x 中的數字" />
+    <Item Name="presetShippedTip" Value="程式內建預設範本" />
+    <Item Name="presetReBrackets" Value="移除括號內的文字" />
+    <Item Name="dtNotesLegend" Value="f&#09;原始檔名（不含副檔名）&#10;e&#09;原始副檔名（包含點號 .）&#10;c&#09;日期與時間（Windows 標準格式）&#10;d&#09;日（不補零，1-31）&#10;dd&#09;日（補零，01-31）&#10;ddd&#09;星期簡稱（Sun-Sat）&#10;dddd&#09;星期全稱（Sunday-Saturday）&#10;ddddd&#09;日期（Windows 簡短格式）&#10;dddddd&#09;日期（Windows 完整格式）&#10;m&#09;月份（不補零，1-12）&#10;mm&#09;月份（補零，01-12）&#10;mmm&#09;月份簡稱（Jan-Dec）&#10;mmmm&#09;月份全稱（January-December）&#10;yy&#09;年份（兩位數，00-99）&#10;yyyy&#09;年份（四位數，0000-9999）&#10;h&#09;時（不補零，0-23）&#10;hh&#09;時（補零，00-23）&#10;n&#09;分（不補零，0-59）&#10;nn&#09;分（補零，00-59）&#10;s&#09;秒（不補零，0-59）&#10;ss&#09;秒（補零，00-59）&#10;z&#09;毫秒（不補零，0-999）&#10;zzz&#09;毫秒（補零，000-999）&#10;am/pm&#09;將前面的 h 或 hh 改為 12 小時制&#10;a/p&#09;將前面的 h 或 hh 改為 12 小時制&#10;&quot;xx&quot;&#09;引號內的文字保持不變&#10;若 m 或 mm 緊接在 h 或 hh 之後，會視為「分鐘」而非「月份」" />
+  </QtPort>
 </Application>
