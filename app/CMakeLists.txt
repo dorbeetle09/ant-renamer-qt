@@ -72,7 +72,7 @@ if(WIN32)
         HINTS "${Qt6_DIR}/../../../bin" "$ENV{QT_ROOT}/bin")
     if(WINDEPLOYQT_EXE)
         add_custom_command(TARGET antrenamer-qt POST_BUILD
-            COMMAND "${WINDEPLOYQT_EXE}" --no-translations --compiler-runtime "$<TARGET_FILE:antrenamer-qt>"
+            COMMAND "${WINDEPLOYQT_EXE}" --no-translations --compiler-runtime --no-opengl-sw --no-system-d3d-compiler --no-svg --no-quick-import --no-virtualkeyboard "$<TARGET_FILE:antrenamer-qt>"
             COMMENT "Copying the Qt DLLs next to the executable")
     endif()
     if(NOT MSVC)

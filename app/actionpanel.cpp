@@ -350,8 +350,8 @@ void ActionPanel::presetList() {
     QSettings s = appSettings();
     s.beginGroup(u"presets/"_s + pageNames_[size_t(page)]);
     presetName_->addItem(QString());  // an empty choice: to let go of the preset picked before (the settings stay as they are)
-    presetName_->addItems(s.childGroups());
     const QStringList own = s.childGroups();
+    presetName_->addItems(own);
     const QIcon star = shippedIcon();
     for (const auto& b : builtinPresets(pageNames_[size_t(page)])) {
         if (!own.contains(b.name)) {
@@ -722,6 +722,7 @@ void ActionPanel::buildPages() {
         p.v->addWidget(new QLabel(tr("Date to use:")));
         const auto dtWhich = radios(p, u"Which"_s, {tr("Creation"), tr("Last modification")}, 1);
         auto* dtOffset = spin(p, u"Offset"_s, tr("Offset:"), 0, -999999999, 999999999, tr("seconds"));
+        buildKeepExtRow(p);
         buildSuffixRow(p);
         bind(dtMask, &ActionDateTime::mask);
         bind(dtWhich, &ActionDateTime::whichDate);
@@ -818,6 +819,7 @@ void ActionPanel::buildPages() {
         Page p = newPage(u"Exif"_s);
         auto* exifMask = combo(p, u"Mask"_s, tr("Mask:"), u"%datetime%%ext%"_s);
         auto* exifOffset = spin(p, u"Offset"_s, tr("Offset:"), 0, -999999999, 999999999, tr("seconds"));
+        buildKeepExtRow(p);
         buildSuffixRow(p);
         auto* exStart = spin(p, u"NumStart"_s, tr("Start at:"), 1, -999999999, 999999999);
         auto* exDigits = spin(p, u"NumDigits"_s, tr("Number of digits:"), 3, 1, 20);
@@ -1162,6 +1164,27 @@ void ActionPanel::buildSuffixRow(Page& p) {
     connect(sep, &QLineEdit::textEdited, this, update);
     connect(start, qOverload<int>(&QSpinBox::valueChanged), this, update);
     connect(dig, qOverload<int>(&QSpinBox::valueChanged), this, update);
+}
+
+void ActionPanel::buildKeepExtRow(Page& p) {
+    auto* keep = new QCheckBox(tr("Keep original extension if omitted"));
+    p.v->addWidget(keep);
+    auto sync = [keep] {
+        const QSignalBlocker b(keep);
+        keep->setChecked(appOptions().keepExtIfOmitted);
+    };
+    syncSuffix_.push_back(sync);
+    sync();
+    connect(keep, &QCheckBox::toggled, this, [this](bool on) {
+        AppOptions& o = appOptions();
+        o.keepExtIfOmitted = on;
+        o.applyToCore();
+        o.save();
+        for (const auto& fn : syncSuffix_) {
+            fn();
+        }
+        emit changed();
+    });
 }
 
 void ActionPanel::applyOptions() {

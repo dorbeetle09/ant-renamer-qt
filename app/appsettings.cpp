@@ -25,20 +25,47 @@ static QString profileFile() {
     return QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).filePath(u"antrenamer-qt.ini"_s);
 }
 
+static QString& cachedSettingsPath() {
+    static QString p;
+    return p;
+}
+
+static bool& cachedPortable() {
+    static bool p = false;
+    return p;
+}
+
+static bool& cachedReady() {
+    static bool r = false;
+    return r;
+}
+
+static void resolveSettingsPath() {
+    if (cachedReady()) {
+        return;
+    }
+    const QString port = portableFile();
+    cachedPortable() = QFileInfo::exists(port);
+    cachedSettingsPath() = cachedPortable() ? port : profileFile();
+    QDir().mkpath(QFileInfo(cachedSettingsPath()).absolutePath());
+    cachedReady() = true;
+}
+
 bool isPortable() {
-    return QFileInfo::exists(portableFile());
+    resolveSettingsPath();
+    return cachedPortable();
 }
 
 QSettings appSettings() {
-    const QString path = isPortable() ? portableFile() : profileFile();
-    QDir().mkpath(QFileInfo(path).absolutePath());
-    return QSettings(path, QSettings::IniFormat);
+    resolveSettingsPath();
+    return QSettings(cachedSettingsPath(), QSettings::IniFormat);
 }
 
 static const QString historyName = u"antrenamer-qt-history.json"_s;
 
 QString historyFile() {
-    return QFileInfo(appSettings().fileName()).absolutePath() + u'/' + historyName;
+    resolveSettingsPath();
+    return QFileInfo(cachedSettingsPath()).absolutePath() + u'/' + historyName;
 }
 
 bool setPortable(bool on) {
@@ -67,12 +94,16 @@ bool setPortable(bool on) {
         QFile::rename(histFrom, histTo);
     }
     // The old file is what decides the mode while it exists: if it cannot be removed the switch did not happen.
-    return QFile::remove(from) || !QFileInfo::exists(from);
+    const bool ok = QFile::remove(from) || !QFileInfo::exists(from);
+    if (ok) {
+        cachedReady() = false;
+    }
+    return ok;
 }
 
 // --- options ---
 // clang-format off
-#define KEYS(X)     X(realtime) X(resizeCols) X(fileIcons) X(forceFont) X(fontName) X(fontSize) X(iconSet) X(historyMax)     X(autoComplete) X(dragNoAsk) X(launchFile) X(addHidden) X(naturalSort) X(undoButton) X(newUi)     X(pageLayout) X(theme) X(checkUpdates) X(checkPrereleases) X(lastUpdateCheck) X(addFiles) X(addFolders)     X(recursive) X(forceDir) X(detectAbsDir) X(folderExt) X(renameSidecar) X(numberDuplicates) X(dupAlways)     X(dupSeparator) X(dupStart) X(dupDigits) X(copy) X(genLog)     X(dstRelativeToFile) X(startSwitch) X(finishSwitch) X(startClearLog) X(finishClearFiles)     X(finishClearBatch) X(saveLog) X(saveLogAppend) X(saveLogFile)
+#define KEYS(X)     X(realtime) X(resizeCols) X(fileIcons) X(forceFont) X(fontName) X(fontSize) X(iconSet) X(historyMax)     X(autoComplete) X(dragNoAsk) X(launchFile) X(addHidden) X(naturalSort) X(undoButton) X(newUi)     X(pageLayout) X(theme) X(checkUpdates) X(checkPrereleases) X(lastUpdateCheck) X(addFiles) X(addFolders)     X(recursive) X(forceDir) X(detectAbsDir) X(folderExt) X(renameSidecar) X(numberDuplicates) X(dupAlways)     X(dupSeparator) X(dupStart) X(dupDigits) X(keepExtIfOmitted) X(copy) X(genLog)     X(dstRelativeToFile) X(startSwitch) X(finishSwitch) X(startClearLog) X(finishClearFiles)     X(finishClearBatch) X(saveLog) X(saveLogAppend) X(saveLogFile)
 // clang-format on
 
 void AppOptions::load() {
@@ -128,15 +159,15 @@ void AppOptions::applyToCore() const {
     o.dupSeparator = dupSeparator;
     o.dupStart = dupStart;
     o.dupDigits = dupDigits;
+    o.keepExtIfOmitted = keepExtIfOmitted;
     o.copy = copy;
     o.dstRelativeToFile = dstRelativeToFile;
 }
 
 void AppOptions::applyFont() const {
     static const QFont original = QApplication::font();
-    if (forceFont && !fontName.isEmpty()) {
-        QApplication::setFont(QFont(fontName, fontSize));
-    } else {
-        QApplication::setFont(original);
+    const QFont target = (forceFont && !fontName.isEmpty()) ? QFont(fontName, fontSize) : original;
+    if (QApplication::font() != target) {
+        QApplication::setFont(target);
     }
 }

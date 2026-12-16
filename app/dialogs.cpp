@@ -498,7 +498,7 @@ bool FilterDialog::putBack() const {
 // --- Options ---
 struct OptionsDialog::Ui {
     QCheckBox *realtime, *resizeCols, *icons, *forceFont, *autoComplete, *dragNoAsk, *launch, *addHidden, *naturalSort, *newUi,
-        *forceDir, *detectAbs, *copy, *genLog, *folderExt, *sidecar, *numDup, *dupAlways, *dst, *portable, *shellMenu;
+        *forceDir, *detectAbs, *copy, *genLog, *folderExt, *sidecar, *keepExt, *numDup, *dupAlways, *dst, *portable, *shellMenu;
     QCheckBox *dropFiles, *dropFolders, *dropRecursive;
     QComboBox* pageLayout = nullptr;
     QComboBox* undoButton = nullptr;
@@ -662,6 +662,7 @@ OptionsDialog::OptionsDialog(QWidget* parent) : QDialog(parent), ui_(std::make_u
         ui_->genLog = box(l, tr("Generate log"), o.genLog);
         ui_->dst = box(l, tr("DST offset related to file date"), o.dstRelativeToFile);
         ui_->sidecar = box(l, tr("Also rename the sidecar files (.xmp, .dop) of a renamed picture"), o.renameSidecar);
+        ui_->keepExt = box(l, tr("Keep original extension if omitted"), o.keepExtIfOmitted);
         ui_->numDup = box(l, tr("Add sequence suffix for Date and time or EXIF"), o.numberDuplicates);
         auto* dupBox = new QWidget;
         auto* dupLay = new QVBoxLayout(dupBox);
@@ -831,6 +832,7 @@ void OptionsDialog::accept() {
     o.genLog = ui_->genLog->isChecked();
     o.dstRelativeToFile = ui_->dst->isChecked();
     o.renameSidecar = ui_->sidecar->isChecked();
+    o.keepExtIfOmitted = ui_->keepExt->isChecked();
     o.numberDuplicates = ui_->numDup->isChecked();
     o.dupAlways = ui_->dupAlways->isChecked();
     o.dupSeparator = ui_->dupSep->text();

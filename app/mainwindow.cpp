@@ -85,7 +85,6 @@ MainWindow::MainWindow() {
     files_.setJournal(&journal_);
     setAcceptDrops(true);
     setMinimumSize(300, 300);
-    appOptions().load();
     // keep the Move buttons on the list that has the focus (single screen: there is no current tab any more)
     connect(qApp, &QApplication::focusChanged, this, [this](QWidget*, QWidget* now) {
         for (int i = 0; i < 2 && now && singleScreen_; ++i) {
@@ -101,8 +100,12 @@ MainWindow::MainWindow() {
     aStop_->setEnabled(false);
     aUndo_->setEnabled(journal_.size() > 0);
     aHistory_->setEnabled(journal_.size() > 0);
-    connect(qApp, &QApplication::applicationStateChanged, this, [this](Qt::ApplicationState st) {
+    connect(qApp, &QApplication::applicationStateChanged, this, [this, firstActive = true](Qt::ApplicationState st) mutable {
         if (st == Qt::ApplicationActive && !worker_) {  // back to the window: a `-q` run may have added passes
+            if (firstActive) {
+                firstActive = false;  // history was just loaded in the constructor above
+                return;
+            }
             refreshHistory();
         }
     });
@@ -117,22 +120,8 @@ void MainWindow::buildUi() {
     newUi_ = appOptions().newUi;
     theme_ = appOptions().theme;
     applyTheme(theme_, newUi_);  // the modern layout uses Fusion, which follows the system palette, light or dark
-    pageLayout_ = newUi_ ? qBound(0, appOptions().pageLayout, 2) : 0;
-    singleScreen_ = pageLayout_ > 0;
-    singleMode_ = pageLayout_ == 2 ? 2 : 1;
-    if (newUi_) {
-        const QSize room = QGuiApplication::primaryScreen()->availableGeometry().size() - QSize(40, 60);
-        resize((pageLayout_ == 2 ? QSize(1500, 850) : singleScreen_ ? QSize(1280, 800) : QSize(980, 640)).boundedTo(room));
-    }
-    setIconSet(appOptions().iconSet);
-    appOptions().applyFont();
-    createPages();
-    createActions();
-    createToolbars();
-    if (singleScreen_) {
-        buildSingleScreen();
-    }
-    createStatusBar();
+    appOptions().applyFont();    // no-op if already applied; needed when rebuildUi() follows a font + layout/language change
+    // Set the style sheet before creating child widgets so Qt polishes each widget once instead of re-polishing the whole tree.
     // rgba() so the hover / pressed / checked feedback works on light and dark themes.
     if (newUi_) {
         setStyleSheet(uR"(
@@ -167,6 +156,21 @@ void MainWindow::buildUi() {
         QToolButton::menu-button { border: 0; width: 12px; }
     )"_s);
     }
+    pageLayout_ = newUi_ ? qBound(0, appOptions().pageLayout, 2) : 0;
+    singleScreen_ = pageLayout_ > 0;
+    singleMode_ = pageLayout_ == 2 ? 2 : 1;
+    if (newUi_) {
+        const QSize room = QGuiApplication::primaryScreen()->availableGeometry().size() - QSize(40, 60);
+        resize((pageLayout_ == 2 ? QSize(1500, 850) : singleScreen_ ? QSize(1280, 800) : QSize(980, 640)).boundedTo(room));
+    }
+    setIconSet(appOptions().iconSet);
+    createPages();
+    createActions();
+    createToolbars();
+    if (singleScreen_) {
+        buildSingleScreen();
+    }
+    createStatusBar();
     loadSettings();
     setStatus();
     showTab(0);
@@ -474,11 +478,12 @@ void MainWindow::createToolbars() {
     const Item sep{Sep}, spacer{Spacer}, recent{RecentMenu}, filter{FilterMenu};
     auto append = [](Items& to, const Items& more) { to.insert(to.end(), more.begin(), more.end()); };
 
-    auto bar = [this](const QString& name, const Items& items) {
+    const int cell = iconCell();
+    auto bar = [this, cell](const QString& name, const Items& items) {
         auto* t = new QToolBar(name, this);
         t->setObjectName(name);
         t->setMovable(!newUi_);
-        t->setIconSize(QSize(16, 16));
+        t->setIconSize(QSize(cell, cell));
         t->setFloatable(false);
         for (const Item& i : items) {
             switch (i.kind) {
@@ -830,7 +835,9 @@ void MainWindow::loadSettings() {
     if (!newUi_ && s.contains(u"window/toolbars"_s)) {
         restoreState(s.value(u"window/toolbars"_s).toByteArray());
     }
-    applyOptionsLive();
+    // Theme, icons, toolbar sizes and font were just applied in buildUi(); only the remaining live options need applying here.
+    fileView_->header()->setSectionResizeMode(appOptions().resizeCols ? QHeaderView::Stretch : QHeaderView::Interactive);
+    panel_->applyOptions();
     QTimer::singleShot(2500, this, &MainWindow::startUpdateCheck);  // only if the user asked for it (Options > Display)
 }
 
@@ -962,20 +969,20 @@ void MainWindow::showTab(int tab) {
 // The three pages (bar + content) go into splitters instead of tabs: bands (stacked) or columns (Files left, Actions over Log
 // right).
 void MainWindow::buildSingleScreen() {
+    singleHost_ = new QWidget;
+    auto* l = new QVBoxLayout(singleHost_);
+    l->setContentsMargins(0, 0, 0, 0);
     for (QWidget*& p : panes_) {
         p = stack_->widget(0);
         stack_->removeWidget(p);
+        p->setParent(singleHost_);  // out of the stack before setCentralWidget() deletes it
     }
     // Small minimums: a band at its minimum cannot give room to its neighbours, which then look stuck. The user decides.
     panes_[0]->setMinimumSize(300, 90);
     panes_[1]->setMinimumSize(380, 175);
     panes_[2]->setMinimumSize(200, 70);
     actionsSplit_->setSizes({190, 560});  // less room for the plan: the editor needs it (a saved state replaces this)
-    singleHost_ = new QWidget;
-    auto* l = new QVBoxLayout(singleHost_);
-    l->setContentsMargins(0, 0, 0, 0);
-    arrangeSingle(singleMode_);     // moves the panes out of the stack first
-    setCentralWidget(singleHost_);  // deletes the (now empty) stack
+    setCentralWidget(singleHost_);        // deletes the (now empty) stack; loadSettings() calls arrangeSingle() once
     stack_ = nullptr;
 }
 

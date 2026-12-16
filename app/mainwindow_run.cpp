@@ -26,6 +26,79 @@ bool MainWindow::confirmHiddenFiles() {
                                            QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
 }
 
+// Removing file extensions accidentally (e.g. forgetting the 'e' token in Date & time) makes files unopenable: warn first.
+// Skipped for silent CLI runs and when the batch is explicitly a single "Remove extension" action.
+bool MainWindow::confirmExtensionLoss() {
+    if (silent_) {
+        return true;
+    }
+    auto isIntentionalRemoval = [](const Action& a) {
+        if (a.type() != ActionType::ChangeExt) {
+            return false;
+        }
+        const auto& ce = static_cast<const ActionChangeExt&>(a);
+        return !ce.noReplace && ce.newExtension.isEmpty();
+    };
+    ActionList tempBatch;
+    ActionList* plan = &batch_;
+    if (batch_.size() == 0) {
+        auto a = panel_->makeAction(false);
+        if (!a || isIntentionalRemoval(*a)) {
+            return true;
+        }
+        tempBatch.add(std::move(a));
+        plan = &tempBatch;
+    } else if (batch_.size() == 1 && isIntentionalRemoval(batch_.at(0))) {
+        return true;
+    }
+    FileList probe;
+    const bool skipHidden = options().skipHidden;
+    for (size_t i = 0; i < files_.size(); ++i) {
+        const File& f = files_.at(i);
+        if (f.isFolder() || (skipHidden && f.hidden)) {
+            continue;
+        }
+        probe.add(f.filePath());
+    }
+    if (probe.size() == 0) {
+        return true;
+    }
+    stopFlag() = false;
+    plan->perform(probe, Op::Preview);
+    auto isRealExt = [](const QString& ext) {
+        if (ext.size() <= 1) {
+            return false;
+        }
+        for (int i = 1; i < ext.size(); ++i) {
+            if (!ext[i].isDigit()) {
+                return true;
+            }
+        }
+        return false;
+    };
+    int lost = 0;
+    QString sampleOld, sampleNew;
+    for (size_t i = 0; i < probe.size(); ++i) {
+        const File& f = probe.at(i);
+        if (f.preview.isEmpty()) {
+            continue;
+        }
+        if (isRealExt(extractFileExt(f.fileName())) && !isRealExt(extractFileExt(f.preview))) {
+            if (lost == 0) {
+                sampleOld = f.fileName();
+                sampleNew = f.preview;
+            }
+            ++lost;
+        }
+    }
+    return !lost || QMessageBox::warning(
+                        this, windowTitle(),
+                        tr_("%1 file(s) will lose their file extension (e.g. %2 -> %3). This may make them unopenable. Continue?")
+                            .arg(lost)
+                            .arg(sampleOld, sampleNew),
+                        QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+}
+
 // A preview needs the Preview column: show it, and say so once.
 void MainWindow::showPreviewHint() {
     if (!fileView_->isColumnHidden(ColPreview)) {
@@ -75,6 +148,9 @@ void MainWindow::run(Op op, int undoCount, int undoSession) {
         return;
     }
     if ((op == Op::Rename || dryRun_) && !confirmHiddenFiles()) {
+        return;
+    }
+    if (op == Op::Rename && !confirmExtensionLoss()) {
         return;
     }
     const AppOptions& o = appOptions();

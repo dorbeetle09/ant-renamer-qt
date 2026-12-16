@@ -79,6 +79,7 @@ private:
 
     void buildPages();
     void buildSuffixRow(Page& p);
+    void buildKeepExtRow(Page& p);
     void buildMultstr(Page& p);
     void buildFromList(Page& p);
     void multstrSets();

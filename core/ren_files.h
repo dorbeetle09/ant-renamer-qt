@@ -40,6 +40,7 @@ struct Options {
     QString dupSeparator = QStringLiteral("_"); // separator before the sequence number
     int dupStart = 0;                           // starting sequence number (0 -> _000, 1 -> _001)
     int dupDigits = 3;                          // minimum number of digits (1..10)
+    bool keepExtIfOmitted = false;              // mask actions: keep original extension when omitted from mask
 };
 // Text of the core in the language of the program (context "Ren"), for the messages of the log.
 QString tr(const char* s);

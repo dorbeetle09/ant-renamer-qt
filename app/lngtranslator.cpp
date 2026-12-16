@@ -74,13 +74,15 @@ QString readLng(const QString& path) {
     }
     QString s = decodeLng(f.readAll(), QFileInfo(path).fileName());
     // QString input ignores the declared encoding, but strip it anyway to be safe
-    s.replace(QRegularExpression(u"^<\\?xml[^>]*\\?>"_s), QString());
+    static const QRegularExpression xmlDecl(u"^<\\?xml[^>]*\\?>"_s);
+    s.replace(xmlDecl, QString());
     return s;
 }
 
 // Flattens the file: "MainForm/ActionAddFiles/Caption" -> value. Item elements are told apart by Name/Index.
 QHash<QString, QString> parse(const QString& xml, const QString& fileName = {}) {
     QHash<QString, QString> out;
+    out.reserve(512);
     QXmlStreamReader r(xml);
     QStringList path;
     while (!r.atEnd()) {
@@ -94,11 +96,17 @@ QHash<QString, QString> parse(const QString& xml, const QString& fileName = {}) 
                 n += u'[' + attrs.value(u"Index"_s).toString() + u']';
             }
             path << n;
-            for (const auto& a : attrs) {
-                if (a.name() == u"Name" || a.name() == u"Index") {
-                    continue;
+            if (!attrs.isEmpty()) {
+                QString prefix;
+                for (const auto& a : attrs) {
+                    if (a.name() == u"Name" || a.name() == u"Index") {
+                        continue;
+                    }
+                    if (prefix.isEmpty()) {
+                        prefix = path.join(u'/') + u'/';
+                    }
+                    out.insert(prefix + a.name().toString(), a.value().toString());
                 }
-                out.insert(path.join(u'/') + u'/' + a.name().toString(), a.value().toString());
             }
         } else if (r.isEndElement() && !path.isEmpty()) {
             path.removeLast();
@@ -114,13 +122,18 @@ QHash<QString, QString> parse(const QString& xml, const QString& fileName = {}) 
 
 // "%s", "%d" (Delphi) and "%1".."%9" (Qt) all become "%@" so both spellings find each other.
 QString normalize(QString s) {
-    static const QRegularExpression re(u"%(?:\\d+:)?[sd]|%[1-9]\\b"_s);
-    s.replace(re, u"%@"_s);
+    if (s.contains(u'%')) {
+        static const QRegularExpression re(u"%(?:\\d+:)?[sd]|%[1-9]\\b"_s);
+        s.replace(re, u"%@"_s);
+    }
     return s.trimmed();
 }
 
 // Turns the Delphi placeholders of a translated string into %1, %2, ... in order.
 QString toQtPlaceholders(const QString& s) {
+    if (!s.contains(u'%')) {
+        return s;
+    }
     static const QRegularExpression re(u"%(?:\\d+:)?[sd]"_s);
     int n = 0;
     QString out;
@@ -176,15 +189,24 @@ QList<LangInfo> availableLanguages(const QString& dir) {
             continue;
         }
         QByteArray raw = f.read(2500);
-        raw.truncate(raw.lastIndexOf(10));  // cut at a line end so a multi-byte character is never split
+        if (const qsizetype nl = raw.lastIndexOf('\n'); nl >= 0) {
+            raw.truncate(nl);  // cut at a line end so a multi-byte character is never split
+        }
         const QString head = decodeLng(raw);
-        auto field = [&head](const QString& key) {
-            const auto m = QRegularExpression(u"^"_s + key + u"=([^\r\n]*)"_s, QRegularExpression::MultilineOption).match(head);
-            return m.hasMatch() ? m.captured(1).trimmed() : QString();
-        };
-        const QString local = field(u"LocalName"_s);
-        list.push_back({fi.completeBaseName(), local.isEmpty() ? fi.completeBaseName() : local, field(u"Version"_s),
-                        field(u"Authors"_s).replace(u'|', u", "_s), field(u"Comments"_s)});
+        QString local, version, authors, comments;
+        for (const QStringView line : QStringView(head).split(u'\n')) {
+            const QStringView trimmed = line.trimmed();
+            if (local.isEmpty() && trimmed.startsWith(u"LocalName=")) {
+                local = trimmed.mid(10).trimmed().toString();
+            } else if (version.isEmpty() && trimmed.startsWith(u"Version=")) {
+                version = trimmed.mid(8).trimmed().toString();
+            } else if (authors.isEmpty() && trimmed.startsWith(u"Authors=")) {
+                authors = trimmed.mid(8).trimmed().toString().replace(u'|', u", "_s);
+            } else if (comments.isEmpty() && trimmed.startsWith(u"Comments=")) {
+                comments = trimmed.mid(9).trimmed().toString();
+            }
+        }
+        list.push_back({fi.completeBaseName(), local.isEmpty() ? fi.completeBaseName() : local, version, authors, comments});
     }
     return list;
 }
@@ -195,9 +217,10 @@ QString defaultLanguage() {
         return saved;
     }
     const QString eng = QLocale::languageToString(QLocale::system().language());
-    for (const LangInfo& l : availableLanguages(languageDir())) {
-        if (l.file == eng || l.file.startsWith(eng + u' ')) {
-            return l.file;
+    for (const QString& fileName : QDir(languageDir()).entryList({u"*.lng"_s}, QDir::Files, QDir::Name)) {
+        const QString stem = fileName.chopped(4);  // strip ".lng"
+        if (stem == eng || stem.startsWith(eng + u' ')) {
+            return stem;
         }
     }
     return u"English"_s;
@@ -223,6 +246,7 @@ bool LngTranslator::loadLanguage(const QString& dir, const QString& language) {
     if (en.isEmpty() || tr.isEmpty()) {
         return false;
     }
+    map_.reserve(en.size());
     // QHash order changes from one run to the next, and the same English text can be in several places (the caption and
     // the hint of a button): a fixed order makes the translation of such a text the same every time (caption first).
     QStringList keys = en.keys();

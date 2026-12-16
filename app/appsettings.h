@@ -45,6 +45,7 @@ struct AppOptions {
     QString dupSeparator = QStringLiteral("_"); // separator before the sequence number
     int dupStart = 0;                           // starting sequence number
     int dupDigits = 3;                          // minimum number of digits
+    bool keepExtIfOmitted = true;               // mask actions: keep original extension when omitted from mask
     bool dstRelativeToFile = true;
     // Events: tab index (0 files, 1 actions, 2 log) or -1 for "do nothing"
     int startSwitch = -1, finishSwitch = -1;

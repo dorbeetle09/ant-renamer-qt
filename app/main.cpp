@@ -80,6 +80,8 @@ int main(int argc, char** argv) {
     if (lng->loadLanguage(languageDir(), defaultLanguage())) {
         app.installTranslator(lng);
         setLngTranslator(lng);
+    } else {
+        delete lng;
     }
 
     // Scripting helpers (installers, tests): register / remove the Explorer menu entry and leave.

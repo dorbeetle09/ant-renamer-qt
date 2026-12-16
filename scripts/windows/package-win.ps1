@@ -28,11 +28,17 @@ $stage = Join-Path $dist "AntRenamerQt-$version-win64"
 if (Test-Path $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
 
-# Only what is needed at run time: exe, DLLs, Qt plugins, languages, help (not the CMake files nor the *_autogen folders, test programs included).
+# Only what is needed at run time: exe, DLLs, required Qt plugins, languages, help (not CMake files, *_autogen, or unused plugins).
 Copy-Item (Join-Path $app "antrenamer-qt.exe") $stage
 Get-ChildItem $app -Filter *.dll -File | Copy-Item -Destination $stage
-Get-ChildItem $app -Directory | Where-Object { $_.Name -notmatch '^(CMakeFiles|.*_autogen)$' } |
+Get-ChildItem $app -Directory | Where-Object { $_.Name -notmatch '^(CMakeFiles|.*_autogen|generic|iconengines|networkinformation)$' } |
     ForEach-Object { Copy-Item $_.FullName (Join-Path $stage $_.Name) -Recurse }
+if (Test-Path (Join-Path $stage "imageformats")) {
+    Get-ChildItem (Join-Path $stage "imageformats") -Filter *.dll -File | Where-Object { $_.Name -ine "qico.dll" } | Remove-Item -Force
+}
+if (Test-Path (Join-Path $stage "tls")) {
+    Get-ChildItem (Join-Path $stage "tls") -Filter *.dll -File | Where-Object { $_.Name -ine "qschannelbackend.dll" } | Remove-Item -Force
+}
 Copy-Item (Join-Path $root "LICENSE") (Join-Path $stage "license.txt")
 Copy-Item (Join-Path $root "README.md") $stage
 Copy-Item (Join-Path $root "README_fr.md") $stage

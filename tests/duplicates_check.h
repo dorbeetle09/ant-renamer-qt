@@ -205,4 +205,63 @@ static void duplicatesCheck() {
         options().dupStart = 0;
         options().dupDigits = 3;
     }
+
+    // keepExtIfOmitted: forgetting 'e' in DateTime or '%ext%' in Exif/Enum preserves original extension
+    {
+        QTemporaryDir td;
+        const QString d = td.path() + u'/';
+        mk(d, u"DSC001.JPG"_s, at(14, 3, 21));
+        mk(d, u"DSC002.JPG"_s, at(14, 3, 21));
+        mk(d, u"README"_s, at(14, 3, 21));
+        options().keepExtIfOmitted = true;
+        // 1. DateTime mask without 'e' keeps .JPG and places _000/_001 before .JPG
+        {
+            ActionList al;
+            static_cast<ActionDateTime&>(al.add(ActionType::DateTime)).mask = u"\"IMG_\"yyyymmdd\"_\"hhnnss"_s;
+            FileList fl;
+            fl.add(d + u"DSC001.JPG"_s);
+            fl.add(d + u"DSC002.JPG"_s);
+            fl.add(d + u"README"_s);
+            al.perform(fl, Op::Preview);
+            CHECK_EQ(fl.at(0).preview, u"IMG_20261110_140321_000.JPG"_s);
+            CHECK_EQ(fl.at(1).preview, u"IMG_20261110_140321_001.JPG"_s);
+            CHECK_EQ(fl.at(2).preview, u"IMG_20261110_140321_000"_s);  // file with no original extension stays without one
+        }
+        // 2. DateTime mask with dots (yyyy.mm.dd) still keeps .JPG; explicit ".png" is NOT doubled
+        {
+            ActionDateTime dt;
+            dt.mask = u"yyyy.mm.dd"_s;
+            CHECK_EQ(dt.makeNewName(d + u"DSC001.JPG"_s, false), u"2026.11.10.JPG"_s);
+            dt.mask = u"yyyy'-'mm'-'dd\".png\""_s;
+            CHECK_EQ(dt.makeNewName(d + u"DSC001.JPG"_s, false), u"2026-11-10.png"_s);
+            // plain folder is never given an extension
+            dt.mask = u"\"IMG_\"yyyymmdd"_s;
+            CHECK_EQ(dt.makeNewName(d + u"DSC001.JPG"_s, true), u"IMG_20261110"_s);
+        }
+        // 3. EXIF mask without %ext% keeps .jpg
+        {
+            mkExif(d, u"shot.jpg"_s, u"2026:11:10 14:03:22"_s, u"00"_s);
+            ActionExif ex;
+            ex.mask = u"%DateTimeOriginal%"_s;
+            CHECK_EQ(ex.makeNewName(d + u"shot.jpg"_s, false), u"2026-11-10 14-03-22.jpg"_s);
+        }
+        // 4. Enum mask without %ext% keeps .JPG
+        {
+            ActionEnum en;
+            en.mask = u"Photo_%num%"_s;
+            en.startAt = 1;
+            en.digits = 2;
+            FileList fl;
+            fl.add(d + u"DSC001.JPG"_s);
+            en.perform(fl, Op::Preview);
+            CHECK_EQ(fl.at(0).preview, u"Photo_01.JPG"_s);
+        }
+        // 5. Off: raw mask output without extension
+        options().keepExtIfOmitted = false;
+        {
+            ActionDateTime dt;
+            dt.mask = u"\"IMG_\"yyyymmdd\"_\"hhnnss"_s;
+            CHECK_EQ(dt.makeNewName(d + u"DSC001.JPG"_s, false), u"IMG_20261110_140321"_s);
+        }
+    }
 }

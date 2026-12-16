@@ -708,5 +708,7 @@ a/p	將前面的 h 或 hh 改為 12 小時制
     <Item Name="dupSeqSuffix" Value="流水號後綴:" />
     <Item Name="dupAlwaysShort" Value="一律加上" />
     <Item Name="dupSeparator" Value="分隔符號:" />
+    <Item Name="keepExtIfOmitted" Value="若遮罩未指定則保留原副檔名" />
+    <Item Name="confirmExtLoss" Value="有 %1 個檔案將失去副檔名（例如 %2 -&gt; %3），這可能導致檔案無法開啟。確定要繼續嗎？" />
   </QtPort>
 </Application>

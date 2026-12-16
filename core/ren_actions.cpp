@@ -94,6 +94,33 @@ QString withExt(const QString& fn, const QString& ext) {
     return changeFileExt(extractFileName(fn), ext.isEmpty() ? QString() : u'.' + ext);
 }
 
+// True when `name` already ends with an explicit non-numeric extension (e.g. ".png", ".mp3"); false for no dot or
+// numeric-only dot segments like "2026.12.16" so date masks with dots still keep the original extension.
+bool hasExplicitExt(const QString& name) {
+    const QString ext = extractFileExt(name);
+    if (ext.size() <= 1) {
+        return false;
+    }
+    for (int i = 1; i < ext.size(); ++i) {
+        if (!ext[i].isDigit()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Appends the original extension of `fn` when Options::keepExtIfOmitted is on and the mask did not supply one.
+QString maybeKeepExt(QString r, const QString& fn, bool plainFolder, bool usedExt) {
+    if (!options().keepExtIfOmitted || plainFolder || usedExt || r.isEmpty()) {
+        return r;
+    }
+    const QString origExt = extractFileExt(fn);
+    if (!origExt.isEmpty() && !hasExplicitExt(r)) {
+        r += origExt;
+    }
+    return r;
+}
+
 QString padNum(int v, int digits) {  // Delphi '%.Nd'
     QString s = QString::number(qAbs(qint64(v)));
     while (s.size() < digits) {
@@ -962,9 +989,15 @@ bool ActionEnum::getTag(const QString& tag, QString& value) {
 QString ActionEnum::makeNewName(const QString& fn, bool isFolder) {
     Action::makeNewName(fn, isFolder);
     counter_.step(fn, startAt, increment, restart, sharePairs);
-    QString r = advancedFormat(mask, [this](auto& t, auto& v) { return getTag(t, v); });
+    bool usedExt = false;
+    QString r = advancedFormat(mask, [this, &usedExt](auto& t, auto& v) {
+        if (t == u"ext") {
+            usedExt = true;
+        }
+        return getTag(t, v);
+    });
     counter_.cur += increment;
-    return r;
+    return maybeKeepExt(std::move(r), fn, plainFolder(), usedExt);
 }
 void ActionEnum::save(QXmlStreamWriter& w) const {
     // The Delphi version stored Increment in "Restart" by mistake; fixed here.
@@ -1041,12 +1074,21 @@ QString ActionMP3::makeNewName(const QString& fn, bool isFolder) {
         setInfo(err);
         return {};
     }
-    QString r = advancedFormat(mask, [this](auto& t, auto& v) { return getTag(t, v); }, AllowIf | AllowQuotes);
+    bool usedExt = false;
+    QString r = advancedFormat(
+        mask,
+        [this, &usedExt](auto& t, auto& v) {
+            if (t == u"ext") {
+                usedExt = true;
+            }
+            return getTag(t, v);
+        },
+        AllowIf | AllowQuotes);
     if (!r.isEmpty() && !hasContent(r, fn)) {
         setInfo(tr("No usable tag: the new name would be empty"));
         return {};
     }
-    return r;
+    return maybeKeepExt(std::move(r), fn, plainFolder(), usedExt);
 }
 void ActionMP3::save(QXmlStreamWriter& w) const {
     begin(w, "MP3", {{"Mask", mask}, {"TwoDigit", twoDigit}});
@@ -1085,10 +1127,12 @@ QString ActionDateTime::makeNewName(const QString& fn, bool isFolder) {
     // f / e outside quotes stand for the file name / extension, inserted as quoted literals.
     QString fmt;
     bool inside = false;
+    bool usedExt = false;
     for (const QChar c : mask) {
         if (!inside && c == u'f') {
             fmt += u'"' + changeFileExt(extractFileName(fn), QString()) + u'"';
         } else if (!inside && c == u'e') {
+            usedExt = true;
             if (!plainFolder()) {
                 fmt += u'"' + extractFileExt(fn) + u'"';
             }
@@ -1099,7 +1143,7 @@ QString ActionDateTime::makeNewName(const QString& fn, bool isFolder) {
             fmt += c;
         }
     }
-    return formatDateTime(fmt, date);
+    return maybeKeepExt(formatDateTime(fmt, date), fn, plainFolder(), usedExt);
 }
 void ActionDateTime::save(QXmlStreamWriter& w) const {
     begin(w, "DateTime", {{"Mask", mask}, {"WhichDate", whichDate}, {"Offset", offset}});
@@ -1196,7 +1240,14 @@ bool ActionRandom::getTag(const QString& tag, QString& v) {
 }
 QString ActionRandom::makeNewName(const QString& fn, bool isFolder) {
     Action::makeNewName(fn, isFolder);
-    return advancedFormat(mask, [this](auto& t, auto& v) { return getTag(t, v); });
+    bool usedExt = false;
+    QString r = advancedFormat(mask, [this, &usedExt](auto& t, auto& v) {
+        if (t == u"ext") {
+            usedExt = true;
+        }
+        return getTag(t, v);
+    });
+    return maybeKeepExt(std::move(r), fn, plainFolder(), usedExt);
 }
 void ActionRandom::save(QXmlStreamWriter& w) const {
     begin(w, "Random",
@@ -1448,13 +1499,22 @@ QString ActionExif::makeNewName(const QString& fn, bool isFolder) {
         return {};
     }
     counter_.step(fn, numStart, numIncr, numRestart, numSharePairs);
-    QString r = advancedFormat(mask, [this](auto& t, auto& v) { return getTag(t, v); }, AllowIf | AllowQuotes);
+    bool usedExt = false;
+    QString r = advancedFormat(
+        mask,
+        [this, &usedExt](auto& t, auto& v) {
+            if (t == u"ext") {
+                usedExt = true;
+            }
+            return getTag(t, v);
+        },
+        AllowIf | AllowQuotes);
     counter_.cur += numIncr;
     if (!r.isEmpty() && !hasContent(r, fn)) {
         setInfo(tr("No usable tag: the new name would be empty"));
         return {};
     }
-    return r;
+    return maybeKeepExt(std::move(r), fn, plainFolder(), usedExt);
 }
 void ActionExif::save(QXmlStreamWriter& w) const {
     begin(w, "Exif",
@@ -1518,12 +1578,21 @@ QString ActionEpub::makeNewName(const QString& fn, bool isFolder) {
         setInfo(err);
         return {};
     }
-    QString r = advancedFormat(mask, [this](auto& t, auto& v) { return getTag(t, v); }, AllowIf | AllowQuotes);
+    bool usedExt = false;
+    QString r = advancedFormat(
+        mask,
+        [this, &usedExt](auto& t, auto& v) {
+            if (t == u"ext") {
+                usedExt = true;
+            }
+            return getTag(t, v);
+        },
+        AllowIf | AllowQuotes);
     if (!r.isEmpty() && !hasContent(r, fn)) {
         setInfo(tr("No usable tag: the new name would be empty"));
         return {};
     }
-    return r;
+    return maybeKeepExt(std::move(r), fn, plainFolder(), usedExt);
 }
 void ActionEpub::save(QXmlStreamWriter& w) const {
     begin(w, "Epub", {{"Mask", mask}, {"TwoDigit", twoDigit}});
