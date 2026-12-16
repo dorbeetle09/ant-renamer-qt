@@ -24,7 +24,7 @@ $app = Join-Path $root "build-mingw\app"
 if (-not (Test-Path (Join-Path $app "antrenamer-qt.exe"))) { throw "antrenamer-qt.exe not found in $app (build first)." }
 
 $dist = Join-Path $root "dist"
-$stage = Join-Path $dist "AntRenamerQt-$version-win64"
+$stage = Join-Path $dist "AntRenamerQt"
 if (Test-Path $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
 
