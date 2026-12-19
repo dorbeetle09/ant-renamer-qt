@@ -162,6 +162,7 @@ void MainWindow::updateItem(QTreeWidgetItem* item) {
     item->setText(ColPreview, f->preview);
     // refused by the preview (Info) or by the last run (a reason in the description), no new name to show
     markRefusedRow(item, f->preview.isEmpty() && (f->status() == State::Info || !f->description().isEmpty()), palette());
+    markTooLongName(item, ColPreview, f->preview.isEmpty() ? QString() : f->targetPath(f->preview), palette());
     const bool hide = (aChangedOnly_->isChecked() && !f->preview.isEmpty() && f->preview == f->fileName()) ||
                       (f->hidden && !aShowHidden_->isChecked());
     item->setHidden(hide);

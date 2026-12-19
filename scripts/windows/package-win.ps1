@@ -1,5 +1,5 @@
 # Builds the Windows packages in dist/:
-#   AntRenamerQt-<version>-win64-portable.zip  (self-contained folder, empty antrenamer-qt.ini = portable mode)
+#   AntRenamerQt-<version>-win64-portable.zip  (self-contained folder, empty antrenamer-qt.portable marker = portable mode)
 #   AntRenamerQt-<version>-win64-setup.exe     (Inno Setup 6 installer, if ISCC.exe is found)
 #
 # Usage: powershell -ExecutionPolicy Bypass -File scripts\windows\package-win.ps1 [-SkipBuild]
@@ -60,8 +60,9 @@ if (-not $PortableOnly) {
     }
 }
 
-# --- portable zip: an empty antrenamer-qt.ini next to the exe turns portable mode on ---
-New-Item -ItemType File -Path (Join-Path $stage "antrenamer-qt.ini") -Force | Out-Null
+# --- portable zip: an empty antrenamer-qt.portable marker next to the exe turns portable mode on (no .ini in the zip, so unzipping
+# over an existing copy never overwrites the user's settings; the program creates antrenamer-qt.ini by itself) ---
+New-Item -ItemType File -Path (Join-Path $stage "antrenamer-qt.portable") -Force | Out-Null
 $zip = Join-Path $dist "AntRenamerQt-$version-win64-portable.zip"
 if (Test-Path $zip) { Remove-Item -LiteralPath $zip -Force }
 Compress-Archive -Path $stage -DestinationPath $zip

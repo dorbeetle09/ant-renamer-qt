@@ -498,7 +498,8 @@ bool FilterDialog::putBack() const {
 // --- Options ---
 struct OptionsDialog::Ui {
     QCheckBox *realtime, *resizeCols, *icons, *forceFont, *autoComplete, *dragNoAsk, *launch, *addHidden, *naturalSort, *newUi,
-        *forceDir, *detectAbs, *copy, *genLog, *folderExt, *sidecar, *keepExt, *numDup, *dupAlways, *dst, *portable, *shellMenu;
+        *forceDir, *detectAbs, *copy, *genLog, *folderExt, *sidecar, *keepExt, *numDup, *dupAlways, *shorten, *dst, *portable,
+        *shellMenu;
     QCheckBox *dropFiles, *dropFolders, *dropRecursive;
     QComboBox* pageLayout = nullptr;
     QComboBox* undoButton = nullptr;
@@ -691,6 +692,8 @@ OptionsDialog::OptionsDialog(QWidget* parent) : QDialog(parent), ui_(std::make_u
         dupBox->setEnabled(o.numberDuplicates);
         connect(ui_->numDup, &QCheckBox::toggled, dupBox, &QWidget::setEnabled);
         l->addWidget(dupBox);
+        ui_->shorten = box(l, tr("Shorten names too long for the destination (the end of the name is cut, the extension is kept)"),
+                           o.shortenLongNames);
         header(l, tr("Folder rules"));
         ui_->forceDir = box(l, tr("Force directories (allows to create folders if \"\\\" are found in names)"), o.forceDir);
         ui_->detectAbs =
@@ -838,6 +841,7 @@ void OptionsDialog::accept() {
     o.dupSeparator = ui_->dupSep->text();
     o.dupStart = ui_->dupStart->value();
     o.dupDigits = ui_->dupDigits->value();
+    o.shortenLongNames = ui_->shorten->isChecked();
     o.folderExt = ui_->folderExt->isChecked();
     o.startSwitch = ui_->startSwitch->isChecked() ? ui_->startTab->currentIndex() : -1;
     o.startClearLog = ui_->startClearLog->isChecked();

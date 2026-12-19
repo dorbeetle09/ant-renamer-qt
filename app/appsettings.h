@@ -1,6 +1,6 @@
 #pragma once
-// Program options (Options dialog), persisted in an INI file: portable when "antrenamer-qt.ini" sits next to the program,
-// otherwise in the user profile.
+// Program options (Options dialog), persisted in an INI file: portable when "antrenamer-qt.portable" or "antrenamer-qt.ini"
+// sits next to the program, otherwise in the user profile.
 #include "icons.h"
 
 #include <QSettings>
@@ -46,6 +46,7 @@ struct AppOptions {
     int dupStart = 0;                           // starting sequence number
     int dupDigits = 3;                          // minimum number of digits
     bool keepExtIfOmitted = true;               // mask actions: keep original extension when omitted from mask
+    bool shortenLongNames = false;              // a new name too long for the destination is cut (extension kept) instead of refused
     bool dstRelativeToFile = true;
     // Events: tab index (0 files, 1 actions, 2 log) or -1 for "do nothing"
     int startSwitch = -1, finishSwitch = -1;

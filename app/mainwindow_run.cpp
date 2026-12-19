@@ -227,6 +227,7 @@ void MainWindow::onProgress(const Snapshot& s) {
             it->setText(ColExt, extractFileExt(s.name));
             it->setText(ColPreview, s.preview);
             markRefusedRow(it, s.preview.isEmpty() && (State(s.state) == State::Info || !s.description.isEmpty()), palette());
+            markTooLongName(it, ColPreview, s.preview.isEmpty() ? QString() : s.folder + s.preview, palette());  // an absolute new name is read as a name in the folder here
             const bool hide = aChangedOnly_->isChecked() && !s.preview.isEmpty() && s.preview == s.name;
             it->setHidden(hide);
             if (hide) {

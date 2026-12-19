@@ -479,7 +479,19 @@ void numberDuplicates(std::vector<DupItem>& items) {
                 QString cand;
                 // the numbers skip busy names per extension, so a picture and its RAW can differ if a name is busy
                 do {
-                    cand = base + sep + QString::number(n++).rightJustified(width, u'0') + ext;
+                    const QString suffix = sep + QString::number(n++).rightJustified(width, u'0');
+                    cand = base + suffix + ext;
+                    // too long (option "Shorten names"): the end of the base name goes, never the number, so the names stay distinct
+                    // if the extension itself had to be cut, the number goes with it and the name is refused as too long
+#ifdef Q_OS_WIN
+                    const int reserve = int(suffix.size());
+#else
+                    const int reserve = int(suffix.toUtf8().size());
+#endif
+                    const QString cut = shortenedName(it.folder, base + ext, false, reserve);
+                    if (cut != base + ext && cut.endsWith(ext)) {
+                        cand = cut.left(cut.size() - ext.size()) + suffix + ext;
+                    }
                 } while (taken.contains(lc(it.folder + cand)) || busy(it, cand));
                 taken.insert(lc(it.folder + cand));
                 it.name = cand;
@@ -513,7 +525,7 @@ void Action::perform(FileList& list, Op op, const Progress& progress) {
             }
             curFile_ = &f;
             lastError_ = Error{};
-            pre[i].name = makeNewName(f.filePath(), f.isFolder());
+            pre[i].name = shortenedName(f.fileFolder(), makeNewName(f.filePath(), f.isFolder()), f.isFolder());
             pre[i].err = lastError_;
             pre[i].done = true;
             lastError_ = Error{};
@@ -552,7 +564,7 @@ void Action::perform(FileList& list, Op op, const Progress& progress) {
                     newName = pre[i].name;
                     lastError_ = pre[i].err;
                 } else {
-                    newName = makeNewName(f.filePath(), f.isFolder());
+                    newName = shortenedName(f.fileFolder(), makeNewName(f.filePath(), f.isFolder()), f.isFolder());
                 }
             }
             if (lastError_.status != State::NotRenamed) {
@@ -569,7 +581,7 @@ void Action::perform(FileList& list, Op op, const Progress& progress) {
             if (f.preview.isEmpty()) {
                 f.preview = f.fileName();
             }
-            f.preview = makeNewName(f.fileFolder() + f.preview, f.isFolder());
+            f.preview = shortenedName(f.fileFolder(), makeNewName(f.fileFolder() + f.preview, f.isFolder()), f.isFolder());
             // previews never report action errors (no text, so nothing in the log), but the row shows that the file is left alone
             f.setError(QString(), lastError_.status == State::Info ? State::Info : State::NotRenamed);
             if (lastError_.status == State::Info) {  // kept for --dry-run, not shown anywhere else

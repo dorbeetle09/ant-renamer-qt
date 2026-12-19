@@ -41,6 +41,7 @@ struct Options {
     int dupStart = 0;                           // starting sequence number (0 -> _000, 1 -> _001)
     int dupDigits = 3;                          // minimum number of digits (1..10)
     bool keepExtIfOmitted = false;              // mask actions: keep original extension when omitted from mask
+    bool shortenLongNames = false;              // a new name too long for the destination is cut, extension kept (see shortenedName()); else refused
 };
 // Text of the core in the language of the program (context "Ren"), for the messages of the log.
 QString tr(const char* s);
@@ -123,6 +124,18 @@ private:
     int session_ = 1;  // session of the passes being recorded: the one after the last stored one
     static constexpr int max_ = 50;  // passes kept
 };
+
+// Empty if the last component of `targetPath` fits what the destination folder accepts, else the reason, ready to show:
+// "name too long (N bytes, limit M)". The limit is the one of the folder (pathconf NAME_MAX, in bytes of UTF-8, on Linux; 255
+// UTF-16 units on Windows). The preview and the rename both ask it. Not covered: the whole-path limit of Windows (MAX_PATH).
+QString nameTooLongReason(const QString& targetPath);
+
+// `newName` (a name, or a path with an absolute or relative folder part) with its last component cut so that it fits the
+// destination folder `folder` (the same limit as nameTooLongReason), when options().shortenLongNames is on; unchanged otherwise or
+// if it already fits. The end of the base name goes, never a character in two (UTF-8 and surrogate pairs are cut whole), the
+// extension stays (a folder has none unless options().folderExt), trailing spaces and dots are dropped.
+// `reserve` units (UTF-16 units on Windows, UTF-8 bytes elsewhere) are kept free before the extension for what the caller adds there (e.g. _000 of a duplicate).
+QString shortenedName(const QString& folder, const QString& newName, bool isFolder, int reserve = 0);
 
 class File {
 public:

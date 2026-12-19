@@ -25,6 +25,12 @@ static QString profileFile() {
     return QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).filePath(u"antrenamer-qt.ini"_s);
 }
 
+// The portable zip carries this empty marker instead of a settings file, so unzipping it over an existing copy never overwrites the
+// user's settings. The settings file next to the program still turns portable mode on (older zips, PortableApps package).
+static QString portableMarker() {
+    return QDir(QCoreApplication::applicationDirPath()).filePath(u"antrenamer-qt.portable"_s);
+}
+
 static QString& cachedSettingsPath() {
     static QString p;
     return p;
@@ -45,7 +51,7 @@ static void resolveSettingsPath() {
         return;
     }
     const QString port = portableFile();
-    cachedPortable() = QFileInfo::exists(port);
+    cachedPortable() = QFileInfo::exists(port) || QFileInfo::exists(portableMarker());
     cachedSettingsPath() = cachedPortable() ? port : profileFile();
     QDir().mkpath(QFileInfo(cachedSettingsPath()).absolutePath());
     cachedReady() = true;
@@ -93,17 +99,23 @@ bool setPortable(bool on) {
         QFile::remove(histTo);
         QFile::rename(histFrom, histTo);
     }
-    // The old file is what decides the mode while it exists: if it cannot be removed the switch did not happen.
-    const bool ok = QFile::remove(from) || !QFileInfo::exists(from);
-    if (ok) {
-        cachedReady() = false;
+    // The old file (and the zip's marker) decide the mode while they exist: if one cannot be removed the switch did not happen.
+    if (on) {
+        QFile marker(portableMarker());
+        if (!marker.exists() && marker.open(QIODevice::WriteOnly)) {
+            marker.close();
+        }
+    } else {
+        QFile::remove(portableMarker());
     }
-    return ok;
+    const bool removed = QFile::remove(from) || !QFileInfo::exists(from);
+    cachedReady() = false;
+    return removed && isPortable() == on;
 }
 
 // --- options ---
 // clang-format off
-#define KEYS(X)     X(realtime) X(resizeCols) X(fileIcons) X(forceFont) X(fontName) X(fontSize) X(iconSet) X(historyMax)     X(autoComplete) X(dragNoAsk) X(launchFile) X(addHidden) X(naturalSort) X(undoButton) X(newUi)     X(pageLayout) X(theme) X(checkUpdates) X(checkPrereleases) X(lastUpdateCheck) X(addFiles) X(addFolders)     X(recursive) X(forceDir) X(detectAbsDir) X(folderExt) X(renameSidecar) X(numberDuplicates) X(dupAlways)     X(dupSeparator) X(dupStart) X(dupDigits) X(keepExtIfOmitted) X(copy) X(genLog)     X(dstRelativeToFile) X(startSwitch) X(finishSwitch) X(startClearLog) X(finishClearFiles)     X(finishClearBatch) X(saveLog) X(saveLogAppend) X(saveLogFile)
+#define KEYS(X)     X(realtime) X(resizeCols) X(fileIcons) X(forceFont) X(fontName) X(fontSize) X(iconSet) X(historyMax)     X(autoComplete) X(dragNoAsk) X(launchFile) X(addHidden) X(naturalSort) X(undoButton) X(newUi)     X(pageLayout) X(theme) X(checkUpdates) X(checkPrereleases) X(lastUpdateCheck) X(addFiles) X(addFolders)     X(recursive) X(forceDir) X(detectAbsDir) X(folderExt) X(renameSidecar) X(numberDuplicates) X(dupAlways)     X(dupSeparator) X(dupStart) X(dupDigits) X(keepExtIfOmitted) X(shortenLongNames) X(copy) X(genLog)     X(dstRelativeToFile) X(startSwitch) X(finishSwitch) X(startClearLog) X(finishClearFiles)     X(finishClearBatch) X(saveLog) X(saveLogAppend) X(saveLogFile)
 // clang-format on
 
 void AppOptions::load() {
@@ -160,6 +172,7 @@ void AppOptions::applyToCore() const {
     o.dupStart = dupStart;
     o.dupDigits = dupDigits;
     o.keepExtIfOmitted = keepExtIfOmitted;
+    o.shortenLongNames = shortenLongNames;
     o.copy = copy;
     o.dstRelativeToFile = dstRelativeToFile;
 }

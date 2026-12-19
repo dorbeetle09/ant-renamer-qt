@@ -703,5 +703,8 @@ If m or mm immediately follows h or hh, minute rather than month is used]]>
     <Item Name="dupSeparator" Value="Separator:"/>
     <Item Name="keepExtIfOmitted" Value="Keep original extension if omitted"/>
     <Item Name="confirmExtLoss" Value="%1 file(s) will lose their file extension (e.g. %2 -&gt; %3). This may make them unopenable. Continue?"/>
+    <Item Name="nameTooLongBytes" Value="name too long (%1 bytes, limit %2)"/>
+    <Item Name="nameTooLongChars" Value="name too long (%1 characters, limit %2)"/>
+    <Item Name="shortenNames" Value="Shorten names too long for the destination (the end of the name is cut, the extension is kept)"/>
   </QtPort>
 </Application>

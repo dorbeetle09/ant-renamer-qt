@@ -16,6 +16,8 @@
 
 #ifdef Q_OS_WIN
 #include <windows.h>
+#else
+#include <unistd.h>
 #endif
 
 using namespace Qt::StringLiterals;
@@ -150,6 +152,82 @@ quint64 nextId() {
     return ++n;
 }
 
+namespace {
+// Size of a name for the destination: UTF-16 units on Windows, bytes of UTF-8 elsewhere.
+qsizetype nameSize(const QString& n) {
+#ifdef Q_OS_WIN
+    return n.size();
+#else
+    return n.toUtf8().size();
+#endif
+}
+
+// Longest name the folder `dir` accepts, in nameSize() units.
+long nameLimit(const QString& dir) {
+#ifdef Q_OS_WIN
+    Q_UNUSED(dir)
+    return 255;
+#else
+    // pathconf at each call, not cached per folder; cache it if a very large list makes the preview slow
+    const long limit = pathconf(QFile::encodeName(dir.isEmpty() ? QStringLiteral(".") : dir).constData(), _PC_NAME_MAX);
+    return limit > 0 ? limit : 255;  // folder not created yet, or no answer: the usual limit
+#endif
+}
+
+bool isAbsoluteName(const QString& newName) {
+#ifdef Q_OS_WIN
+    return options().detectAbsDir && (newName.mid(1, 2) == u":\\" || newName.left(2) == u"\\\\");
+#else
+    return options().detectAbsDir && newName.startsWith(u'/');
+#endif
+}
+}  // namespace
+
+QString nameTooLongReason(const QString& targetPath) {
+    const QString name = extractFileName(targetPath);
+    const qsizetype n = nameSize(name);
+    const long limit = nameLimit(extractFilePath(targetPath));
+    if (n <= limit) {
+        return {};
+    }
+#ifdef Q_OS_WIN
+    return tr("name too long (%1 characters, limit %2)").arg(n).arg(limit);
+#else
+    return tr("name too long (%1 bytes, limit %2)").arg(n).arg(limit);
+#endif
+}
+
+QString shortenedName(const QString& folder, const QString& newName, bool isFolder, int reserve) {
+    if (!options().shortenLongNames || newName.isEmpty()) {
+        return newName;
+    }
+    const qsizetype cut = qMax(newName.lastIndexOf(u'/'), newName.lastIndexOf(u'\\'));
+    const QString head = newName.left(cut + 1), name = newName.mid(cut + 1);
+    const long limit = qMax(1L, nameLimit(isAbsoluteName(newName) ? head : folder + head) - reserve);
+    if (nameSize(name) <= limit) {
+        return newName;
+    }
+    QString ext = isFolder && !options().folderExt ? QString() : extractFileExt(name);
+    if (nameSize(ext) >= limit) {  // an extension that long is not one: cut the whole name
+        ext.clear();
+    }
+    QString base = name.left(name.size() - ext.size());
+    while (!base.isEmpty() && nameSize(base) + nameSize(ext) > limit) {
+        base.chop(base.size() > 1 && base.at(base.size() - 1).isLowSurrogate() && base.at(base.size() - 2).isHighSurrogate() ? 2 : 1);
+    }
+    while (base.endsWith(u' ') || base.endsWith(u'.')) {  // Windows refuses a name ending so
+        base.chop(1);
+    }
+    if (base.isEmpty()) {  // nothing left but an extension: keep the start of the whole name instead
+        base = name;
+        ext.clear();
+        while (!base.isEmpty() && nameSize(base) > limit) {
+            base.chop(base.size() > 1 && base.at(base.size() - 1).isLowSurrogate() && base.at(base.size() - 2).isHighSurrogate() ? 2 : 1);
+        }
+    }
+    return head + base + ext;
+}
+
 File::File(const QString& path)
     : folder_(extractFilePath(path)), name_(extractFileName(path)), isFolder_(QFileInfo(path).isDir()) {}
 
@@ -168,12 +246,7 @@ QDateTime File::modifiedDate() const {
 }
 
 QString File::targetPath(const QString& newName) const {
-#ifdef Q_OS_WIN
-    const bool absolute = options().detectAbsDir && (newName.mid(1, 2) == u":\\" || newName.left(2) == u"\\\\");
-#else
-    const bool absolute = options().detectAbsDir && newName.startsWith(u'/');
-#endif
-    return absolute ? newName : folder_ + newName;
+    return isAbsoluteName(newName) ? newName : folder_ + newName;
 }
 
 bool File::rename(QString newName) {
@@ -188,6 +261,11 @@ bool File::rename(QString newName) {
     if (newName.contains(QChar(0))) {  // the system would cut the name at the NUL: refuse instead of renaming to something else
         description_ = tr("Could not rename %1 to %2: %3")
                            .arg(source, newName.remove(QChar(0)), tr("the new name contains an invalid character"));
+        status_ = State::Error;
+        return false;
+    }
+    if (const QString tooLong = nameTooLongReason(newName); !tooLong.isEmpty()) {  // the system text would not say why
+        description_ = tr("Could not rename %1 to %2: %3").arg(source, newName, tooLong);
         status_ = State::Error;
         return false;
     }
@@ -990,6 +1068,8 @@ std::vector<DryRunLine> dryRunPlan(FileList& files) {
                 l.reason = u"the new name is the same as the old name"_s;
             } else if (target.contains(QChar(0))) {
                 refuse(u"the new name contains an invalid character"_s, true);
+            } else if (const QString tooLong = nameTooLongReason(target); !tooLong.isEmpty()) {
+                refuse(tooLong, true);
             } else if (key(target) != key(l.from) &&
                        ((pathExists(target) && !freed.count(key(target))) || taken.count(key(target)))) {
                 refuse(taken.count(key(target)) ? u"another file of the list gets this name first"_s

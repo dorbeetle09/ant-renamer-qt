@@ -50,6 +50,7 @@ template <class A, class Fn> static QString prev(const QString& name, Fn setup, 
 
 #include "robust_check.h"
 #include "duplicates_check.h"
+#include "name_length_check.h"
 #include "filter_check.h"
 #include "date_check.h"
 
@@ -864,6 +865,7 @@ int main(int argc, char** argv) {
     CHECK_EQ(static_cast<ActionFromList&>(again.at(1)).listContents, u"one\ntwo"_s);
 
     duplicatesCheck();
+    nameLengthCheck();
     filterCheck();
     dateCheck();
 

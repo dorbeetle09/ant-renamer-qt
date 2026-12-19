@@ -174,6 +174,16 @@ inline void markRefusedRow(QTreeWidgetItem* item, bool refused, const QPalette& 
     }
 }
 
+// A new name the destination folder cannot hold (see ren::nameTooLongReason): the "new name" cell in the warning colour, the reason
+// (length and limit) in its tooltip. An empty `target` or a name that fits clears the tooltip and leaves the colours to markRefusedRow.
+inline void markTooLongName(QTreeWidgetItem* item, int col, const QString& target, const QPalette& p) {
+    const QString why = target.isEmpty() ? QString() : ren::nameTooLongReason(target);
+    item->setToolTip(col, why);
+    if (!why.isEmpty()) {
+        item->setForeground(col, QBrush(isDarkPalette(p) ? QColor(0xff, 0x70, 0x70) : QColor(0xc0, 0x00, 0x00)));
+    }
+}
+
 }  // namespace mwdetail
 
 using namespace mwdetail;
