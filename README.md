@@ -1,10 +1,28 @@
-# Ant Renamer Qt
+# Ant Renamer Qt (Windows Portable 客製版)
 
-[![Build](https://img.shields.io/github/actions/workflow/status/morfredus/ant-renamer-qt/build.yml?branch=main&label=build)](https://github.com/morfredus/ant-renamer-qt/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/morfredus/ant-renamer-qt?label=release)](https://github.com/morfredus/ant-renamer-qt/releases)
-[![License](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://github.com/morfredus/ant-renamer-qt/blob/main/LICENSE)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-lightgrey)
+[![Build](https://img.shields.io/github/actions/workflow/status/dorbeetle09/ant-renamer-qt/build.yml?branch=main&label=build)](https://github.com/dorbeetle09/ant-renamer-qt/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/dorbeetle09/ant-renamer-qt?label=release)](https://github.com/dorbeetle09/ant-renamer-qt/releases)
+[![License](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://github.com/dorbeetle09/ant-renamer-qt/blob/main/LICENSE)
+![Platform](https://img.shields.io/badge/platform-Windows%2064--bit%20Portable-lightgrey)
 ![Qt 6](https://img.shields.io/badge/Qt-6-41cd52)
+
+> **關於本分支 / About this fork**
+>
+> 本儲存庫是基於 Frédéric Biron 維護的 [morfredus/ant-renamer-qt](https://github.com/morfredus/ant-renamer-qt)（原版為 Antoine Potten 的 [Ant Renamer](https://www.antp.be/software/renamer/)）所建立的個人客製版本，同樣採用 **GNU GPLv2（或更新版本）** 開源授權。
+>
+> This repository is a personal Windows Portable customized fork of [morfredus/ant-renamer-qt](https://github.com/morfredus/ant-renamer-qt) (C++/Qt 6 port of Antoine Potten's [Ant Renamer](https://www.antp.be/software/renamer/)), distributed under the **GNU GPLv2 or later**. Please do not report issues specific to this fork to the upstream authors.
+>
+> ### 本版本客製項目 / Customizations
+> - **純 Windows 64-bit 免安裝版（Portable）**：[Releases](https://github.com/dorbeetle09/ant-renamer-qt/releases) 僅提供免安裝 `.zip`，內層固定為 `AntRenamerQt/` 資料夾並使用 `antrenamer-qt.portable` 標記檔，解壓覆蓋升級不會覆寫你的 `antrenamer-qt.ini`。
+> - **可自訂日期／EXIF 流水號後綴**：支援於「匯入日期」、「使用 EXIF 資訊」頁面及「設定 → 處理」自由調整是否啟用、一律加上或僅撞名補號、分隔符號、起始值與位數（預設 `_000`、`_001`...，即時預覽）。
+> - **雙重防誤刪副檔名保護**：格式未寫 `e` / `%ext%` 時預設自動保留原副檔名，且更名前若偵測到檔案會遺失副檔名會跳出明確警告確認。
+> - **檔名過長檢查與自動縮短**：預覽紅字標記過長檔名，並可於設定中開啟自動縮短主檔名（保留副檔名與流水號後綴）。
+> - **完整繁體中文（UTF-8）介面**：補齊所有介面詞條與日期代碼說明。
+> - **Windows 啟動速度最佳化**：精簡未使用的 Qt 插件與 DLL，減少啟動掃描與重複初始化開銷。
+
+---
+
+## 原專案說明 / Upstream README
 
 C++/Qt 6 port of [Ant Renamer](https://www.antp.be/software/renamer/) 2.13 (originally Delphi 7,
 GPL v2 or later). Batch file renaming: replace, insert, move, delete, enumerate, change case, regular
