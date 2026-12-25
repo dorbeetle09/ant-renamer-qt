@@ -23,6 +23,9 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         add_compile_options(-Werror)
     endif()
 endif()
+if(WIN32)
+    add_compile_definitions(NOMINMAX)
+endif()
 
 find_package(Qt6 REQUIRED COMPONENTS Core)
 

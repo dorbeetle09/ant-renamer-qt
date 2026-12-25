@@ -29,7 +29,9 @@ jobs:
         shell: pwsh
         run: |
           cmake -B build-msvc -G Ninja -DCMAKE_BUILD_TYPE=Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build build-msvc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           powershell -ExecutionPolicy Bypass -File scripts\windows\package-win.ps1 -PortableOnly -SkipBuild -AppDir build-msvc\app
       # Engine only: the panel test opens Qt windows and hangs on the Windows runner (no "offscreen" plugin).
       - name: Tests (engine)
