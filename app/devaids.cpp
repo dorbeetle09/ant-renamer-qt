@@ -72,8 +72,7 @@ void runDeveloperAids(MainWindow& w, QApplication& app) {
         QTimer::singleShot(qEnvironmentVariableIntValue("ANTREN_DELAY") + 300, [&w, &app, shot] {
             const QByteArray which = qgetenv("ANTREN_DIALOG");  // "options" / "about" / "filter" / "setdates" / "find" / "adddialog" / "help": grab that dialog instead
             if (which == "help") {  // the help window: grab the visible top-level that is not the main window
-                showHelp(QString::fromLocal8Bit(qgetenv("ANTREN_HELPTOPIC").isEmpty() ? "index" : qgetenv("ANTREN_HELPTOPIC")),
-                         &w);
+                showHelp(qEnvironmentVariable("ANTREN_HELPTOPIC", QStringLiteral("index")), &w);
                 for (QWidget* t : QApplication::topLevelWidgets()) {
                     if (t != &w && t->isVisible() && t->windowTitle().contains(QStringLiteral(" - "))) {
                         t->grab().save(QString::fromLocal8Bit(shot));
