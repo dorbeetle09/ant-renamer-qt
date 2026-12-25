@@ -96,19 +96,6 @@ QString withExt(const QString& fn, const QString& ext) {
 
 // True when `name` already ends with an explicit non-numeric extension (e.g. ".png", ".mp3"); false for no dot or
 // numeric-only dot segments like "2026.12.16" so date masks with dots still keep the original extension.
-bool hasExplicitExt(const QString& name) {
-    const QString ext = extractFileExt(name);
-    if (ext.size() <= 1) {
-        return false;
-    }
-    for (int i = 1; i < ext.size(); ++i) {
-        if (!ext[i].isDigit()) {
-            return true;
-        }
-    }
-    return false;
-}
-
 // Appends the original extension of `fn` when Options::keepExtIfOmitted is on and the mask did not supply one.
 QString maybeKeepExt(QString r, const QString& fn, bool plainFolder, bool usedExt) {
     if (!options().keepExtIfOmitted || plainFolder || usedExt || r.isEmpty()) {
@@ -360,32 +347,27 @@ void Action::setInfo(const QString& what) {
     lastError_.status = State::Info;
 }
 
-// The picture that renames the sidecar `f` (.xmp, .dop, RAW...) when that picture is in the list too, and the index of `f`
-// among its candidates; null if there is none. The picture renames it, so it must not be renamed on its own (whatever
-// their order in the list, and whether it already followed or not).
-static const File* listedPicture(FileList& list, const File& f, int& k) {
-    if (f.isFolder() || !options().renameSidecar || options().copy) {
-        return nullptr;
+// Maps each lowercased sidecar path in `list` to {picture, candidate index} in O(n).
+// The picture renames its sidecar (.xmp, .dop, RAW...), so the sidecar must not be renamed on its own.
+static QHash<QString, std::pair<const File*, int>> buildSidecarMap(FileList& list) {
+    QHash<QString, std::pair<const File*, int>> map;
+    if (!options().renameSidecar || options().copy) {
+        return map;
     }
-    const QString me = QDir::fromNativeSeparators(f.filePath());
     for (size_t i = 0; i < list.size(); ++i) {
         const File& g = list.at(i);
-        if (&g == &f || g.isFolder()) {
+        if (g.isFolder()) {
             continue;
         }
         const QStringList c = sidecarCandidates(g.filePath(), sidecarExtensions());
-        for (k = 0; k < c.size(); ++k) {
-            if (QDir::fromNativeSeparators(c[k]).compare(me, Qt::CaseInsensitive) == 0) {
-                return &g;
+        for (int k = 0; k < c.size(); ++k) {
+            const QString key = QDir::fromNativeSeparators(c[k]).toLower();
+            if (!map.contains(key)) {
+                map.insert(key, {&g, k});
             }
         }
     }
-    return nullptr;
-}
-
-static bool isListedSidecar(FileList& list, const File& f) {
-    int k;
-    return listedPicture(list, f, k) != nullptr;
+    return map;
 }
 
 // Time of the shot in ms: EXIF date + sub-seconds, else the modification date of the file.
@@ -505,6 +487,22 @@ void Action::perform(FileList& list, Op op, const Progress& progress) {
     if (op != Op::Revert) {
         init();
     }
+    const auto sidecarMap = op != Op::Revert ? buildSidecarMap(list) : QHash<QString, std::pair<const File*, int>>{};
+    auto findPicture = [&sidecarMap](const File& f, int& k) -> const File* {
+        if (f.isFolder() || sidecarMap.isEmpty()) {
+            return nullptr;
+        }
+        const auto it = sidecarMap.constFind(QDir::fromNativeSeparators(f.filePath()).toLower());
+        if (it == sidecarMap.constEnd() || it.value().first == &f) {
+            return nullptr;
+        }
+        k = it.value().second;
+        return it.value().first;
+    };
+    auto isSidecar = [&findPicture](const File& f) {
+        int k;
+        return findPicture(f, k) != nullptr;
+    };
     const bool dedup = op != Op::Revert && numbersDuplicates() && options().numberDuplicates;
     // A rename takes the files one by one, so the names of the whole action are worked out first: the files of a burst
     // would otherwise all get the same name and the later ones would be refused.
@@ -520,7 +518,7 @@ void Action::perform(FileList& list, Op op, const Progress& progress) {
         std::vector<size_t> at;
         for (size_t i = 0; i < list.size() && !stopFlag(); ++i) {
             File& f = list.at(i);
-            if ((options().skipHidden && f.hidden) || isListedSidecar(list, f) || !f.exists()) {
+            if ((options().skipHidden && f.hidden) || isSidecar(f) || !f.exists()) {
                 continue;
             }
             curFile_ = &f;
@@ -548,7 +546,7 @@ void Action::perform(FileList& list, Op op, const Progress& progress) {
         if (options().skipHidden && f.hidden) {
             continue;
         }
-        if (op != Op::Revert && isListedSidecar(list, f)) {  // renamed with its picture (shown after the loop in a preview)
+        if (op != Op::Revert && isSidecar(f)) {  // renamed with its picture (shown after the loop in a preview)
             if (progress) {
                 progress(f, position, int(i));
             }
@@ -599,7 +597,7 @@ void Action::perform(FileList& list, Op op, const Progress& progress) {
         std::vector<size_t> at;
         for (size_t i = 0; i < list.size(); ++i) {
             File& f = list.at(i);
-            if (!f.isFolder() && !f.preview.isEmpty() && !(options().skipHidden && f.hidden) && !isListedSidecar(list, f)) {
+            if (!f.isFolder() && !f.preview.isEmpty() && !(options().skipHidden && f.hidden) && !isSidecar(f)) {
                 items.push_back({f.fileFolder(), f.preview, f.filePath()});
                 at.push_back(i);
             }
@@ -619,7 +617,7 @@ void Action::perform(FileList& list, Op op, const Progress& progress) {
         for (size_t i = 0; i < list.size(); ++i) {
             File& f = list.at(i);
             int k;
-            if (const File* g = listedPicture(list, f, k)) {
+            if (const File* g = findPicture(f, k)) {
                 const QString pn = g->preview.isEmpty() ? g->fileName() : g->preview;
                 // IMG.CR2.xmp keeps the whole name of its picture, IMG.xmp only its base name; the extension keeps its case
                 // ponytail: a folder change of the picture is not shown
@@ -1136,21 +1134,21 @@ QString ActionDateTime::makeNewName(const QString& fn, bool isFolder) {
         return {};
     }
     date = date.addSecs(offset);
-    // f / e outside quotes stand for the file name / extension, inserted as quoted literals.
+    // f / e outside single or double quotes stand for the file name / extension, inserted as quoted literals.
     QString fmt;
-    bool inside = false;
+    QChar quote;
     bool usedExt = false;
     for (const QChar c : mask) {
-        if (!inside && c == u'f') {
+        if (quote.isNull() && c == u'f') {
             fmt += u'"' + changeFileExt(extractFileName(fn), QString()) + u'"';
-        } else if (!inside && c == u'e') {
+        } else if (quote.isNull() && c == u'e') {
             usedExt = true;
             if (!plainFolder()) {
                 fmt += u'"' + extractFileExt(fn) + u'"';
             }
         } else {
-            if (c == u'"') {
-                inside = !inside;
+            if (c == u'"' || c == u'\'') {
+                quote = quote == c ? QChar() : quote.isNull() ? c : quote;
             }
             fmt += c;
         }

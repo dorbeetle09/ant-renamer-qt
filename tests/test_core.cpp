@@ -503,8 +503,11 @@ int main(int argc, char** argv) {
         ActionDateTime d;
         d.mask = u"\"x\"f\"y\"e"_s;
         CHECK_EQ(d.makeNewName(dir + u"stamp.txt"_s, false), u"xstampy.txt"_s);
-        d.mask = u"yyyy'-'e"_s;  // e is replaced even between single quotes (documented in the help)
+        d.mask = u"yyyy'-'e"_s;
         CHECK_EQ(d.makeNewName(dir + u"stamp.txt"_s, false).mid(4), u"-.txt"_s);
+        d.mask = u"'file_'yyyy'_'e"_s;  // f and e inside single quotes stay literal, never expanded into quotes
+        CHECK_EQ(d.makeNewName(dir + u"stamp.txt"_s, false).left(5), u"file_"_s);
+        CHECK_EQ(d.makeNewName(dir + u"stamp.txt"_s, false).right(5), u"_.txt"_s);
         QFile::remove(dir + u"stamp.txt"_s);
     }
     {  // file tags: size and checksums of "abc"

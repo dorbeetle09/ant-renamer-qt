@@ -31,4 +31,4 @@ inline bool runsInFlatpak() {
 }
 
 // Repository the check reads.
-inline const char* kReleasesRepo = "morfredus/ant-renamer-qt";
+inline const char* kReleasesRepo = "dorbeetle09/ant-renamer-qt";

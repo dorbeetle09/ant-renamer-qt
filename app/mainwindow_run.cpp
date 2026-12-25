@@ -64,18 +64,10 @@ bool MainWindow::confirmExtensionLoss() {
         return true;
     }
     stopFlag() = false;
+    const bool savedDedup = options().numberDuplicates;
+    options().numberDuplicates = false;  // sequence numbering never changes whether a file keeps an extension
     plan->perform(probe, Op::Preview);
-    auto isRealExt = [](const QString& ext) {
-        if (ext.size() <= 1) {
-            return false;
-        }
-        for (int i = 1; i < ext.size(); ++i) {
-            if (!ext[i].isDigit()) {
-                return true;
-            }
-        }
-        return false;
-    };
+    options().numberDuplicates = savedDedup;
     int lost = 0;
     QString sampleOld, sampleNew;
     for (size_t i = 0; i < probe.size(); ++i) {
@@ -83,7 +75,7 @@ bool MainWindow::confirmExtensionLoss() {
         if (f.preview.isEmpty()) {
             continue;
         }
-        if (isRealExt(extractFileExt(f.fileName())) && !isRealExt(extractFileExt(f.preview))) {
+        if (hasExplicitExt(f.fileName()) && !hasExplicitExt(f.preview)) {
             if (lost == 0) {
                 sampleOld = f.fileName();
                 sampleNew = f.preview;

@@ -45,5 +45,17 @@ inline QString excludeTrailingBackslash(const QString& p) {
 inline QString includeTrailingBackslash(const QString& p) {
     return (p.endsWith(kSep) || p.endsWith(u'/')) ? p : p + kSep;
 }
+inline bool hasExplicitExt(const QString& name) {
+    const QString ext = extractFileExt(name);
+    if (ext.size() <= 1) {
+        return false;
+    }
+    for (int i = 1; i < ext.size(); ++i) {
+        if (!ext[i].isDigit()) {
+            return true;
+        }
+    }
+    return false;
+}
 
 }  // namespace ren
