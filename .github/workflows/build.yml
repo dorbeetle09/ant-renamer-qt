@@ -18,28 +18,24 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - name: MSYS2 (MinGW + Qt 6)
-        id: msys2
-        uses: msys2/setup-msys2@v2
+      - name: Official Qt 6 (MSVC 2022 x64, no ICU/GLib bloat)
+        uses: jurplel/install-qt-action@v4
         with:
-          msystem: UCRT64
-          update: false
-          install: >-
-            mingw-w64-ucrt-x86_64-gcc
-            mingw-w64-ucrt-x86_64-cmake
-            mingw-w64-ucrt-x86_64-ninja
-            mingw-w64-ucrt-x86_64-qt6-base
-            mingw-w64-ucrt-x86_64-qt6-tools
+          version: '6.8.3'
+          arch: 'win64_msvc2022_64'
+      - name: MSVC 2022 environment
+        uses: ilammy/msvc-dev-cmd@v1
       - name: Build portable package
         shell: pwsh
-        env:
-          MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
-        run: powershell -ExecutionPolicy Bypass -File scripts\windows\package-win.ps1 -PortableOnly
-      # Engine only: the panel test opens Qt windows and hangs on the Windows runner (no "offscreen" plugin). It runs on Linux.
+        run: |
+          cmake -B build-msvc -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-msvc
+          powershell -ExecutionPolicy Bypass -File scripts\windows\package-win.ps1 -PortableOnly -SkipBuild -AppDir build-msvc\app
+      # Engine only: the panel test opens Qt windows and hangs on the Windows runner (no "offscreen" plugin).
       - name: Tests (engine)
-        shell: msys2 {0}
+        shell: pwsh
         timeout-minutes: 5
-        run: ctest --test-dir build-mingw -R core --output-on-failure
+        run: ctest --test-dir build-msvc -R core --output-on-failure
       - uses: actions/upload-artifact@v7
         with:
           name: windows-portable

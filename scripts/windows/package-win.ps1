@@ -6,7 +6,8 @@
 # Requirements: MSYS2 (see vscode-mingw.ps1); Inno Setup 6 for the installer (https://jrsoftware.org/isinfo.php).
 param(
     [switch]$SkipBuild,
-    [switch]$PortableOnly
+    [switch]$PortableOnly,
+    [string]$AppDir = "build-mingw\app"
 )
 
 $ErrorActionPreference = "Stop"
@@ -20,7 +21,7 @@ if (-not $SkipBuild) {
     if ($LASTEXITCODE -ne 0) { throw "The build failed." }
 }
 
-$app = Join-Path $root "build-mingw\app"
+$app = if ([System.IO.Path]::IsPathRooted($AppDir)) { $AppDir } else { Join-Path $root $AppDir }
 if (-not (Test-Path (Join-Path $app "antrenamer-qt.exe"))) { throw "antrenamer-qt.exe not found in $app (build first)." }
 
 $dist = Join-Path $root "dist"
@@ -31,6 +32,15 @@ New-Item -ItemType Directory -Path $stage -Force | Out-Null
 # Only what is needed at run time: exe, DLLs, required Qt plugins, languages, help (not CMake files, *_autogen, or unused plugins).
 Copy-Item (Join-Path $app "antrenamer-qt.exe") $stage
 Get-ChildItem $app -Filter *.dll -File | Copy-Item -Destination $stage
+if ($env:VCToolsRedistDir) {
+    $crtDir = Join-Path $env:VCToolsRedistDir "x64\Microsoft.VC143.CRT"
+    foreach ($crt in @("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")) {
+        $src = Join-Path $crtDir $crt
+        if ((Test-Path $src) -and -not (Test-Path (Join-Path $stage $crt))) {
+            Copy-Item $src $stage
+        }
+    }
+}
 Get-ChildItem $app -Directory | Where-Object { $_.Name -notmatch '^(CMakeFiles|.*_autogen|generic|iconengines|networkinformation)$' } |
     ForEach-Object { Copy-Item $_.FullName (Join-Path $stage $_.Name) -Recurse }
 if (Test-Path (Join-Path $stage "imageformats")) {

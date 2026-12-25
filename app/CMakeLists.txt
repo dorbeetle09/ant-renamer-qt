@@ -71,8 +71,13 @@ if(WIN32)
     find_program(WINDEPLOYQT_EXE windeployqt
         HINTS "${Qt6_DIR}/../../../bin" "$ENV{QT_ROOT}/bin")
     if(WINDEPLOYQT_EXE)
+        if(MSVC)
+            set(_ar_deploy_rt --no-compiler-runtime)
+        else()
+            set(_ar_deploy_rt --compiler-runtime)
+        endif()
         add_custom_command(TARGET antrenamer-qt POST_BUILD
-            COMMAND "${WINDEPLOYQT_EXE}" --no-translations --compiler-runtime --no-opengl-sw --no-system-d3d-compiler --no-quick-import "$<TARGET_FILE:antrenamer-qt>"
+            COMMAND "${WINDEPLOYQT_EXE}" --no-translations ${_ar_deploy_rt} --no-opengl-sw --no-system-d3d-compiler --no-quick-import "$<TARGET_FILE:antrenamer-qt>"
             COMMENT "Copying the Qt DLLs next to the executable")
     endif()
     if(NOT MSVC)
