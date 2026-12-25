@@ -46,6 +46,7 @@ if(UNIX AND NOT APPLE)
 endif()
 if(MSVC)
     target_compile_options(antrenamer-qt PRIVATE /utf-8)
+    target_link_options(antrenamer-qt PRIVATE /MANIFEST:NO)
 endif()
 
 add_executable(test_panel ../tests/test_panel.cpp actionpanel.cpp appsettings.cpp icons.cpp lngtranslator.cpp helpwindow.cpp)
