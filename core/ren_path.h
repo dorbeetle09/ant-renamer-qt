@@ -50,14 +50,14 @@ inline bool hasSourceExt(const QString& name) {
     const auto dot = name.lastIndexOf(u'.');
     return dot > lastDelim(name) + 1 && dot + 1 < name.size();
 }
-inline bool hasExplicitExt(const QString& name) {
+inline bool hasExplicitExt(const QString& name, bool literalSuffix = false) {
     const int slash = lastDelim(name);
     const int dot = int(name.lastIndexOf(u'.'));
     if (dot <= slash + 1) {  // no dot, or leading dot like ".gitignore"
         return false;
     }
     const qsizetype len = name.size() - dot - 1;
-    if (len < 1 || len > 10) {
+    if (len < 1 || (!literalSuffix && len > 10)) {
         return false;
     }
     bool hasLetter = false;

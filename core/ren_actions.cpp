@@ -105,8 +105,9 @@ QString maybeKeepExt(QString r, const QString& fn, bool plainFolder, bool usedEx
     if (origExt.isEmpty() || r.endsWith(origExt, Qt::CaseInsensitive)) {
         return r;
     }
-    const bool explicitInMask =
-        hasExplicitExt(r) && (mask.isEmpty() || mask.contains(extractFileExt(r), Qt::CaseInsensitive));
+    const QString suffix = extractFileExt(r);
+    const bool literalSuffix = !suffix.isEmpty() && mask.endsWith(suffix, Qt::CaseInsensitive);
+    const bool explicitInMask = hasExplicitExt(r, literalSuffix) && (mask.isEmpty() || mask.contains(suffix, Qt::CaseInsensitive));
     if (!explicitInMask) {
         r += origExt;
     }

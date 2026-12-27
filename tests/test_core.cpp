@@ -913,6 +913,9 @@ int main(int argc, char** argv) {
             enumKeep.perform(fl, Op::Preview);
             CHECK_EQ(fl.at(0).preview, u"v2.beta.jpg"_s);
 
+            enumKeep.mask = u"%name%.webmanifest"_s;
+            CHECK_EQ(enumKeep.makeNewName(u"a.jpg"_s, false), u"a.webmanifest"_s);
+
             enumKeep.mask = u"%name%.txt"_s;
             fl.at(0).initBeforeJob();
             enumKeep.perform(fl, Op::Preview);

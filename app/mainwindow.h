@@ -148,6 +148,7 @@ private:
     ren::File* fileOf(QTreeWidgetItem* item) const;
     ren::Action* actionOf(QTreeWidgetItem* item);
     bool confirmHiddenFiles();
+    friend struct ExtensionLossTest;
     bool confirmExtensionLoss();
     void showPreviewHint();
     void renumberFiles();

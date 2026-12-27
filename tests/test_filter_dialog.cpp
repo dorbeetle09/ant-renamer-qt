@@ -1,12 +1,18 @@
 // The "Filter files" dialog: ticking each criterion enables its fields (this crashed once: the lambda kept an initializer_list
 // whose array was gone), and filter() reads back what was set.
 #include "dialogs.h"
+#include "mainwindow.h"
 
 #include <QApplication>
 #include <QCheckBox>
 #include <QDateTimeEdit>
-#include <QStandardPaths>
+#include <QDir>
+#include <QFile>
+#include <QMessageBox>
 #include <QPushButton>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+#include <QTimer>
 
 #include <cstdio>
 
@@ -21,6 +27,69 @@ static int failures = 0;
         }                                                                 \
     } while (0)
 
+// Exercise the actual preflight without starting a rename. Reject every warning.
+struct ExtensionLossTest {
+    static void run() {
+        using namespace ren;
+        QTemporaryDir tmp;
+        QFile file(tmp.filePath(u"a.jpg"_s));
+        if (!tmp.isValid() || !QDir(tmp.path()).mkdir(u"dir.old"_s) || !file.open(QIODevice::WriteOnly)) {
+            CHECK(false);
+            return;
+        }
+        file.close();
+        MainWindow window;
+        auto& plan = window.batch_;
+        auto& files = window.files_;
+        QTimer dismiss;
+        QObject::connect(&dismiss, &QTimer::timeout, [] {
+            if (auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) {
+                box->done(QMessageBox::No);
+            }
+        });
+        dismiss.start(5);
+        files.add(file.fileName());
+        auto& enumeration = static_cast<ActionEnum&>(plan.add(ActionType::Enum));
+        enumeration.mask = u"%ext%"_s;
+        CHECK(!window.confirmExtensionLoss());
+        enumeration.mask = u"%name%%ext%"_s;
+        CHECK(window.confirmExtensionLoss());
+        enumeration.mask = u"%num%%ext%"_s;
+        enumeration.numStyle = 1;
+        enumeration.startAt = 0;
+        CHECK(!window.confirmExtensionLoss());
+        plan.clear();
+        plan.add(ActionType::CharDel);
+        CHECK(!window.confirmExtensionLoss());
+
+        files.clear();
+        files.add(tmp.filePath(u"dir.old"_s));
+        files.add(file.fileName());
+        plan.clear();
+        auto& names = static_cast<ActionFromList&>(plan.add(ActionType::FromList));
+        names.listContents = u"dir.jpg\nbare"_s;
+        CHECK(!window.confirmExtensionLoss());
+        names.listContents = u"bare\na.jpg"_s;
+        CHECK(window.confirmExtensionLoss());
+
+        files.clear();
+        files.add(file.fileName());
+        plan.clear();
+        auto& date = static_cast<ActionDateTime&>(plan.add(ActionType::DateTime));
+        options().numberDuplicates = false;
+        date.mask = u"e"_s;
+        CHECK(!window.confirmExtensionLoss());
+        date.mask = u"fe"_s;
+        static_cast<ActionRegexp&>(plan.add(ActionType::Regexp)).expr = u"_000[.]jpg$"_s;
+        options().numberDuplicates = true;
+        options().dupAlways = true;
+        CHECK(!window.confirmExtensionLoss());
+        options().numberDuplicates = false;
+        CHECK(window.confirmExtensionLoss());
+        options().numberDuplicates = true;
+    }
+};
+
 int main(int argc, char** argv) {
 #ifndef Q_OS_WIN  // no display on the Linux CI; on Windows the deployed "windows" plugin is the only one and nothing is shown
     if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM")) {
@@ -29,6 +98,7 @@ int main(int argc, char** argv) {
 #endif
     QStandardPaths::setTestModeEnabled(true);  // never touch the real settings
     QApplication app(argc, argv);
+    ExtensionLossTest::run();
     FilterDialog dlg(nullptr);
     CHECK(dlg.filter().isEmpty());  // nothing ticked: no criterion
     const auto boxes = dlg.findChildren<QCheckBox*>();

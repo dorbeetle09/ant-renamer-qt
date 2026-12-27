@@ -1,6 +1,7 @@
 #include "mainwindow_internal.h"
 
 #include <QEventLoop>
+#include <QList>
 #include <QLockFile>
 #include <QProgressDialog>
 #include <QRegularExpression>
@@ -41,8 +42,13 @@ static bool planCanLoseExt(const ActionList& plan) {
             return false;
         }
         const auto prefix = QStringView(mask).chopped(5);
+        bool hasBase = false;
         for (qsizetype i = 0; i < prefix.size(); ++i) {
             if (prefix[i] != u'%') {
+                if (isDelim(prefix[i])) {
+                    return false;
+                }
+                hasBase |= !prefix[i].isSpace();
                 continue;
             }
             const auto end = prefix.indexOf(u'%', i + 1);
@@ -55,24 +61,28 @@ static bool planCanLoseExt(const ActionList& plan) {
                 !((type == ActionType::MP3Tag || type == ActionType::Epub) && (tag == u"author" || tag == u"title"))) {
                 return false;
             }
+            // Metadata may be empty even when another field of the same file is present.
+            hasBase |= tag != u"author" && tag != u"title";
             i = end;
         }
-        return true;
+        return hasBase;
     };
     auto dateMaskEndsWithExt = [](const QString& mask) {
+        if (!mask.endsWith(u'e')) {
+            return false;
+        }
         QChar quote;
-        bool endsWithUnquotedE = false;
-        for (const QChar c : mask) {
+        bool hasBase = false;
+        for (const QChar c : QStringView(mask).chopped(1)) {
             if (c == u'"' || c == u'\'') {
                 quote = quote == c ? QChar() : quote.isNull() ? c : quote;
-                endsWithUnquotedE = false;
-            } else if (quote.isNull()) {
-                endsWithUnquotedE = (c == u'e');
-            } else {
-                endsWithUnquotedE = false;
+            } else if (isDelim(c)) {
+                hasBase = false;
+            } else if (!c.isSpace()) {
+                hasBase = true;
             }
         }
-        return endsWithUnquotedE;
+        return quote.isNull() && hasBase;
     };
     for (size_t i = 0; i < plan.size(); ++i) {
         const Action& a = plan.at(i);
@@ -91,23 +101,16 @@ static bool planCanLoseExt(const ActionList& plan) {
             }
             case ActionType::StringRepl: {
                 const auto& sr = static_cast<const ActionStringRepl&>(a);
-                if (sr.inclExt || sr.onlyExt) {
+                if (sr.inclExt || sr.onlyExt || sr.replace.isEmpty()) {
                     return true;
                 }
                 break;
             }
             case ActionType::MultstrRepl:
-                if (static_cast<const ActionMultstrRepl&>(a).includeExt) {
-                    return true;
-                }
-                break;
+            case ActionType::CharDel:
+                return true;  // deleting the whole base leaves only a leading dot
             case ActionType::StringInsert:
                 if (static_cast<const ActionStringIns&>(a).ext) {
-                    return true;
-                }
-                break;
-            case ActionType::CharDel:
-                if (static_cast<const ActionCharDel&>(a).ext) {
                     return true;
                 }
                 break;
@@ -118,11 +121,14 @@ static bool planCanLoseExt(const ActionList& plan) {
                 }
                 break;
             }
-            case ActionType::Enum:
-                if (!maskPreservesExt(static_cast<const ActionEnum&>(a).mask, a.type())) {
+            case ActionType::Enum: {
+                const auto& enumeration = static_cast<const ActionEnum&>(a);
+                // Letter numbering yields an empty string at zero or below.
+                if (enumeration.numStyle != 0 || !maskPreservesExt(enumeration.mask, a.type())) {
                     return true;
                 }
                 break;
+            }
             case ActionType::Random:
                 if (!maskPreservesExt(static_cast<const ActionRandom&>(a).mask, a.type())) {
                     return true;
@@ -183,14 +189,12 @@ bool MainWindow::confirmExtensionLoss() {
     if (!planCanLoseExt(*plan)) {
         return true;
     }
-    QStringList paths;
-    const bool skipHidden = options().skipHidden;
+    // Keep every row in order: folders consume list entries, and the core applies skipHidden.
+    QList<std::pair<QString, bool>> paths;
+    paths.reserve(qsizetype(files_.size()));
     for (size_t i = 0; i < files_.size(); ++i) {
         const File& f = files_.at(i);
-        if (f.isFolder() || (skipHidden && f.hidden)) {
-            continue;
-        }
-        paths.append(f.filePath());
+        paths.emplaceBack(f.filePath(), f.hidden);
     }
     if (paths.isEmpty()) {
         return true;
@@ -205,8 +209,6 @@ bool MainWindow::confirmExtensionLoss() {
     });
     FileList probe;
     const bool savedStop = stopFlag().exchange(false);
-    const bool savedDedup = options().numberDuplicates;
-    options().numberDuplicates = false;  // sequence numbering never changes whether a file keeps an extension
     bool canceled = false;
     {
         QEventLoop loop;
@@ -227,11 +229,11 @@ bool MainWindow::confirmExtensionLoss() {
         showTimer.setSingleShot(true);
         connect(&showTimer, &QTimer::timeout, &prog, &QDialog::open);
         QThread* th = QThread::create([&] {
-            for (const auto& path : std::as_const(paths)) {
+            for (const auto& [path, hidden] : std::as_const(paths)) {
                 if (stopFlag()) {
                     return;
                 }
-                probe.add(path);
+                probe.add(path).hidden = hidden;
             }
             plan->perform(probe, Op::Preview, [&](File&, int batchPos, int idx) {
                 if ((idx & 63) == 0) {
@@ -253,7 +255,6 @@ bool MainWindow::confirmExtensionLoss() {
         delete th;
     }
     stopFlag() = savedStop;
-    options().numberDuplicates = savedDedup;
     if (canceled) {
         return false;
     }
@@ -261,7 +262,7 @@ bool MainWindow::confirmExtensionLoss() {
     QString sampleOld, sampleNew;
     for (size_t i = 0; i < probe.size(); ++i) {
         const File& f = probe.at(i);
-        if (f.preview.isEmpty()) {
+        if (f.isFolder() || f.preview.isEmpty()) {
             continue;
         }
         const QString& oldName = f.fileName();
