@@ -15,6 +15,9 @@
 #include <algorithm>
 
 #ifdef Q_OS_WIN
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
 #include <windows.h>
 #else
 #include <unistd.h>
@@ -370,6 +373,9 @@ bool File::undoCopy(const QString& from) {
     status_ = State::Ok;
     oldName_.clear();
     sidecarsMoved_.clear();
+    if (onRenamed) {
+        onRenamed(*this, copy, from);
+    }
     followPath(from);  // the entry is the original again
     return true;
 }
@@ -461,15 +467,23 @@ void File::moveSidecars(const QString& from, const QString& to, bool revert) {
         if (src == dst || !QFileInfo::exists(src)) {
             continue;  // checked now: on Windows .xmp and .XMP are one file
         }
+#ifdef Q_OS_WIN
         if (!revert) {  // on Windows IMG.orf finds IMG.ORF: the sidecar keeps the extension it really has
-            const QFileInfo si(src);
-            const QStringList real = si.dir().entryList({si.fileName()}, QDir::Files);
-            const QString ext = real.isEmpty() ? QString() : QFileInfo(real.first()).suffix();
-            if (!ext.isEmpty() && ext != si.suffix()) {
-                src = si.absolutePath() + u'/' + real.first();
-                dst = dst.left(dst.size() - ext.size()) + ext;
+            const QString nativeSrc = QDir::toNativeSeparators(src);
+            WIN32_FIND_DATAW fd{};
+            HANDLE h = FindFirstFileW(reinterpret_cast<LPCWSTR>(nativeSrc.utf16()), &fd);
+            if (h != INVALID_HANDLE_VALUE) {
+                FindClose(h);
+                const QString realName = QString::fromWCharArray(fd.cFileName);
+                const QString ext = QFileInfo(realName).suffix();
+                const QString origExt = QFileInfo(src).suffix();
+                if (!ext.isEmpty() && ext != origExt && origExt.size() <= dst.size()) {
+                    src = extractFilePath(src) + realName;
+                    dst = dst.left(dst.size() - origExt.size()) + ext;
+                }
             }
         }
+#endif
         QString err;
         const bool onlyCase = src.compare(dst, Qt::CaseInsensitive) == 0;
         if (!onlyCase && pathExists(dst)) {
@@ -497,30 +511,93 @@ void File::fixPathAfterFolderRename(const QString& from, const QString& to) {
     }
 }
 
+QString FileList::pathKey(const QString& path) {
+    return QDir::fromNativeSeparators(path).toLower();
+}
+
+void FileList::indexPath(File* f, const QString& path) {
+    auto& bucket = byPath_[pathKey(path)];
+    if (std::find(bucket.begin(), bucket.end(), f) == bucket.end()) {
+        bucket.push_back(f);
+    }
+}
+
+void FileList::unindexPath(File* f, const QString& path) {
+    const auto it = byPath_.find(pathKey(path));
+    if (it == byPath_.end()) {
+        return;
+    }
+    auto& bucket = it.value();
+    std::erase(bucket, f);
+    if (bucket.empty()) {
+        byPath_.erase(it);
+    }
+}
+
+void FileList::remove(size_t i) {
+    File* f = items_[i].get();
+    byId_.erase(f->id());
+    unindexPath(f, f->filePath());
+    items_.erase(items_.begin() + i);
+}
+
+void FileList::removeIds(const QSet<quint64>& ids) {
+    if (ids.isEmpty()) {
+        return;
+    }
+    std::erase_if(items_, [&](const std::unique_ptr<File>& f) {
+        if (!ids.contains(f->id())) {
+            return false;
+        }
+        byId_.erase(f->id());
+        unindexPath(f.get(), f->filePath());
+        return true;
+    });
+}
+
 File& FileList::add(const QString& path) {
     items_.push_back(std::make_unique<File>(path));
-    wire(*items_.back());
-    byId_[items_.back()->id()] = items_.back().get();
-    return *items_.back();
+    File& f = *items_.back();
+    wire(f);
+    byId_[f.id()] = &f;
+    indexPath(&f, f.filePath());
+    return f;
 }
 
 void FileList::wire(File& f) {
     f.onRenamed = [this](File& who, const QString& src, const QString& dst) {
+        if (byId_.find(who.id()) != byId_.end()) {
+            unindexPath(&who, src);
+            indexPath(&who, dst);
+        }
         if (!who.isFolder()) {
             return;
         }
         const QString from = includeTrailingBackslash(src), to = includeTrailingBackslash(dst);
         for (auto& it : items_) {
             if (it.get() != &who) {
+                const QString oldP = it->filePath();
                 it->fixPathAfterFolderRename(from, to);
+                const QString newP = it->filePath();
+                if (newP != oldP) {
+                    unindexPath(it.get(), oldP);
+                    indexPath(it.get(), newP);
+                }
             }
         }
     };
     f.onSidecarMoved = [this](const QString& from, const QString& to) {  // a .xmp that is also in the list follows
-        const QString moved = QDir::fromNativeSeparators(from);          // candidates mix '/' and native separators
-        for (auto& it : items_) {
-            if (!it->isFolder() && QDir::fromNativeSeparators(it->filePath()).compare(moved, Qt::CaseInsensitive) == 0) {
-                it->followPath(to);
+        const auto it = byPath_.constFind(pathKey(from));
+        if (it == byPath_.constEnd()) {
+            return;
+        }
+        const std::vector<File*> matches = it.value();  // copy before mutating byPath_
+        for (File* entry : matches) {
+            if (!entry->isFolder()) {
+                const QString oldP = entry->filePath();
+                entry->followPath(to);
+                unindexPath(entry, oldP);
+                indexPath(entry, entry->filePath());
             }
         }
     };
@@ -532,15 +609,19 @@ void FileList::wire(File& f) {
 }
 
 File* FileList::findByPath(const QString& path) {
+    const auto it = byPath_.constFind(pathKey(path));
+    if (it == byPath_.constEnd() || it.value().empty()) {
+        return nullptr;
+    }
     const QString p = QDir::fromNativeSeparators(path);
     File* loose = nullptr;
-    for (auto& it : items_) {
-        const QString q = QDir::fromNativeSeparators(it->filePath());
+    for (File* entry : it.value()) {
+        const QString q = QDir::fromNativeSeparators(entry->filePath());
         if (q == p) {
-            return it.get();
+            return entry;
         }
-        if (!loose && q.compare(p, Qt::CaseInsensitive) == 0) {
-            loose = it.get();
+        if (!loose) {
+            loose = entry;
         }
     }
     return loose;

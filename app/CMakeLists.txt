@@ -1,7 +1,11 @@
 find_package(Qt6 REQUIRED COMPONENTS Widgets Network)
 set(CMAKE_AUTORCC ON)
 
-set(SRC main.cpp mainwindow.cpp mainwindow_files.cpp mainwindow_batch.cpp mainwindow_run.cpp devaids.cpp actionpanel.cpp appsettings.cpp dialogs.cpp icons.cpp lngtranslator.cpp helpwindow.cpp shellmenu.cpp theme.cpp updatecheck.cpp resources.qrc)
+option(ANTREN_DEVAIDS "Build developer aids (ANTREN_SHOT / ANTREN_MISSING)" OFF)
+set(SRC main.cpp mainwindow.cpp mainwindow_files.cpp mainwindow_batch.cpp mainwindow_run.cpp actionpanel.cpp appsettings.cpp dialogs.cpp icons.cpp lngtranslator.cpp helpwindow.cpp shellmenu.cpp theme.cpp updatecheck.cpp resources.qrc)
+if(ANTREN_DEVAIDS)
+    list(APPEND SRC devaids.cpp)
+endif()
 if(WIN32)
     enable_language(RC)
     # app.rc: icon, manifest (long paths, UTF-8, per-monitor DPI) and version information, generated from app.rc.in so that
@@ -20,6 +24,9 @@ endif()
 add_executable(antrenamer-qt WIN32 ${SRC})
 target_link_libraries(antrenamer-qt PRIVATE rencore Qt6::Widgets Qt6::Network)
 target_compile_definitions(antrenamer-qt PRIVATE AR_APP_VERSION="${AR_VERSION}")
+if(ANTREN_DEVAIDS)
+    target_compile_definitions(antrenamer-qt PRIVATE ANTREN_DEVAIDS)
+endif()
 # Commit of the build, shown next to a pre-release version (window title, About box). Read when CMake runs; a commit
 # rewrites .git/logs/HEAD, which makes CMake run again. No git, no commit shown.
 find_package(Git QUIET)

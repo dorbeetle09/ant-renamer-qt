@@ -1,6 +1,8 @@
 #include "mainwindow_internal.h"
 
+#include <QEventLoop>
 #include <QLockFile>
+#include <QProgressDialog>
 
 #include <cstdio>
 
@@ -24,6 +26,112 @@ bool MainWindow::confirmHiddenFiles() {
                                                "can break programs or the system. Continue?")
                                                .arg(hidden),
                                            QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+}
+
+// Fast static pre-check: true only if some action in `plan` could drop or break a file's extension.
+// Avoids probing large lists (and disk I/O like EXIF/MP3/EPUB/hashes) when the plan cannot lose extensions.
+static bool planCanLoseExt(const ActionList& plan) {
+    const bool keepExt = options().keepExtIfOmitted;
+    auto maskPreservesExt = [](const QString& mask, bool allowIf) {
+        if (allowIf && mask.contains(u"$if("_s, Qt::CaseInsensitive)) {
+            return false;
+        }
+        return mask.endsWith(u"%ext%"_s, Qt::CaseInsensitive);
+    };
+    auto dateMaskEndsWithExt = [](const QString& mask) {
+        QChar quote;
+        bool endsWithUnquotedE = false;
+        for (const QChar c : mask) {
+            if (c == u'"' || c == u'\'') {
+                quote = quote == c ? QChar() : quote.isNull() ? c : quote;
+                endsWithUnquotedE = false;
+            } else if (quote.isNull()) {
+                endsWithUnquotedE = (c == u'e');
+            } else {
+                endsWithUnquotedE = false;
+            }
+        }
+        return endsWithUnquotedE;
+    };
+    for (size_t i = 0; i < plan.size(); ++i) {
+        const Action& a = plan.at(i);
+        switch (a.type()) {
+            case ActionType::MoveString:
+            case ActionType::Case:
+                break;
+            case ActionType::ChangeExt: {
+                const auto& ce = static_cast<const ActionChangeExt&>(a);
+                const bool ok = ce.noReplace ? hasExplicitExt(u"a.x"_s + ce.newExtension)
+                                             : hasExplicitExt(u"a"_s + ce.newExtension);
+                if (!ok) {
+                    return true;
+                }
+                break;
+            }
+            case ActionType::StringRepl: {
+                const auto& sr = static_cast<const ActionStringRepl&>(a);
+                if (sr.inclExt || sr.onlyExt) {
+                    return true;
+                }
+                break;
+            }
+            case ActionType::MultstrRepl:
+                if (static_cast<const ActionMultstrRepl&>(a).includeExt) {
+                    return true;
+                }
+                break;
+            case ActionType::StringInsert:
+                if (static_cast<const ActionStringIns&>(a).ext) {
+                    return true;
+                }
+                break;
+            case ActionType::CharDel:
+                if (static_cast<const ActionCharDel&>(a).ext) {
+                    return true;
+                }
+                break;
+            case ActionType::FromList: {
+                const auto& fl = static_cast<const ActionFromList&>(a);
+                if (!fl.appendExt || fl.onlyExt) {
+                    return true;
+                }
+                break;
+            }
+            case ActionType::Enum:
+                if (!keepExt && !maskPreservesExt(static_cast<const ActionEnum&>(a).mask, false)) {
+                    return true;
+                }
+                break;
+            case ActionType::Random:
+                if (!keepExt && !maskPreservesExt(static_cast<const ActionRandom&>(a).mask, false)) {
+                    return true;
+                }
+                break;
+            case ActionType::DateTime:
+                if (!keepExt && !dateMaskEndsWithExt(static_cast<const ActionDateTime&>(a).mask)) {
+                    return true;
+                }
+                break;
+            case ActionType::MP3Tag:
+                if (!keepExt && !maskPreservesExt(static_cast<const ActionMP3&>(a).mask, true)) {
+                    return true;
+                }
+                break;
+            case ActionType::Exif:
+                if (!keepExt && !maskPreservesExt(static_cast<const ActionExif&>(a).mask, true)) {
+                    return true;
+                }
+                break;
+            case ActionType::Epub:
+                if (!keepExt && !maskPreservesExt(static_cast<const ActionEpub&>(a).mask, true)) {
+                    return true;
+                }
+                break;
+            default:  // Regexp, Unknown
+                return true;
+        }
+    }
+    return false;
 }
 
 // Removing file extensions accidentally (e.g. forgetting the 'e' token in Date & time) makes files unopenable: warn first.
@@ -51,6 +159,9 @@ bool MainWindow::confirmExtensionLoss() {
     } else if (batch_.size() == 1 && isIntentionalRemoval(batch_.at(0))) {
         return true;
     }
+    if (!planCanLoseExt(*plan)) {
+        return true;
+    }
     FileList probe;
     const bool skipHidden = options().skipHidden;
     for (size_t i = 0; i < files_.size(); ++i) {
@@ -66,8 +177,55 @@ bool MainWindow::confirmExtensionLoss() {
     stopFlag() = false;
     const bool savedDedup = options().numberDuplicates;
     options().numberDuplicates = false;  // sequence numbering never changes whether a file keeps an extension
-    plan->perform(probe, Op::Preview);
+    bool canceled = false;
+    {
+        QEventLoop loop;
+        const int total = int(probe.size() * plan->size());
+        QProgressDialog prog(tr_("Checking file extensions..."), tr_("Cancel"), 0, qMax(1, total), this);
+        prog.setWindowModality(Qt::WindowModal);
+        prog.setMinimumDuration(100000000);  // shown only by showTimer below
+        prog.setAutoClose(false);
+        prog.setAutoReset(false);
+        bool done = false;
+        connect(&prog, &QProgressDialog::canceled, &loop, [&] {
+            if (!done) {
+                canceled = true;
+                stopFlag() = true;
+            }
+        });
+        QTimer showTimer;
+        showTimer.setSingleShot(true);
+        connect(&showTimer, &QTimer::timeout, &prog, &QDialog::open);
+        QThread* th = QThread::create([&] {
+            plan->perform(probe, Op::Preview, [&](File&, int batchPos, int idx) {
+                if ((idx & 63) == 0) {
+                    const int step = batchPos * int(probe.size()) + idx;
+                    QMetaObject::invokeMethod(&prog, [&prog, step] { prog.setValue(step); }, Qt::QueuedConnection);
+                }
+            });
+        });
+        connect(th, &QThread::finished, &loop, [&] {
+            done = true;
+            loop.quit();
+        }, Qt::QueuedConnection);
+        probing_ = true;
+        setBusy(true);
+        aGo_->setEnabled(false);
+        th->start();
+        showTimer.start(300);
+        loop.exec();
+        showTimer.stop();
+        prog.hide();
+        th->wait();
+        delete th;
+        probing_ = false;
+        setBusy(false);
+        aGo_->setEnabled(true);
+    }
     options().numberDuplicates = savedDedup;
+    if (canceled) {
+        return false;
+    }
     int lost = 0;
     QString sampleOld, sampleNew;
     for (size_t i = 0; i < probe.size(); ++i) {
@@ -75,9 +233,12 @@ bool MainWindow::confirmExtensionLoss() {
         if (f.preview.isEmpty()) {
             continue;
         }
-        if (hasExplicitExt(f.fileName()) && !hasExplicitExt(f.preview)) {
+        const QString& oldName = f.fileName();
+        const bool lostExt = !hasExplicitExt(f.preview) ||
+                             extractFileName(f.preview).compare(changeFileExt(oldName, QString()), Qt::CaseInsensitive) == 0;
+        if (hasExplicitExt(oldName) && lostExt) {
             if (lost == 0) {
-                sampleOld = f.fileName();
+                sampleOld = oldName;
                 sampleNew = f.preview;
             }
             ++lost;
@@ -117,7 +278,7 @@ void MainWindow::run(Op op, int undoCount, int undoSession) {
     if (quitting_) {
         return;
     }
-    if (worker_) {
+    if (worker_ || probing_) {
         QMessageBox::information(this, windowTitle(), tr_("Application is busy: Renaming operation in progress."));
         return;
     }
@@ -126,7 +287,7 @@ void MainWindow::run(Op op, int undoCount, int undoSession) {
     }
     if (op == Op::Undo ? journal_.size() == 0
                        : (files_.size() == 0 ||
-                          (batch_.size() == 0 && panel_->currentIndex() < 0 && op != Op::Revert && op != Op::SetDates))) {
+                          (batch_.size() == 0 && panel_->currentIndex() < 0 && op != Op::SetDates))) {
         if (silent_) {
             quitSilently(2);
             return;
@@ -142,6 +303,8 @@ void MainWindow::run(Op op, int undoCount, int undoSession) {
     if ((op == Op::Rename || dryRun_) && !confirmHiddenFiles()) {
         return;
     }
+    renumberFiles();
+    renumberActions();
     if (op == Op::Rename && !confirmExtensionLoss()) {
         return;
     }
@@ -162,20 +325,17 @@ void MainWindow::run(Op op, int undoCount, int undoSession) {
     runLogStart_ = logEntries_.size();
     runErrors_ = 0;
     runRenamed_ = 0;
-    addLog(op == Op::Rename    ? tr_("Renaming process started")
-           : op == Op::Preview ? tr_("Refreshing preview")
-           : op == Op::Undo    ? tr_("Undoing the last renaming passes")
-           : op == Op::SetDates ? tr_("Setting the modification dates from the EXIF shooting dates")
-                               : tr_("Revert to previous names"),
+    addLog(op == Op::Rename     ? tr_("Renaming process started")
+           : op == Op::Preview  ? tr_("Refreshing preview")
+           : op == Op::Undo     ? tr_("Undoing the last renaming passes")
+                                : tr_("Setting the modification dates from the EXIF shooting dates"),
            State::Info);
 
-    renumberFiles();
-    renumberActions();
     aStop_->setEnabled(true);
     aGo_->setEnabled(false);
     setStatus(0, tr_("Renaming files"));
 
-    if (op != Op::Revert && op != Op::Undo && op != Op::SetDates &&
+    if (op != Op::Undo && op != Op::SetDates &&
         batch_.size() == 0) {  // empty batch: run the action configured on screen, then forget it
         auto a = panel_->makeAction(true);
         if (a) {
@@ -241,8 +401,7 @@ void MainWindow::onProgress(const Snapshot& s) {
         addLog(s.description, State(s.state), row);
     }
     if (o.realtime) {
-        const bool undo = worker_ && worker_->op() == Op::Revert;  // an undo makes one pass, whatever the batch holds
-        const int div = int(files_.size() * (undo ? 1 : batch_.size()));
+        const int div = int(files_.size() * batch_.size());
         if (div > 0 && !(worker_ && worker_->op() == Op::Undo)) {
             setStatus(int(((qint64(s.batchPos) * int(files_.size())) + s.index + 1) * 100 / div), {});
         }
@@ -392,6 +551,9 @@ void MainWindow::setBusy(bool busy) {
     aBatchEdit_->setEnabled(!busy && newUi_ && batchView_->selectedItems().size() == 1);
     aUndo_->setEnabled(!busy && journal_.size() > 0);
     aHistory_->setEnabled(!busy && journal_.size() > 0);
+    if (panel_) {
+        panel_->setEnabled(!busy);
+    }
 }
 
 void MainWindow::updateUndoState() {
@@ -513,7 +675,18 @@ void MainWindow::addLog(const QString& text, State st, const QStringList& row) {
     const QColor* colors = isDarkPalette(logView_->palette()) ? dark : light;
     item->setForeground(colors[int(st)]);
     if (currentTab_ == 2 || singleScreen_) {
-        logView_->scrollToItem(item);
+        if (!logScrollTimer_) {
+            logScrollTimer_ = new QTimer(this);
+            logScrollTimer_->setSingleShot(true);
+            connect(logScrollTimer_, &QTimer::timeout, this, [this] {
+                if (logView_) {
+                    logView_->scrollToBottom();
+                }
+            });
+        }
+        if (!logScrollTimer_->isActive()) {
+            logScrollTimer_->start(50);
+        }
     }
 }
 
@@ -696,6 +869,8 @@ void MainWindow::processCommandLine(const QStringList& args) {
             } else if (QFileInfo(p).isDir()) {
                 const AddChoice legacy{true, false, true};
                 addFiles({p}, &legacy);
+            } else if (QFileInfo(p).isFile()) {
+                addFile(native(p));
             }
         } else {
             const QFileInfo fi(

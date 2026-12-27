@@ -11,6 +11,7 @@
 
 #include <functional>
 #include <memory>
+#include <utility>
 #include <vector>
 
 namespace ren {
@@ -108,6 +109,13 @@ public:
     QString makeNewName(const QString&, bool) override;
     void save(QXmlStreamWriter&) const override;
     void load(const XmlElem&) override;
+
+private:
+    bool wildcardReady_ = false;
+    QString cachedWildcardSearch_;
+    bool cachedWildcardCase_ = true;
+    int cachedWildcardWhere_ = 0;
+    QRegularExpression cachedWildcardRe_;
 };
 
 class ActionMultstrRepl : public Action {
@@ -120,6 +128,11 @@ public:
     QString makeNewName(const QString&, bool) override;
     void save(QXmlStreamWriter&) const override;
     void load(const XmlElem&) override;
+
+private:
+    bool pairsReady_ = false;
+    QString cachedSetChars_;
+    std::vector<std::pair<QString, QString>> cachedPairs_;
 };
 
 class ActionStringIns : public Action {
@@ -298,6 +311,11 @@ public:
     QString makeNewName(const QString&, bool) override;
     void save(QXmlStreamWriter&) const override;
     void load(const XmlElem&) override;
+
+private:
+    bool reReady_ = false;
+    QString cachedExpr_;
+    QRegularExpression cachedRe_;
 };
 
 class ActionExif : public Action {

@@ -284,7 +284,7 @@ bool zipEntry(QFile& f, const QString& name, QByteArray& out) {
         if (entry != name) {
             continue;
         }
-        if (raw > kMaxEntry || comp > size || !f.seek(local)) {  // (a zip64 entry has 0xFFFFFFFF here: refused)
+        if (raw > kMaxEntry || comp > kMaxEntry || comp > size || !f.seek(local)) {  // (a zip64 entry has 0xFFFFFFFF here: refused)
             return false;
         }
         const QByteArray lh = f.read(30);

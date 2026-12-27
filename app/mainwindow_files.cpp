@@ -505,13 +505,27 @@ void MainWindow::removeSelectedFiles() {
         return;
     }
     const auto sel = fileView_->selectedItems();
-    for (QTreeWidgetItem* it : sel) {
-        if (File* f = fileOf(it)) {
-            rows_.remove(f->id());
-            files_.remove(f);
-        }
-        delete it;
+    if (sel.isEmpty()) {
+        return;
     }
+    QSet<quint64> ids;
+    ids.reserve(sel.size());
+    fileView_->setUpdatesEnabled(false);
+    if (sel.size() == fileView_->topLevelItemCount()) {
+        fileView_->clear();
+        rows_.clear();
+        files_.clear();
+    } else {
+        for (QTreeWidgetItem* it : sel) {
+            if (const quint64 id = it->data(0, IdRole).toULongLong(); id != 0) {
+                ids.insert(id);
+                rows_.remove(id);
+            }
+            delete it;
+        }
+        files_.removeIds(ids);
+    }
+    fileView_->setUpdatesEnabled(true);
     setStatus();
     updateSamplePreview();
 }
@@ -532,29 +546,21 @@ void MainWindow::removeDeadFiles() {
     if (worker_) {
         return;
     }
+    QSet<quint64> ids;
+    fileView_->setUpdatesEnabled(false);
     for (int i = fileView_->topLevelItemCount() - 1; i >= 0; --i) {
         QTreeWidgetItem* it = fileView_->topLevelItem(i);
         File* f = fileOf(it);
         if (f && !f->exists()) {
+            ids.insert(f->id());
             rows_.remove(f->id());
-            files_.remove(f);
             delete it;
         }
     }
+    files_.removeIds(ids);
+    fileView_->setUpdatesEnabled(true);
     setStatus();
     updateSamplePreview();
-}
-
-// A file added at a given row of the list (past the end: at the end).
-void MainWindow::insertFileAt(const QString& path, int row) {
-    File& f = files_.add(path);
-    f.hidden = isHiddenOrSystem(QFileInfo(path));
-    QTreeWidgetItem* item = addFileRow(f);
-    updateItem(item);
-    const int last = fileView_->topLevelItemCount() - 1;
-    if (row >= 0 && row < last) {
-        fileView_->insertTopLevelItem(row, fileView_->takeTopLevelItem(last));
-    }
 }
 
 // "Set dates from EXIF": the modification date of each file becomes its EXIF shooting date. Never automatic: a table shows the
@@ -661,30 +667,73 @@ void MainWindow::filterFiles() {
     const bool keep = dlg.keepMatching();
     QApplication::setOverrideCursor(Qt::WaitCursor);  // the EXIF date needs a read of every picture
     if (dlg.putBack() || clear) {
-        QString lastAnchor;
-        int nextRow = -1;
+        QHash<QString, QStringList> byAnchor;
+        QStringList anchorOrder;
         for (const FilterRemoved& r : std::as_const(filterRemoved_)) {
             if (!QFileInfo::exists(r.path)) {
                 continue;
             }
-            int row = fileView_->topLevelItemCount();  // the anchor is gone: at the end
-            if (nextRow >= 0 && r.anchor == lastAnchor) {
-                row = nextRow;  // several files in a row come back in their order
-            } else if (r.anchor.isEmpty()) {
-                row = 0;  // it was at the top of the list
-            } else {
-                for (int k = 0; k < fileView_->topLevelItemCount(); ++k) {
-                    const File* f = fileOf(fileView_->topLevelItem(k));
-                    if (f && f->filePath() == r.anchor) {
-                        row = k + 1;
-                        break;
-                    }
+            if (!byAnchor.contains(r.anchor)) {
+                anchorOrder << r.anchor;
+            }
+            byAnchor[r.anchor] << r.path;
+        }
+        fileView_->setUpdatesEnabled(false);
+        const int existingCount = fileView_->topLevelItemCount();
+        QList<QTreeWidgetItem*> existing;
+        existing.reserve(existingCount);
+        for (int i = existingCount - 1; i >= 0; --i) {
+            existing.append(fileView_->takeTopLevelItem(i));
+        }
+        std::reverse(existing.begin(), existing.end());
+
+        QList<QTreeWidgetItem*> ordered;
+        QList<QTreeWidgetItem*> added;
+        ordered.reserve(existingCount + int(filterRemoved_.size()));
+        auto appendForAnchor = [&](const QString& startAnchor) {
+            std::vector<QString> stack;
+            auto pushChildren = [&](const QString& anchor) {
+                const QStringList paths = byAnchor.take(anchor);
+                for (qsizetype i = paths.size() - 1; i >= 0; --i) {
+                    stack.push_back(paths[i]);
+                }
+            };
+            pushChildren(startAnchor);
+            while (!stack.empty()) {
+                const QString p = std::move(stack.back());
+                stack.pop_back();
+                File& f = files_.add(p);
+                f.hidden = isHiddenOrSystem(QFileInfo(p));
+                auto* item = new FileItem;
+                item->setData(0, IdRole, f.id());
+                item->setFlags(item->flags() & ~Qt::ItemIsDropEnabled);
+                rows_.insert(f.id(), item);
+                ordered.append(item);
+                added.append(item);
+                if (byAnchor.contains(p)) {
+                    pushChildren(p);
                 }
             }
-            insertFileAt(r.path, row);
-            lastAnchor = r.anchor;
-            nextRow = row + 1;
+        };
+        appendForAnchor(QString());
+        for (QTreeWidgetItem* it : existing) {
+            ordered.append(it);
+            if (const File* f = fileOf(it)) {
+                if (byAnchor.contains(f->filePath())) {
+                    appendForAnchor(f->filePath());
+                }
+            }
         }
+        for (const QString& anchor : std::as_const(anchorOrder)) {
+            if (byAnchor.contains(anchor)) {
+                appendForAnchor(anchor);
+            }
+        }
+        fileView_->addTopLevelItems(ordered);
+        for (QTreeWidgetItem* it : added) {
+            updateItem(it);
+        }
+        fileView_->setUpdatesEnabled(true);
         filterRemoved_.clear();
         renumberFiles();
     }
@@ -723,12 +772,25 @@ int MainWindow::applyFileFilter(const ren::FileFilter& flt, bool keep) {
             lastKept = f->filePath();
         }
     }
-    for (QTreeWidgetItem* it : std::as_const(gone)) {
-        if (File* f = fileOf(it)) {
-            rows_.remove(f->id());
-            files_.remove(f);
+    if (!gone.isEmpty()) {
+        QSet<quint64> ids;
+        ids.reserve(gone.size());
+        fileView_->setUpdatesEnabled(false);
+        if (gone.size() == fileView_->topLevelItemCount()) {
+            fileView_->clear();
+            rows_.clear();
+            files_.clear();
+        } else {
+            for (auto it = gone.rbegin(); it != gone.rend(); ++it) {
+                if (const quint64 id = (*it)->data(0, IdRole).toULongLong(); id != 0) {
+                    ids.insert(id);
+                    rows_.remove(id);
+                }
+                delete *it;
+            }
+            files_.removeIds(ids);
         }
-        delete it;
+        fileView_->setUpdatesEnabled(true);
     }
     filterRemoved_ += removed;
     lastFilter_ = flt;
@@ -768,26 +830,52 @@ void MainWindow::findFiles() {
     row->addStretch();
     v->addLayout(row);
 
+    // Cache formatted date strings per file id for the lifetime of the Find dialog so typing never repeats disk stat().
+    auto dateCache = std::make_shared<QHash<quint64, QString>>();
     // the rows that contain the text, in list order (a row hidden by "Changed only" or as a hidden file is not looked at)
-    auto hits = [this, edit]() {
+    auto hits = [this, edit, dateCache]() {
         QList<QTreeWidgetItem*> out;
         const QString needle = edit->text().trimmed();
         if (needle.isEmpty()) {
             return out;
         }
+        const QLocale loc;
+        const bool mayMatchDate =
+            std::any_of(needle.cbegin(), needle.cend(), [](QChar c) { return c.isDigit() || c == u'-' || c == u':' || c == u'/'; }) ||
+            loc.amText().contains(needle, Qt::CaseInsensitive) || loc.pmText().contains(needle, Qt::CaseInsensitive);
+        auto dateText = [&](QTreeWidgetItem* it, const File& f) -> const QString& {
+            auto found = dateCache->constFind(f.id());
+            if (found != dateCache->constEnd()) {
+                return found.value();
+            }
+            auto colDate = [&](int col, auto fetch) -> QDateTime {
+                const QVariant val = it->data(col, SortRole);
+                if (val.isValid()) {
+                    const qint64 ms = val.toLongLong();
+                    return ms != 0 ? QDateTime::fromMSecsSinceEpoch(ms) : QDateTime();
+                }
+                return fetch();
+            };
+            QString text;
+            for (const QDateTime& d : {colDate(ColModified, [&] { return f.modifiedDate(); }),
+                                       colDate(ColCreated, [&] { return f.createdDate(); })}) {
+                if (d.isValid()) {
+                    text += d.toString(u"yyyy-MM-dd HH:mm:ss"_s) + u'\n' + loc.toString(d, QLocale::ShortFormat) + u'\n';
+                }
+            }
+            return dateCache->insert(f.id(), std::move(text)).value();
+        };
         for (int i = 0; i < fileView_->topLevelItemCount(); ++i) {
             QTreeWidgetItem* it = fileView_->topLevelItem(i);
             const File* f = fileOf(it);
             if (!f || it->isHidden()) {
                 continue;
             }
-            QString hay = f->fileName() + u'\n' + f->fileFolder() + u'\n';
-            for (const QDateTime& d : {f->modifiedDate(), f->createdDate()}) {
-                if (d.isValid()) {
-                    hay += d.toString(u"yyyy-MM-dd HH:mm:ss"_s) + u'\n' + QLocale().toString(d, QLocale::ShortFormat) + u'\n';
-                }
+            if (f->fileName().contains(needle, Qt::CaseInsensitive) || f->fileFolder().contains(needle, Qt::CaseInsensitive)) {
+                out << it;
+                continue;
             }
-            if (hay.contains(needle, Qt::CaseInsensitive)) {
+            if (mayMatchDate && dateText(it, *f).contains(needle, Qt::CaseInsensitive)) {
                 out << it;
             }
         }

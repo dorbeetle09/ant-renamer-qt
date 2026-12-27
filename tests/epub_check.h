@@ -115,5 +115,26 @@ inline void epubChecks() {
         readEpub(write(u"j.epub"_s, junk), info);  // reaching the next line is the check
         QByteArray out;
         CHECK_EQ(inflateRaw(QByteArray(100, '\xFF'), out, 1000) ? u"ok"_s : u"none"_s, QStringLiteral("none"));
+
+        // oversized compressed entry (comp > kMaxEntry while raw is small) must be refused before reading
+        constexpr quint32 kBigComp = 4u * 1024u * 1024u + 16u;
+        const QByteArray name = "META-INF/container.xml";
+        const QByteArray lh = QByteArray("PK\x03\x04", 4) + le(20, 2) + le(0, 2) + le(8, 2) + le(0, 4) + le(0, 4) +
+                              le(kBigComp, 4) + le(16, 4) + le(name.size(), 2) + le(0, 2) + name;
+        const quint32 cdOff = quint32(lh.size()) + kBigComp;
+        const QByteArray cd = QByteArray("PK\x01\x02", 4) + le(20, 2) + le(20, 2) + le(0, 2) + le(8, 2) + le(0, 4) +
+                              le(0, 4) + le(kBigComp, 4) + le(16, 4) + le(name.size(), 2) + le(0, 2) + le(0, 2) +
+                              le(0, 2) + le(0, 2) + le(0, 4) + le(0, 4) + name;
+        const QByteArray eocd = QByteArray("PK\x05\x06", 4) + le(0, 4) + le(1, 2) + le(1, 2) + le(cd.size(), 4) +
+                                le(cdOff, 4) + le(0, 2);
+        const QString bigPath = td.filePath(u"bigcomp.epub"_s);
+        QFile bf(bigPath);
+        if (bf.open(QIODevice::WriteOnly)) {
+            bf.write(lh);
+            bf.seek(cdOff);
+            bf.write(cd + eocd);
+            bf.close();
+        }
+        CHECK_EQ(readEpub(bigPath, info) ? u"ok"_s : u"none"_s, QStringLiteral("none"));
     }
 }

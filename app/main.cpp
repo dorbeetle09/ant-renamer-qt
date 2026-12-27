@@ -1,4 +1,6 @@
+#ifdef ANTREN_DEVAIDS
 #include "devaids.h"
+#endif
 #include "appsettings.h"
 #include "dialogs.h"
 #include "icons.h"
@@ -136,8 +138,10 @@ int main(int argc, char** argv) {
         w.show();
     }
     w.processCommandLine(args);
+#ifdef ANTREN_DEVAIDS
     if (!silent) {
         runDeveloperAids(w, app);
     }
+#endif
     return app.exec();
 }

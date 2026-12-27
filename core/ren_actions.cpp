@@ -94,15 +94,20 @@ QString withExt(const QString& fn, const QString& ext) {
     return changeFileExt(extractFileName(fn), ext.isEmpty() ? QString() : u'.' + ext);
 }
 
-// True when `name` already ends with an explicit non-numeric extension (e.g. ".png", ".mp3"); false for no dot or
-// numeric-only dot segments like "2026.12.16" so date masks with dots still keep the original extension.
 // Appends the original extension of `fn` when Options::keepExtIfOmitted is on and the mask did not supply one.
-QString maybeKeepExt(QString r, const QString& fn, bool plainFolder, bool usedExt) {
+// An extension-like tail in `r` only counts as explicit when it already matches the original extension or appears
+// literally in `mask`, so dots inside base names or tags ("Mr. Brightside", "v2.beta") never suppress preservation.
+QString maybeKeepExt(QString r, const QString& fn, bool plainFolder, bool usedExt, const QString& mask = {}) {
     if (!options().keepExtIfOmitted || plainFolder || usedExt || r.isEmpty()) {
         return r;
     }
     const QString origExt = extractFileExt(fn);
-    if (!origExt.isEmpty() && !hasExplicitExt(r)) {
+    if (origExt.isEmpty() || r.endsWith(origExt, Qt::CaseInsensitive)) {
+        return r;
+    }
+    const bool explicitInMask =
+        hasExplicitExt(r) && (mask.isEmpty() || mask.contains(extractFileExt(r), Qt::CaseInsensitive));
+    if (!explicitInMask) {
         r += origExt;
     }
     return r;
@@ -441,17 +446,20 @@ void numberDuplicates(std::vector<DupItem>& items) {
         exts.sort();
         for (const QString& e : std::as_const(exts)) {
             QList<int>& l = byExt[e];
-            QHash<int, qint64> when;
-            for (int i : l) {
-                when[i] = shotMs(items[i].source);
-            }
-            std::stable_sort(l.begin(), l.end(), [&](int a, int b) {
-                if (when[a] != when[b]) {
-                    return when[a] < when[b];
+            if (l.size() > 1) {
+                QHash<int, qint64> when;
+                when.reserve(l.size());
+                for (int i : l) {
+                    when[i] = shotMs(items[i].source);
                 }
-                const int c = col.compare(extractFileName(items[a].source), extractFileName(items[b].source));
-                return c != 0 ? c < 0 : items[a].source < items[b].source;
-            });
+                std::stable_sort(l.begin(), l.end(), [&](int a, int b) {
+                    if (when[a] != when[b]) {
+                        return when[a] < when[b];
+                    }
+                    const int c = col.compare(extractFileName(items[a].source), extractFileName(items[b].source));
+                    return c != 0 ? c < 0 : items[a].source < items[b].source;
+                });
+            }
             const qint64 maxNum = qint64(startNum) + qMax<qint64>(0, qint64(l.size()) - 1);
             const int width = qMax(minDigits, int(QString::number(maxNum).size()));
             qint64 n = startNum;
@@ -699,21 +707,28 @@ QString ActionStringRepl::makeNewName(const QString& fn, bool isFolder) {
     QString r = oldName;
     if (!search.isEmpty() && wildcards) {
         // '*' and '?' are wildcards, everything else is literal; the replacement stays literal.
-        QString pat;
-        for (const QChar c : search) {
-            pat += c == u'*' ? QStringLiteral(".*?") : c == u'?' ? QStringLiteral(".") : QRegularExpression::escape(c);
+        if (!wildcardReady_ || cachedWildcardSearch_ != search || cachedWildcardCase_ != caseSens ||
+            cachedWildcardWhere_ != where) {
+            QString pat;
+            for (const QChar c : search) {
+                pat += c == u'*' ? QStringLiteral(".*?") : c == u'?' ? QStringLiteral(".") : QRegularExpression::escape(c);
+            }
+            if (where == 1) {
+                pat.prepend(u"\\A"_s);
+            } else if (where == 2) {
+                pat.append(u"\\z"_s);
+            }
+            cachedWildcardRe_ = QRegularExpression(
+                pat, QRegularExpression::DotMatchesEverythingOption |
+                         (caseSens ? QRegularExpression::NoPatternOption : QRegularExpression::CaseInsensitiveOption));
+            cachedWildcardSearch_ = search;
+            cachedWildcardCase_ = caseSens;
+            cachedWildcardWhere_ = where;
+            wildcardReady_ = true;
         }
-        if (where == 1) {
-            pat.prepend(u"\\A"_s);
-        } else if (where == 2) {
-            pat.append(u"\\z"_s);
-        }
-        QRegularExpression re(pat,
-                              QRegularExpression::DotMatchesEverythingOption |
-                                  (caseSens ? QRegularExpression::NoPatternOption : QRegularExpression::CaseInsensitiveOption));
         QString out;
         qsizetype last = 0;
-        for (auto it = re.globalMatch(r); it.hasNext();) {
+        for (auto it = cachedWildcardRe_.globalMatch(r); it.hasNext();) {
             const auto m = it.next();
             if (m.capturedLength() == 0) {
                 continue;  // "*" alone would match the empty string everywhere
@@ -796,13 +811,19 @@ QString ActionMultstrRepl::makeNewName(const QString& fn, bool isFolder) {
     if (repairEncoding) {
         r = repairUtf8(r);
     }
-    for (const QString& line : splitLines(setChars)) {
-        int tab = line.indexOf(u'\t');
-        const QString src = tab < 0 ? QString() : line.left(tab);
-        if (src.isEmpty()) {
-            continue;
+    if (!pairsReady_ || cachedSetChars_ != setChars) {
+        cachedPairs_.clear();
+        for (const QString& line : splitLines(setChars)) {
+            const int tab = int(line.indexOf(u'\t'));
+            if (tab > 0) {
+                cachedPairs_.emplace_back(line.left(tab), line.mid(tab + 1));
+            }
         }
-        r.replace(src, line.mid(tab + 1), cs);
+        cachedSetChars_ = setChars;
+        pairsReady_ = true;
+    }
+    for (const auto& [src, dst] : cachedPairs_) {
+        r.replace(src, dst, cs);
     }
     if (!withExt) {
         r += extractFileExt(fn);
@@ -1007,7 +1028,7 @@ QString ActionEnum::makeNewName(const QString& fn, bool isFolder) {
         return getTag(t, v);
     });
     counter_.cur += increment;
-    return maybeKeepExt(std::move(r), fn, plainFolder(), usedExt);
+    return maybeKeepExt(std::move(r), fn, plainFolder(), usedExt, mask);
 }
 void ActionEnum::save(QXmlStreamWriter& w) const {
     // The Delphi version stored Increment in "Restart" by mistake; fixed here.
@@ -1098,7 +1119,7 @@ QString ActionMP3::makeNewName(const QString& fn, bool isFolder) {
         setInfo(tr("No usable tag: the new name would be empty"));
         return {};
     }
-    return maybeKeepExt(std::move(r), fn, plainFolder(), usedExt);
+    return maybeKeepExt(std::move(r), fn, plainFolder(), usedExt, mask);
 }
 void ActionMP3::save(QXmlStreamWriter& w) const {
     begin(w, "MP3", {{"Mask", mask}, {"TwoDigit", twoDigit}});
@@ -1153,7 +1174,7 @@ QString ActionDateTime::makeNewName(const QString& fn, bool isFolder) {
             fmt += c;
         }
     }
-    return maybeKeepExt(formatDateTime(fmt, date), fn, plainFolder(), usedExt);
+    return maybeKeepExt(formatDateTime(fmt, date), fn, plainFolder(), usedExt, mask);
 }
 void ActionDateTime::save(QXmlStreamWriter& w) const {
     begin(w, "DateTime", {{"Mask", mask}, {"WhichDate", whichDate}, {"Offset", offset}});
@@ -1219,7 +1240,20 @@ bool ActionRandom::getTag(const QString& tag, QString& v) {
         return Action::getTag(tag, v);
     }
     int len = qBound(1, length, 64);
+    const QString p = method == 3 ? pool() : QString();
+    bool singleCharPool = false;
+    if (method == 3 && !p.isEmpty()) {
+        const QChar first = p[0].toLower();
+        singleCharPool = std::all_of(p.cbegin(), p.cend(), [first](QChar c) { return c.toLower() == first; });
+    }
+    int atMaxTries = 0;
+    constexpr int kMaxCollisionTries = 500;
     for (int tries = 1;; ++tries) {
+        if (stopFlag()) {
+            v.clear();
+            setInfo(tr("Operation stopped by user"));
+            return true;
+        }
         switch (method) {
             case 0:
                 v = padNum(QRandomGenerator::global()->bounded(100000000), 8);
@@ -1232,15 +1266,36 @@ bool ActionRandom::getTag(const QString& tag, QString& v) {
                 v = QUuid::createUuid().toString().toUpper();
                 break;
             case 3:
-                v = draw(len);
+                v.clear();
+                v.reserve(len);
+                for (int i = 0; i < len; ++i) {
+                    v += p[QRandomGenerator::global()->bounded(int(p.size()))];
+                }
                 break;
             default:
                 v.clear();
         }
         v = prefix + v + suffix;
         if (used_.contains(v.toLower())) {
-            if (method == 3 && tries % 20 == 0 && len < 64) {
-                ++len;  // the set is nearly used up at this length: a longer name always exists
+            if (method == 3 && singleCharPool) {
+                if (len < 64) {
+                    ++len;
+                    continue;
+                }
+                v.clear();
+                setInfo(tr("Could not generate a unique random name"));
+                return true;
+            }
+            if (method == 3 && len < 64) {
+                if (tries % 20 == 0) {
+                    ++len;  // the set is nearly used up at this length: a longer name always exists
+                }
+                continue;
+            }
+            if (++atMaxTries >= kMaxCollisionTries) {
+                v.clear();
+                setInfo(tr("Could not generate a unique random name"));
+                return true;
             }
             continue;
         }
@@ -1257,7 +1312,10 @@ QString ActionRandom::makeNewName(const QString& fn, bool isFolder) {
         }
         return getTag(t, v);
     });
-    return maybeKeepExt(std::move(r), fn, plainFolder(), usedExt);
+    if (lastError_.status != State::NotRenamed) {
+        return {};
+    }
+    return maybeKeepExt(std::move(r), fn, plainFolder(), usedExt, mask);
 }
 void ActionRandom::save(QXmlStreamWriter& w) const {
     begin(w, "Random",
@@ -1436,7 +1494,12 @@ QString ActionRegexp::makeNewName(const QString& fn, bool isFolder) {
     if (expr.isEmpty()) {
         return name;  // an empty expression matches everywhere: nothing to do
     }
-    const QRegularExpression re = makeRegex(expr);
+    if (!reReady_ || cachedExpr_ != expr) {
+        cachedRe_ = makeRegex(expr);
+        cachedExpr_ = expr;
+        reReady_ = true;
+    }
+    const QRegularExpression& re = cachedRe_;
     if (!re.isValid()) {
         // The preview shows the error as the name; a real run leaves the file alone (setInfo: "not renamed")
         setInfo(tr("Invalid regular expression: %1").arg(re.errorString()));
@@ -1524,7 +1587,7 @@ QString ActionExif::makeNewName(const QString& fn, bool isFolder) {
         setInfo(tr("No usable tag: the new name would be empty"));
         return {};
     }
-    return maybeKeepExt(std::move(r), fn, plainFolder(), usedExt);
+    return maybeKeepExt(std::move(r), fn, plainFolder(), usedExt, mask);
 }
 void ActionExif::save(QXmlStreamWriter& w) const {
     begin(w, "Exif",
@@ -1602,7 +1665,7 @@ QString ActionEpub::makeNewName(const QString& fn, bool isFolder) {
         setInfo(tr("No usable tag: the new name would be empty"));
         return {};
     }
-    return maybeKeepExt(std::move(r), fn, plainFolder(), usedExt);
+    return maybeKeepExt(std::move(r), fn, plainFolder(), usedExt, mask);
 }
 void ActionEpub::save(QXmlStreamWriter& w) const {
     begin(w, "Epub", {{"Mask", mask}, {"TwoDigit", twoDigit}});

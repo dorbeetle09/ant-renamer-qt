@@ -211,19 +211,36 @@ QList<LangInfo> availableLanguages(const QString& dir) {
     return list;
 }
 
-QString defaultLanguage() {
-    QString saved = appSettings().value(u"language"_s).toString();
-    if (!saved.isEmpty() && saved != u"?") {
-        return saved;
+QString languageForLocale(const QLocale& locale, const QStringList& availableStems) {
+    if (locale.language() == QLocale::Chinese) {
+        const auto t = locale.territory();
+        const bool trad = locale.script() == QLocale::TraditionalHanScript ||
+                          (locale.script() != QLocale::SimplifiedHanScript &&
+                           (t == QLocale::Taiwan || t == QLocale::HongKong || t == QLocale::Macao));
+        const QString want = trad ? u"Chinese (Traditional)"_s : u"Chinese (Simplified)"_s;
+        if (availableStems.contains(want)) {
+            return want;
+        }
     }
-    const QString eng = QLocale::languageToString(QLocale::system().language());
-    for (const QString& fileName : QDir(languageDir()).entryList({u"*.lng"_s}, QDir::Files, QDir::Name)) {
-        const QString stem = fileName.chopped(4);  // strip ".lng"
+    const QString eng = QLocale::languageToString(locale.language());
+    for (const QString& stem : availableStems) {
         if (stem == eng || stem.startsWith(eng + u' ')) {
             return stem;
         }
     }
     return u"English"_s;
+}
+
+QString defaultLanguage() {
+    QString saved = appSettings().value(u"language"_s).toString();
+    if (!saved.isEmpty() && saved != u"?") {
+        return saved;
+    }
+    QStringList stems;
+    for (const QString& fileName : QDir(languageDir()).entryList({u"*.lng"_s}, QDir::Files, QDir::Name)) {
+        stems << fileName.chopped(4);  // strip ".lng"
+    }
+    return languageForLocale(QLocale::system(), stems);
 }
 
 QString helpLanguageCode() {

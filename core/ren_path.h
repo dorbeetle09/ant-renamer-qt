@@ -46,16 +46,26 @@ inline QString includeTrailingBackslash(const QString& p) {
     return (p.endsWith(kSep) || p.endsWith(u'/')) ? p : p + kSep;
 }
 inline bool hasExplicitExt(const QString& name) {
-    const QString ext = extractFileExt(name);
-    if (ext.size() <= 1) {
+    const int slash = lastDelim(name);
+    const int dot = int(name.lastIndexOf(u'.'));
+    if (dot <= slash + 1) {  // no dot, or leading dot like ".gitignore"
         return false;
     }
-    for (int i = 1; i < ext.size(); ++i) {
-        if (!ext[i].isDigit()) {
-            return true;
-        }
+    const qsizetype len = name.size() - dot - 1;
+    if (len < 1 || len > 10) {
+        return false;
     }
-    return false;
+    bool hasLetter = false;
+    for (qsizetype i = dot + 1; i < name.size(); ++i) {
+        const char16_t u = name[i].unicode();
+        const bool letter = (u >= u'a' && u <= u'z') || (u >= u'A' && u <= u'Z');
+        const bool digit = u >= u'0' && u <= u'9';
+        if (!letter && !digit) {
+            return false;
+        }
+        hasLetter = hasLetter || letter;
+    }
+    return hasLetter;
 }
 
 }  // namespace ren

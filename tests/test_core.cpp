@@ -366,6 +366,23 @@ int main(int argc, char** argv) {
             CHECK_EQ(QFile::exists(r + u"d.xmp"_s) ? u"y"_s : u"n"_s, u"y"_s);
         }
 
+        // a sidecar with '[' and ']' in its name must not be treated as a glob or touch another file ("img 1.ORF")
+        {
+            QTemporaryDir bd;
+            const QString b = bd.path() + u'/';
+            for (const char* f : {"img [1].jpg", "img [1].ORF", "img [1].xmp", "img 1.ORF"}) {
+                touch(b + QString::fromLatin1(f));
+            }
+            FileList bl;
+            bl.add(b + u"img [1].jpg"_s);
+            bl.add(b + u"img [1].xmp"_s);
+            CHECK_EQ(bl.at(0).rename(u"renamed [1].jpg"_s) ? u"ok"_s : u"fail"_s, u"ok"_s);
+            CHECK_EQ(QFile::exists(b + u"renamed [1].ORF"_s) ? u"y"_s : u"n"_s, u"y"_s);
+            CHECK_EQ(QFile::exists(b + u"renamed [1].xmp"_s) ? u"y"_s : u"n"_s, u"y"_s);
+            CHECK_EQ(QFile::exists(b + u"img 1.ORF"_s) ? u"y"_s : u"n"_s, u"y"_s);
+            CHECK_EQ(bl.at(1).fileName(), u"renamed [1].xmp"_s);
+        }
+
         options().renameSidecar = false;
         fl.at(0).rename(u"z.jpg"_s);
         CHECK_EQ(has("a.jpg.xmp") + has("z.jpg.xmp"), u"yn"_s);
@@ -866,6 +883,136 @@ int main(int argc, char** argv) {
     CHECK_EQ(again.at(0).description(), mixed.at(0).description());
     CHECK_EQ(again.at(1).description(), mixed.at(1).description());
     CHECK_EQ(static_cast<ActionFromList&>(again.at(1)).listContents, u"one\ntwo"_s);
+
+    {  // hasExplicitExt & maybeKeepExt: dots inside base names or tags must not suppress extension preservation
+        CHECK_EQ(hasExplicitExt(u"song.mp3"_s) ? u"y"_s : u"n"_s, u"y"_s);
+        CHECK_EQ(hasExplicitExt(u"v2.beta.jpg"_s) ? u"y"_s : u"n"_s, u"y"_s);
+        CHECK_EQ(hasExplicitExt(u"a.txt"_s) ? u"y"_s : u"n"_s, u"y"_s);
+        CHECK_EQ(hasExplicitExt(u"archive.7z"_s) ? u"y"_s : u"n"_s, u"y"_s);
+        CHECK_EQ(hasExplicitExt(u"Mr. Brightside"_s) ? u"y"_s : u"n"_s, u"n"_s);
+        CHECK_EQ(hasExplicitExt(u"v2.beta_001"_s) ? u"y"_s : u"n"_s, u"n"_s);
+        CHECK_EQ(hasExplicitExt(u"2026.12.16"_s) ? u"y"_s : u"n"_s, u"n"_s);
+        CHECK_EQ(hasExplicitExt(u".gitignore"_s) ? u"y"_s : u"n"_s, u"n"_s);
+
+        options().keepExtIfOmitted = true;
+        {
+            ActionEnum enumKeep;
+            enumKeep.mask = u"%name%_%num%"_s;
+            enumKeep.startAt = 1;
+            enumKeep.digits = 3;
+            FileList fl;
+            fl.add(u"/data/v2.beta.jpg"_s);
+            enumKeep.perform(fl, Op::Preview);
+            CHECK_EQ(fl.at(0).preview, u"v2.beta_001.jpg"_s);
+
+            enumKeep.mask = u"%name%"_s;
+            fl.at(0).initBeforeJob();
+            enumKeep.perform(fl, Op::Preview);
+            CHECK_EQ(fl.at(0).preview, u"v2.beta.jpg"_s);
+
+            enumKeep.mask = u"%name%.txt"_s;
+            fl.at(0).initBeforeJob();
+            enumKeep.perform(fl, Op::Preview);
+            CHECK_EQ(fl.at(0).preview, u"v2.beta.txt"_s);
+
+            enumKeep.mask = u"%name%%ext%"_s;
+            fl.at(0).initBeforeJob();
+            enumKeep.perform(fl, Op::Preview);
+            CHECK_EQ(fl.at(0).preview, u"v2.beta.jpg"_s);
+        }
+        {
+            QTemporaryDir md;
+            auto makeMp3 = [&](const QString& fname, const QByteArray& title) {
+                QByteArray v1(128, '\0');
+                v1.replace(0, 3, "TAG");
+                v1.replace(3, qMin<qsizetype>(30, title.size()), title.left(30));
+                const QString p = md.filePath(fname);
+                QFile f(p);
+                if (f.open(QIODevice::WriteOnly)) {
+                    f.write(v1);
+                }
+                return p;
+            };
+            ActionMP3 mp3;
+            mp3.mask = u"%title%"_s;
+            CHECK_EQ(mp3.makeNewName(makeMp3(u"song.mp3"_s, "Mr. Brightside"), false), u"Mr. Brightside.mp3"_s);
+            CHECK_EQ(mp3.makeNewName(makeMp3(u"dre.mp3"_s, "Dr.Dre"), false), u"Dr.Dre.mp3"_s);
+        }
+        options().keepExtIfOmitted = false;
+    }
+    {  // ActionRandom method 3 with a single-character pool must not hang once lengths 1..64 are exhausted
+        ActionRandom r;
+        r.method = 3;
+        r.useDigits = false;
+        r.useLower = false;
+        r.useUpper = false;
+        r.custom = u"a"_s;
+        r.length = 1;
+        r.mask = u"%random%%ext%"_s;
+        FileList fl;
+        for (int i = 0; i < 70; ++i) {
+            fl.add(u"/data/f%1.txt"_s.arg(i));
+        }
+        r.perform(fl, Op::Preview);
+        int okCount = 0, refusedCount = 0;
+        for (size_t i = 0; i < fl.size(); ++i) {
+            if (!fl.at(i).preview.isEmpty()) {
+                ++okCount;
+            } else if (fl.at(i).status() == State::Info) {
+                ++refusedCount;
+            }
+        }
+        CHECK_EQ(QString::number(okCount), u"64"_s);
+        CHECK_EQ(QString::number(refusedCount), u"6"_s);
+    }
+    {  // FileList::removeIds batch removal keeps remaining order, byId, and path index intact
+        QTemporaryDir rd;
+        const QString d = rd.path() + u'/';
+        FileList fl;
+        QList<quint64> ids;
+        for (int i = 0; i < 5; ++i) {
+            const QString p = d + u"f%1.txt"_s.arg(i);
+            touch(p);
+            ids << fl.add(p).id();
+        }
+        fl.removeIds({ids[0], ids[2], ids[4]});
+        CHECK_EQ(QString::number(fl.size()), u"2"_s);
+        CHECK_EQ(fl.at(0).fileName() + u","_s + fl.at(1).fileName(), u"f1.txt,f3.txt"_s);
+        CHECK_EQ(QString::number(fl.byId(ids[0]) == nullptr && fl.byId(ids[2]) == nullptr && fl.byId(ids[4]) == nullptr), u"1"_s);
+        CHECK_EQ(QString::number(fl.byId(ids[1]) != nullptr && fl.byId(ids[3]) != nullptr), u"1"_s);
+        // verify path index still finds remaining files after rename + undo
+        Journal j;
+        fl.setJournal(&j);
+        ActionList al;
+        static_cast<ActionCase&>(al.add(ActionType::Case)).caseType = 2;
+        al.perform(fl, Op::Rename);
+        CHECK_EQ(fl.at(0).fileName(), u"F1.txt"_s);
+        CHECK_EQ(QString::number(fl.undoPasses(1)), u"1"_s);
+        CHECK_EQ(fl.at(0).fileName(), u"f1.txt"_s);
+    }
+    {  // cached regex / multstr replacement must invalidate lazily when fields change between makeNewName() calls
+        ActionRegexp re;
+        re.expr = u"foo"_s;
+        re.repl = u"bar"_s;
+        CHECK_EQ(re.makeNewName(u"/d/foo.txt"_s, false), u"bar.txt"_s);
+        re.expr = u"bar"_s;
+        re.repl = u"baz"_s;
+        CHECK_EQ(re.makeNewName(u"/d/bar.txt"_s, false), u"baz.txt"_s);
+
+        ActionMultstrRepl mr;
+        mr.setChars = u"a\tX\n"_s;
+        CHECK_EQ(mr.makeNewName(u"/d/ab.txt"_s, false), u"Xb.txt"_s);
+        mr.setChars = u"b\tY\n"_s;
+        CHECK_EQ(mr.makeNewName(u"/d/ab.txt"_s, false), u"aY.txt"_s);
+
+        ActionStringRepl sr;
+        sr.wildcards = true;
+        sr.search = u"a?c"_s;
+        sr.replace = u"Z"_s;
+        CHECK_EQ(sr.makeNewName(u"/d/axc.txt"_s, false), u"Z.txt"_s);
+        sr.search = u"x?z"_s;
+        CHECK_EQ(sr.makeNewName(u"/d/xyz.txt"_s, false), u"Z.txt"_s);
+    }
 
     duplicatesCheck();
     nameLengthCheck();

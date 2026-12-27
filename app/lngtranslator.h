@@ -3,7 +3,9 @@
 // English.lng and answered with the same entry of the chosen language file.
 #include <QHash>
 #include <QList>
+#include <QLocale>
 #include <QString>
+#include <QStringList>
 #include <QTranslator>
 
 struct LangInfo {
@@ -15,6 +17,7 @@ struct LangInfo {
 QList<LangInfo> availableLanguages(const QString& dir);
 QString dataPath(const QString& name);  // "Languages" / "help": next to the program, or in ../share/antrenamer-qt
 QString languageDir();                  // <exe>/Languages
+QString languageForLocale(const QLocale& locale, const QStringList& availableStems);
 QString defaultLanguage();
 QString helpLanguageCode();  // "en" or "fr": the languages the help pages exist in (English for every other language)
 void openHelp(

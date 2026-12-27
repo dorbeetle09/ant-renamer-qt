@@ -2,8 +2,10 @@
 // One entry of the list to rename, plus the list itself.
 #include <QByteArray>
 #include <QDateTime>
+#include <QHash>
 #include <QList>
 #include <QRegularExpression>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 #include <QTime>
@@ -221,11 +223,9 @@ public:
     void clear() {
         items_.clear();
         byId_.clear();
+        byPath_.clear();
     }
-    void remove(size_t i) {
-        byId_.erase(items_[i]->id());
-        items_.erase(items_.begin() + i);
-    }
+    void remove(size_t i);
     void remove(const File* f) {
         for (size_t i = 0; i < items_.size(); ++i) {
             if (items_[i].get() == f) {
@@ -234,6 +234,7 @@ public:
             }
         }
     }
+    void removeIds(const QSet<quint64>& ids);
     void sort();  // by position
 
     // The journal records every move made by the files of this list (optional, owned by the caller).
@@ -249,10 +250,14 @@ public:
     int setDatesFromExif(const std::function<void(File&)>& progress = {});
 
 private:
+    static QString pathKey(const QString& path);
+    void indexPath(File* f, const QString& path);
+    void unindexPath(File* f, const QString& path);
     void wire(File& f);
     File* findByPath(const QString& path);
     std::vector<std::unique_ptr<File>> items_;
     std::unordered_map<quint64, File*> byId_;
+    QHash<QString, std::vector<File*>> byPath_;
     Journal* journal_ = nullptr;
 };
 

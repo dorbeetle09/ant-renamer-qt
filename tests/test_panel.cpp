@@ -116,6 +116,19 @@ static int lngChecks() {
     expect(tr(fr, "Could not read %1"), u"Impossible de lire %1"_s, "real French.lng: message of the batch files");
     expect(tr(fr, "Invalid regular expression: %1"), u"Expression régulière non valide : %1"_s, "real French.lng: regular expression error");
     expect(tr(fr, "Reverted"), u"Rétabli"_s, "real French.lng: log column");
+
+    // locale -> language mapping: Traditional vs Simplified Chinese (Simplified sorts first alphabetically)
+    const QStringList stems = {u"Chinese (Simplified)"_s, u"Chinese (Traditional)"_s, u"English"_s, u"French"_s};
+    expect(languageForLocale(QLocale(u"zh_TW"_s), stems), u"Chinese (Traditional)"_s, "zh_TW -> Traditional");
+    expect(languageForLocale(QLocale(u"zh_HK"_s), stems), u"Chinese (Traditional)"_s, "zh_HK -> Traditional");
+    expect(languageForLocale(QLocale(u"zh_MO"_s), stems), u"Chinese (Traditional)"_s, "zh_MO -> Traditional");
+    expect(languageForLocale(QLocale(u"zh_Hant"_s), stems), u"Chinese (Traditional)"_s, "zh_Hant -> Traditional");
+    expect(languageForLocale(QLocale(u"zh_CN"_s), stems), u"Chinese (Simplified)"_s, "zh_CN -> Simplified");
+    expect(languageForLocale(QLocale(u"zh_SG"_s), stems), u"Chinese (Simplified)"_s, "zh_SG -> Simplified");
+    expect(languageForLocale(QLocale(u"zh_Hans"_s), stems), u"Chinese (Simplified)"_s, "zh_Hans -> Simplified");
+    expect(languageForLocale(QLocale(u"zh_Hans_TW"_s), stems), u"Chinese (Simplified)"_s, "zh_Hans_TW -> Simplified");
+    expect(languageForLocale(QLocale(u"fr_FR"_s), stems), u"French"_s, "fr_FR -> French");
+    expect(languageForLocale(QLocale(u"sw_KE"_s), stems), u"English"_s, "unknown -> English");
     return bad;
 }
 
@@ -284,10 +297,10 @@ int main(int argc, char** argv) {
         shipped(ActionType::Enum, S("Count down from 100"), {S("a.jpg"), S("b.jpg")}, {S("File 100.jpg"), S("File 099.jpg")});
         shipped(ActionType::Enum, S("Letters: name_A, name_B..."), {S("a.jpg"), S("b.jpg")}, {S("a_A.jpg"), S("b_B.jpg")});
         const QDateTime t(QDate(2026, 10, 15), QTime(22, 35, 15));
-        shipped(ActionType::DateTime, S("File date in front: 2026-10-15_name"), {S("IMG_1.jpg")}, {S("2026-10-15_IMG_1.jpg")}, t);
+        shipped(ActionType::DateTime, S("File date in front: 2026-10-15_name"), {S("IMG_1.jpg")}, {S("2026-10-15_IMG_1_000.jpg")}, t);
         shipped(ActionType::DateTime, S("Date and time in front: 20261015_223515_name"), {S("IMG_1.jpg")},
-                {S("20261015_223515_IMG_1.jpg")}, t);
-        shipped(ActionType::DateTime, S("Year/month folders: 2026/10/name"), {S("IMG_1.jpg")}, {S("2026/10/IMG_1.jpg")}, t);
+                {S("20261015_223515_IMG_1_000.jpg")}, t);
+        shipped(ActionType::DateTime, S("Year/month folders: 2026/10/name"), {S("IMG_1.jpg")}, {S("2026/10/IMG_1_000.jpg")}, t);
         shipped(ActionType::Case, S("Capital letter on every word"), {S("mon beau fichier-2.txt")}, {S("Mon Beau Fichier-2.txt")});
         shipped(ActionType::Case, S("All lower case, extension included"), {S("PHOTO Grand.JPG")}, {S("photo grand.jpg")});
         shipped(ActionType::Case, S("Lower case extension"), {S("PHOTO.JPG")}, {S("PHOTO.jpg")});

@@ -936,7 +936,7 @@ void MainWindow::saveSettings() {
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
-    if (worker_) {
+    if (worker_ || probing_) {
         QMessageBox::information(this, windowTitle(), tr_("Application is busy: Renaming operation in progress."));
         e->ignore();
         return;

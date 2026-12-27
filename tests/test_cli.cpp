@@ -164,6 +164,12 @@ int main(int argc, char** argv) {
     r = run({u"--dry-run"_s, u"-b"_s, nativeArb}, home);
     CHECK(r.code == 2);
 
+    // 7b. a single file path passed without -af (e.g. dropped onto the executable) is accepted
+    r = run({u"--dry-run"_s, u"-b"_s, nativeArb, QDir::toNativeSeparators(dir + u"/a b.txt"_s)}, home);
+    CHECK(r.code == 0);
+    CHECK(r.out.contains(u"a b.txt -> a_b.txt"_s));
+    CHECK(!r.out.contains(u"c d.txt"_s));
+
     // 8. without --dry-run the same line really renames (the control: the test would pass even if nothing worked)
     r = run({u"-q"_s, u"-b"_s, nativeArb, u"-af"_s, files}, home);
     CHECK(r.code == 0);

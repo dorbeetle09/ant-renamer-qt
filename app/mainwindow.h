@@ -212,16 +212,17 @@ private:
         QString path, anchor;
     };
     QList<FilterRemoved> filterRemoved_;  // put back from the dialog
-    void insertFileAt(const QString& path, int row);
     void showFilterState();  // the Filter button (pressed while files are hidden) and the file count
     ren::Journal journal_;  // the passes (kept between runs, see historyFile()), for Undo and the history window
     ren::FileList files_;
     ren::ActionList batch_;
     RenWorker* worker_ = nullptr;
+    bool probing_ = false;  // confirmExtensionLoss() background probe in progress
     bool clearBatchAfter_ = false;
     bool exitAfterRun_ = false;
     QStringList shellPaths_;        // paths of the Explorer menu, waiting for the last one before the question
     QTimer* shellTimer_ = nullptr;
+    QTimer* logScrollTimer_ = nullptr;
     bool dryRun_ = false;  // --dry-run: silent preview, the new names go to stdout, nothing is renamed
     bool silent_ = false;  // -q: no window, no dialog; the result is the exit code (0 done, 1 some file failed, 2 nothing done)
     int runErrors_ = 0;    // files that failed during the run in progress
