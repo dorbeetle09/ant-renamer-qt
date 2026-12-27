@@ -45,6 +45,11 @@ inline QString excludeTrailingBackslash(const QString& p) {
 inline QString includeTrailingBackslash(const QString& p) {
     return (p.endsWith(kSep) || p.endsWith(u'/')) ? p : p + kSep;
 }
+// Existing files can have suffixes outside the conservative mask heuristic below.
+inline bool hasSourceExt(const QString& name) {
+    const auto dot = name.lastIndexOf(u'.');
+    return dot > lastDelim(name) + 1 && dot + 1 < name.size();
+}
 inline bool hasExplicitExt(const QString& name) {
     const int slash = lastDelim(name);
     const int dot = int(name.lastIndexOf(u'.'));

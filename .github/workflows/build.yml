@@ -46,10 +46,11 @@ jobs:
           if (-not (Test-Path (Join-Path $qtPlugins "platforms\qoffscreen.dll"))) {
             $qtPlugins = Join-Path (Split-Path (Split-Path (Get-Command windeployqt).Source)) "plugins"
           }
-          if (Test-Path (Join-Path $qtPlugins "platforms\qoffscreen.dll")) {
-            $env:QT_PLUGIN_PATH = $qtPlugins
-            $env:QT_QPA_PLATFORM = "offscreen"
+          if (-not (Test-Path (Join-Path $qtPlugins "platforms\qoffscreen.dll") -PathType Leaf)) {
+            throw "Cannot run GUI tests without $qtPlugins\platforms\qoffscreen.dll"
           }
+          $env:QT_PLUGIN_PATH = $qtPlugins
+          $env:QT_QPA_PLATFORM = "offscreen"
           ctest --test-dir build-msvc -R "panel|filter_dialog" --output-on-failure
       - uses: actions/upload-artifact@v7
         with:

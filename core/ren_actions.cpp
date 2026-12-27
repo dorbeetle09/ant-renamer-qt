@@ -1227,14 +1227,6 @@ QString ActionRandom::pool() const {
     }
     return out.isEmpty() ? u"0123456789"_s : out;
 }
-QString ActionRandom::draw(int len) const {
-    const QString p = pool();
-    QString r;
-    for (int i = 0; i < len; ++i) {
-        r += p[QRandomGenerator::global()->bounded(int(p.size()))];
-    }
-    return r;
-}
 bool ActionRandom::getTag(const QString& tag, QString& v) {
     if (tag != u"random") {
         return Action::getTag(tag, v);

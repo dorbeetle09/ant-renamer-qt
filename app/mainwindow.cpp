@@ -101,7 +101,7 @@ MainWindow::MainWindow() {
     aUndo_->setEnabled(journal_.size() > 0);
     aHistory_->setEnabled(journal_.size() > 0);
     connect(qApp, &QApplication::applicationStateChanged, this, [this, firstActive = true](Qt::ApplicationState st) mutable {
-        if (st == Qt::ApplicationActive && !worker_) {  // back to the window: a `-q` run may have added passes
+        if (st == Qt::ApplicationActive && !isBusy()) {  // back to the window: a `-q` run may have added passes
             if (firstActive) {
                 firstActive = false;  // history was just loaded in the constructor above
                 return;
@@ -179,7 +179,7 @@ void MainWindow::buildUi() {
 // Language or interface changed: texts are looked up when widgets are made, so the interface is rebuilt. The work in progress
 // is kept.
 void MainWindow::rebuildUi() {
-    if (worker_) {
+    if (isBusy()) {
         return;
     }
     saveSettings();
@@ -300,7 +300,7 @@ void MainWindow::createActions() {
     connect(aBatchEdit_, &QAction::triggered, this, [this] { updateBatchItem(); });
     if (newUi_) {
         connect(batchView_, &QTreeWidget::itemSelectionChanged, this,
-                [this] { aBatchEdit_->setEnabled(!worker_ && batchView_->selectedItems().size() == 1); });
+                [this] { aBatchEdit_->setEnabled(!isBusy() && batchView_->selectedItems().size() == 1); });
         connect(batchView_, &QTreeWidget::itemDoubleClicked, this, [this](QTreeWidgetItem* it, int) { editBatchItem(it); });
     }
     aBatchRemoveSel_ = makeAction(tr_("Remove sel."), tr_("Remove selected actions from the batch"), TbBatchRemoveSel,
@@ -845,7 +845,7 @@ void MainWindow::loadSettings() {
 void MainWindow::startUpdateCheck() {
     const AppOptions& o = appOptions();
     const QString today = QDate::currentDate().toString(Qt::ISODate);
-    if (runsInFlatpak() || !o.checkUpdates || o.lastUpdateCheck == today || exitAfterRun_ || silent_ || worker_ ||
+    if (runsInFlatpak() || !o.checkUpdates || o.lastUpdateCheck == today || exitAfterRun_ || silent_ || isBusy() ||
         qEnvironmentVariableIsSet("ANTREN_SHOT")) {
         return;
     }
@@ -936,7 +936,7 @@ void MainWindow::saveSettings() {
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
-    if (worker_ || probing_) {
+    if (isBusy()) {
         QMessageBox::information(this, windowTitle(), tr_("Application is busy: Renaming operation in progress."));
         e->ignore();
         return;

@@ -13,7 +13,7 @@ void MainWindow::addBatchItem(Action* a) {
 }
 
 void MainWindow::addToBatch() {
-    if (worker_) {
+    if (isBusy()) {
         return;
     }
     auto a = panel_->makeAction(true);
@@ -44,7 +44,7 @@ void MainWindow::renumberActions() {
 }
 
 void MainWindow::editBatchItem(QTreeWidgetItem* item) {
-    if (worker_ || !item) {
+    if (isBusy() || !item) {
         return;
     }
     if (const Action* a = actionOf(item)) {
@@ -71,7 +71,7 @@ void MainWindow::applyEditorTo(QTreeWidgetItem* item) {
 }
 
 void MainWindow::updateBatchItem() {  // toolbar "Modify": the selected action
-    if (worker_) {
+    if (isBusy()) {
         return;
     }
     const auto sel = batchView_->selectedItems();
@@ -83,7 +83,7 @@ void MainWindow::updateBatchItem() {  // toolbar "Modify": the selected action
 }
 
 void MainWindow::validateEdit() {  // editor zone "Validate the modification": the action being edited
-    if (worker_) {
+    if (isBusy()) {
         return;
     }
     if (editIndex_.isValid()) {
@@ -100,7 +100,7 @@ void MainWindow::endEdit() {
 }
 
 void MainWindow::removeSelectedActions() {
-    if (worker_) {
+    if (isBusy()) {
         return;
     }
     renumberActions();  // view order == list order from here on
@@ -117,7 +117,7 @@ void MainWindow::removeSelectedActions() {
 }
 
 void MainWindow::clearBatch() {
-    if (worker_) {
+    if (isBusy()) {
         return;
     }
     batchView_->clear();
@@ -136,7 +136,7 @@ void MainWindow::openBatch() {
 }
 
 void MainWindow::openBatchFile(const QString& path) {
-    if (worker_) {
+    if (isBusy()) {
         return;
     }
     QSettings s = appSettings();
@@ -165,7 +165,7 @@ void MainWindow::openBatchFile(const QString& path) {
 }
 
 void MainWindow::saveBatch() {
-    if (worker_) {
+    if (isBusy()) {
         return;  // saving renumbers (re-sorts) the batch the worker is walking
     }
     QSettings s = appSettings();

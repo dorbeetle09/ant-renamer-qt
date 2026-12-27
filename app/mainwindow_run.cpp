@@ -3,8 +3,12 @@
 #include <QEventLoop>
 #include <QLockFile>
 #include <QProgressDialog>
+#include <QRegularExpression>
+#include <QScopeGuard>
+#include <QStringView>
 
 #include <cstdio>
+#include <utility>
 
 // MainWindow: running the batch (worker thread, progress, undo), the log and the command line.
 
@@ -31,12 +35,29 @@ bool MainWindow::confirmHiddenFiles() {
 // Fast static pre-check: true only if some action in `plan` could drop or break a file's extension.
 // Avoids probing large lists (and disk I/O like EXIF/MP3/EPUB/hashes) when the plan cannot lose extensions.
 static bool planCanLoseExt(const ActionList& plan) {
-    const bool keepExt = options().keepExtIfOmitted;
-    auto maskPreservesExt = [](const QString& mask, bool allowIf) {
-        if (allowIf && mask.contains(u"$if("_s, Qt::CaseInsensitive)) {
+    // A literal suffix can be quoted, escaped or consumed by an unknown tag. Only skip simple, known masks.
+    auto maskPreservesExt = [](const QString& mask, ActionType type) {
+        if (!mask.endsWith(u"%ext%"_s) || mask.contains(u'"') || mask.contains(u'$') || mask.contains(QChar(0))) {
             return false;
         }
-        return mask.endsWith(u"%ext%"_s, Qt::CaseInsensitive);
+        const auto prefix = QStringView(mask).chopped(5);
+        for (qsizetype i = 0; i < prefix.size(); ++i) {
+            if (prefix[i] != u'%') {
+                continue;
+            }
+            const auto end = prefix.indexOf(u'%', i + 1);
+            if (end < 0) {
+                return false;
+            }
+            const auto tag = prefix.mid(i + 1, end - i - 1);
+            if (tag != u"name" && tag != u"ext" && !(type == ActionType::Enum && tag == u"num") &&
+                !(type == ActionType::Random && tag == u"random") &&
+                !((type == ActionType::MP3Tag || type == ActionType::Epub) && (tag == u"author" || tag == u"title"))) {
+                return false;
+            }
+            i = end;
+        }
+        return true;
     };
     auto dateMaskEndsWithExt = [](const QString& mask) {
         QChar quote;
@@ -98,32 +119,32 @@ static bool planCanLoseExt(const ActionList& plan) {
                 break;
             }
             case ActionType::Enum:
-                if (!keepExt && !maskPreservesExt(static_cast<const ActionEnum&>(a).mask, false)) {
+                if (!maskPreservesExt(static_cast<const ActionEnum&>(a).mask, a.type())) {
                     return true;
                 }
                 break;
             case ActionType::Random:
-                if (!keepExt && !maskPreservesExt(static_cast<const ActionRandom&>(a).mask, false)) {
+                if (!maskPreservesExt(static_cast<const ActionRandom&>(a).mask, a.type())) {
                     return true;
                 }
                 break;
             case ActionType::DateTime:
-                if (!keepExt && !dateMaskEndsWithExt(static_cast<const ActionDateTime&>(a).mask)) {
+                if (!dateMaskEndsWithExt(static_cast<const ActionDateTime&>(a).mask)) {
                     return true;
                 }
                 break;
             case ActionType::MP3Tag:
-                if (!keepExt && !maskPreservesExt(static_cast<const ActionMP3&>(a).mask, true)) {
+                if (!maskPreservesExt(static_cast<const ActionMP3&>(a).mask, a.type())) {
                     return true;
                 }
                 break;
             case ActionType::Exif:
-                if (!keepExt && !maskPreservesExt(static_cast<const ActionExif&>(a).mask, true)) {
+                if (!maskPreservesExt(static_cast<const ActionExif&>(a).mask, a.type())) {
                     return true;
                 }
                 break;
             case ActionType::Epub:
-                if (!keepExt && !maskPreservesExt(static_cast<const ActionEpub&>(a).mask, true)) {
+                if (!maskPreservesExt(static_cast<const ActionEpub&>(a).mask, a.type())) {
                     return true;
                 }
                 break;
@@ -162,25 +183,34 @@ bool MainWindow::confirmExtensionLoss() {
     if (!planCanLoseExt(*plan)) {
         return true;
     }
-    FileList probe;
+    QStringList paths;
     const bool skipHidden = options().skipHidden;
     for (size_t i = 0; i < files_.size(); ++i) {
         const File& f = files_.at(i);
         if (f.isFolder() || (skipHidden && f.hidden)) {
             continue;
         }
-        probe.add(f.filePath());
+        paths.append(f.filePath());
     }
-    if (probe.size() == 0) {
+    if (paths.isEmpty()) {
         return true;
     }
-    stopFlag() = false;
+    probing_ = true;
+    setBusy(true);
+    aGo_->setEnabled(false);
+    const auto restore = qScopeGuard([this] {
+        probing_ = false;
+        setBusy(false);
+        aGo_->setEnabled(true);
+    });
+    FileList probe;
+    const bool savedStop = stopFlag().exchange(false);
     const bool savedDedup = options().numberDuplicates;
     options().numberDuplicates = false;  // sequence numbering never changes whether a file keeps an extension
     bool canceled = false;
     {
         QEventLoop loop;
-        const int total = int(probe.size() * plan->size());
+        const int total = int(paths.size() * plan->size());
         QProgressDialog prog(tr_("Checking file extensions..."), tr_("Cancel"), 0, qMax(1, total), this);
         prog.setWindowModality(Qt::WindowModal);
         prog.setMinimumDuration(100000000);  // shown only by showTimer below
@@ -197,6 +227,12 @@ bool MainWindow::confirmExtensionLoss() {
         showTimer.setSingleShot(true);
         connect(&showTimer, &QTimer::timeout, &prog, &QDialog::open);
         QThread* th = QThread::create([&] {
+            for (const auto& path : std::as_const(paths)) {
+                if (stopFlag()) {
+                    return;
+                }
+                probe.add(path);
+            }
             plan->perform(probe, Op::Preview, [&](File&, int batchPos, int idx) {
                 if ((idx & 63) == 0) {
                     const int step = batchPos * int(probe.size()) + idx;
@@ -208,9 +244,6 @@ bool MainWindow::confirmExtensionLoss() {
             done = true;
             loop.quit();
         }, Qt::QueuedConnection);
-        probing_ = true;
-        setBusy(true);
-        aGo_->setEnabled(false);
         th->start();
         showTimer.start(300);
         loop.exec();
@@ -218,10 +251,8 @@ bool MainWindow::confirmExtensionLoss() {
         prog.hide();
         th->wait();
         delete th;
-        probing_ = false;
-        setBusy(false);
-        aGo_->setEnabled(true);
     }
+    stopFlag() = savedStop;
     options().numberDuplicates = savedDedup;
     if (canceled) {
         return false;
@@ -234,9 +265,12 @@ bool MainWindow::confirmExtensionLoss() {
             continue;
         }
         const QString& oldName = f.fileName();
-        const bool lostExt = !hasExplicitExt(f.preview) ||
-                             extractFileName(f.preview).compare(changeFileExt(oldName, QString()), Qt::CaseInsensitive) == 0;
-        if (hasExplicitExt(oldName) && lostExt) {
+        if (!hasSourceExt(oldName)) {
+            continue;
+        }
+        const QString target = extractFileName(f.preview);
+        if (target.compare(changeFileExt(oldName, QString()), Qt::CaseInsensitive) == 0 ||
+            (!hasExplicitExt(target) && (!hasSourceExt(target) || !target.endsWith(extractFileExt(oldName), Qt::CaseInsensitive)))) {
             if (lost == 0) {
                 sampleOld = oldName;
                 sampleNew = f.preview;
@@ -278,7 +312,7 @@ void MainWindow::run(Op op, int undoCount, int undoSession) {
     if (quitting_) {
         return;
     }
-    if (worker_ || probing_) {
+    if (isBusy()) {
         QMessageBox::information(this, windowTitle(), tr_("Application is busy: Renaming operation in progress."));
         return;
     }
@@ -540,7 +574,7 @@ void MainWindow::quitSilently(int code) {
     QTimer::singleShot(0, qApp, [code] { QCoreApplication::exit(code); });
 }
 
-// During a run the lists, the batch and the options belong to the worker thread. Handlers also test worker_; disabling
+// During a run the lists, the batch and the options belong to the worker thread. Handlers also test isBusy(); disabling
 // the actions makes that visible and stops their shortcuts.
 void MainWindow::setBusy(bool busy) {
     for (QAction* a :
@@ -548,6 +582,15 @@ void MainWindow::setBusy(bool busy) {
           aBatchAdd_, aBatchRemoveSel_, aBatchClear_, aBatchOpen_, aBatchSave_, aUp_, aDown_, aTop_, aBottom_, aUnsort_}) {
         a->setEnabled(!busy);
     }
+    if (editBar_) {
+        editBar_->setEnabled(!busy);
+    }
+    if (findDialog_) {
+        findDialog_->setEnabled(!busy);
+    }
+    aFind_->setEnabled(!busy);
+    fileView_->setEnabled(!busy);
+    batchView_->setEnabled(!busy);
     aBatchEdit_->setEnabled(!busy && newUi_ && batchView_->selectedItems().size() == 1);
     aUndo_->setEnabled(!busy && journal_.size() > 0);
     aHistory_->setEnabled(!busy && journal_.size() > 0);
@@ -557,7 +600,7 @@ void MainWindow::setBusy(bool busy) {
 }
 
 void MainWindow::updateUndoState() {
-    setBusy(worker_ != nullptr);
+    setBusy(isBusy());
 }
 
 // A `-q` run (no window, no instance lock) can write the history file while this window is open. Its passes are merged in
@@ -588,7 +631,7 @@ void MainWindow::saveHistory() {
 // The passes of the history, newest first. Undo goes back linearly: choosing a pass undoes it and every pass after it.
 void MainWindow::showHistory() {
     refreshHistory();
-    if (worker_ || journal_.size() == 0) {
+    if (isBusy() || journal_.size() == 0) {
         return;
     }
     QDialog dlg(this);

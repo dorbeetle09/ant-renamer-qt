@@ -270,7 +270,6 @@ protected:
 
 private:
     QString pool() const;
-    QString draw(int len) const;
     QSet<QString> used_;  // the names given in this run, whatever the folder: a random name is never given twice
 };
 
@@ -374,6 +373,7 @@ public:
     Action& add(ActionType t);
     Action& add(std::unique_ptr<Action> a);  // takes ownership, appended at the end
     size_t size() const { return items_.size(); }
+    const Action& at(size_t i) const { return *items_[i]; }
     Action& at(size_t i) { return *items_[i]; }
     Action* byId(quint64 id) const {  // nullptr if that action is no longer in the batch
         for (const auto& a : items_) {

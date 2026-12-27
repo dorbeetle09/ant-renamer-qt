@@ -212,6 +212,7 @@ void MainWindow::updateItem(QTreeWidgetItem* item) {
 }
 
 void MainWindow::updateAllItems() {
+    findDates_.clear();
     fileView_->setUpdatesEnabled(false);
     for (int i = 0; i < fileView_->topLevelItemCount(); ++i) {
         updateItem(fileView_->topLevelItem(i));
@@ -294,7 +295,7 @@ void MainWindow::addFolderContents(const QString& dir, const AddChoice& c) {
 
 // With no choice every path is added as is; otherwise folders are expanded.
 void MainWindow::addFiles(const QStringList& paths, const AddChoice* choice, bool popup) {
-    if (worker_) {
+    if (isBusy()) {
         return;  // the list belongs to the worker thread during a run
     }
     setStatus(0, tr_("Adding files"));
@@ -387,7 +388,7 @@ void MainWindow::addShellPaths(const QStringList& paths) {
 }
 
 void MainWindow::importShellPaths() {
-    if (worker_) {
+    if (isBusy()) {
         shellTimer_->start(400);  // a run is going on: try again afterwards, the files must not be lost
         return;
     }
@@ -405,14 +406,14 @@ void MainWindow::importShellPaths() {
 // The question is asked once the drop is over: a modal window opened inside the drop handler stays behind the file
 // manager, which is still waiting for the end of its drag.
 void MainWindow::filesDropped(const QStringList& paths) {
-    if (worker_ || paths.isEmpty()) {
+    if (isBusy() || paths.isEmpty()) {
         return;
     }
     QTimer::singleShot(0, this, [this, paths] { importDropped(paths); });
 }
 
 void MainWindow::importDropped(const QStringList& paths, bool fromShell) {
-    if (worker_) {
+    if (isBusy()) {
         return;
     }
     if (qEnvironmentVariableIsSet("AR_DEBUG_DROP")) {  // what arrives here, whichever way (list, window, shell)
@@ -501,7 +502,7 @@ void MainWindow::renumberFiles() {
 }
 
 void MainWindow::removeSelectedFiles() {
-    if (worker_) {
+    if (isBusy()) {
         return;
     }
     const auto sel = fileView_->selectedItems();
@@ -531,7 +532,7 @@ void MainWindow::removeSelectedFiles() {
 }
 
 void MainWindow::removeAllFiles() {
-    if (worker_) {
+    if (isBusy()) {
         return;
     }
     fileView_->clear();
@@ -543,7 +544,7 @@ void MainWindow::removeAllFiles() {
 }
 
 void MainWindow::removeDeadFiles() {
-    if (worker_) {
+    if (isBusy()) {
         return;
     }
     QSet<quint64> ids;
@@ -567,7 +568,7 @@ void MainWindow::removeDeadFiles() {
 // old and the new date of every file, with the safeguards written out, and nothing happens before the button is pressed.
 // The run goes through the worker (log, history, undo like a renaming).
 void MainWindow::setDatesFromExif() {
-    if (worker_) {
+    if (isBusy()) {
         return;
     }
     if (files_.size() == 0) {
@@ -647,7 +648,7 @@ void MainWindow::setDatesFromExif() {
 // criterion left ticked while the files are put back) gives every file back and filters nothing. A file comes back right
 // after the file that was before it when it was taken out (at the end if that one is gone).
 void MainWindow::filterFiles() {
-    if (worker_) {
+    if (isBusy()) {
         return;
     }
     if (files_.size() == 0 && filterRemoved_.isEmpty()) {
@@ -680,9 +681,14 @@ void MainWindow::filterFiles() {
         }
         fileView_->setUpdatesEnabled(false);
         const int existingCount = fileView_->topLevelItemCount();
+        QList<QTreeWidgetItem*> hidden;
         QList<QTreeWidgetItem*> existing;
         existing.reserve(existingCount);
         for (int i = existingCount - 1; i >= 0; --i) {
+            auto* item = fileView_->topLevelItem(i);
+            if (item->isHidden()) {
+                hidden.append(item);
+            }
             existing.append(fileView_->takeTopLevelItem(i));
         }
         std::reverse(existing.begin(), existing.end());
@@ -730,6 +736,9 @@ void MainWindow::filterFiles() {
             }
         }
         fileView_->addTopLevelItems(ordered);
+        for (auto* item : std::as_const(hidden)) {
+            item->setHidden(true);
+        }
         for (QTreeWidgetItem* it : added) {
             updateItem(it);
         }
@@ -803,6 +812,7 @@ int MainWindow::applyFileFilter(const ren::FileFilter& flt, bool keep) {
 // wraps round) and select it; "Select all" selects every match, to remove or move them together. The window stays open (it does
 // not block the list) and is made again at each Ctrl+F, so it always speaks the language of the moment.
 void MainWindow::findFiles() {
+    findDates_.clear();
     if (findDialog_) {
         findDialog_->show();
         findDialog_->raise();
@@ -830,10 +840,8 @@ void MainWindow::findFiles() {
     row->addStretch();
     v->addLayout(row);
 
-    // Cache formatted date strings per file id for the lifetime of the Find dialog so typing never repeats disk stat().
-    auto dateCache = std::make_shared<QHash<quint64, QString>>();
     // the rows that contain the text, in list order (a row hidden by "Changed only" or as a hidden file is not looked at)
-    auto hits = [this, edit, dateCache]() {
+    auto hits = [this, edit]() {
         QList<QTreeWidgetItem*> out;
         const QString needle = edit->text().trimmed();
         if (needle.isEmpty()) {
@@ -844,13 +852,13 @@ void MainWindow::findFiles() {
             std::any_of(needle.cbegin(), needle.cend(), [](QChar c) { return c.isDigit() || c == u'-' || c == u':' || c == u'/'; }) ||
             loc.amText().contains(needle, Qt::CaseInsensitive) || loc.pmText().contains(needle, Qt::CaseInsensitive);
         auto dateText = [&](QTreeWidgetItem* it, const File& f) -> const QString& {
-            auto found = dateCache->constFind(f.id());
-            if (found != dateCache->constEnd()) {
+            auto found = findDates_.constFind(f.id());
+            if (found != findDates_.constEnd()) {
                 return found.value();
             }
             auto colDate = [&](int col, auto fetch) -> QDateTime {
                 const QVariant val = it->data(col, SortRole);
-                if (val.isValid()) {
+                if (!fileView_->isColumnHidden(col) && val.isValid()) {
                     const qint64 ms = val.toLongLong();
                     return ms != 0 ? QDateTime::fromMSecsSinceEpoch(ms) : QDateTime();
                 }
@@ -863,7 +871,7 @@ void MainWindow::findFiles() {
                     text += d.toString(u"yyyy-MM-dd HH:mm:ss"_s) + u'\n' + loc.toString(d, QLocale::ShortFormat) + u'\n';
                 }
             }
-            return dateCache->insert(f.id(), std::move(text)).value();
+            return findDates_.insert(f.id(), std::move(text)).value();
         };
         for (int i = 0; i < fileView_->topLevelItemCount(); ++i) {
             QTreeWidgetItem* it = fileView_->topLevelItem(i);
@@ -912,13 +920,14 @@ void MainWindow::findFiles() {
         }
         info->setText(list.isEmpty() ? tr_("No file found") : tr_("%1 file(s) selected").arg(list.size()));
     });
+    connect(dlg, &QDialog::finished, this, [this] { findDates_.clear(); });
     findDialog_ = dlg;
     dlg->show();
     edit->setFocus();
 }
 
 void MainWindow::fileHeaderMenu(const QPoint& pos) {
-    if (worker_) {
+    if (isBusy()) {
         return;
     }
     QMenu m;
@@ -950,7 +959,7 @@ void MainWindow::fileHeaderMenu(const QPoint& pos) {
 }
 
 void MainWindow::sortFilesBy(int column) {
-    if (worker_) {
+    if (isBusy()) {
         return;
     }
     // Own state: Qt's header may already have toggled its indicator by the time sectionClicked fires.
@@ -963,7 +972,7 @@ void MainWindow::sortFilesBy(int column) {
 }
 
 void MainWindow::unsortFiles() {
-    if (worker_) {
+    if (isBusy()) {
         return;
     }
     sortColumn_ = -1;
@@ -974,7 +983,7 @@ void MainWindow::unsortFiles() {
 // mode: 0 up, 1 down, 2 top, 3 bottom. Works on the files list and on the batch list.
 void MainWindow::moveItems(int mode) {
     QTreeWidget* t = currentList();
-    if (!t || worker_) {
+    if (!t || isBusy()) {
         return;
     }
     QList<QTreeWidgetItem*> sel = t->selectedItems();
@@ -1037,7 +1046,7 @@ void MainWindow::moveItems(int mode) {
 
 // --- sample preview (one file, current action) ---
 void MainWindow::updateSamplePreview() {
-    if (!isVisible() || worker_ || !previewGroup_->isChecked()) {
+    if (!isVisible() || isBusy() || !previewGroup_->isChecked()) {
         return;
     }
     previewOld_->clear();

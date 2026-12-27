@@ -15,6 +15,7 @@ inline void epubChecks() {
         QString name;
         QByteArray data;
         bool deflate;
+        int emptyBlocks = 0;
     };
     auto zip = [&](const QList<Entry>& entries) {
         QByteArray body, cd;
@@ -23,6 +24,8 @@ inline void epubChecks() {
             if (e.deflate) {
                 comp = qCompress(e.data, 9).mid(6);  // 4-byte size + 2-byte zlib header, then raw deflate, then adler32
                 comp.chop(4);
+                // Non-final empty stored blocks increase only the compressed size.
+                comp.prepend(QByteArray("\0\0\0\xff\xff", 5).repeated(e.emptyBlocks));
             }
             const QByteArray name = e.name.toUtf8();
             const quint32 method = e.deflate ? 8 : 0;
@@ -116,25 +119,13 @@ inline void epubChecks() {
         QByteArray out;
         CHECK_EQ(inflateRaw(QByteArray(100, '\xFF'), out, 1000) ? u"ok"_s : u"none"_s, QStringLiteral("none"));
 
-        // oversized compressed entry (comp > kMaxEntry while raw is small) must be refused before reading
-        constexpr quint32 kBigComp = 4u * 1024u * 1024u + 16u;
-        const QByteArray name = "META-INF/container.xml";
-        const QByteArray lh = QByteArray("PK\x03\x04", 4) + le(20, 2) + le(0, 2) + le(8, 2) + le(0, 4) + le(0, 4) +
-                              le(kBigComp, 4) + le(16, 4) + le(name.size(), 2) + le(0, 2) + name;
-        const quint32 cdOff = quint32(lh.size()) + kBigComp;
-        const QByteArray cd = QByteArray("PK\x01\x02", 4) + le(20, 2) + le(20, 2) + le(0, 2) + le(8, 2) + le(0, 4) +
-                              le(0, 4) + le(kBigComp, 4) + le(16, 4) + le(name.size(), 2) + le(0, 2) + le(0, 2) +
-                              le(0, 2) + le(0, 2) + le(0, 4) + le(0, 4) + name;
-        const QByteArray eocd = QByteArray("PK\x05\x06", 4) + le(0, 4) + le(1, 2) + le(1, 2) + le(cd.size(), 4) +
-                                le(cdOff, 4) + le(0, 2);
-        const QString bigPath = td.filePath(u"bigcomp.epub"_s);
-        QFile bf(bigPath);
-        if (bf.open(QIODevice::WriteOnly)) {
-            bf.write(lh);
-            bf.seek(cdOff);
-            bf.write(cd + eocd);
-            bf.close();
-        }
-        CHECK_EQ(readEpub(bigPath, info) ? u"ok"_s : u"none"_s, QStringLiteral("none"));
+        // Both streams decode to the same valid container. Only the second exceeds the compressed limit.
+        constexpr int limit = 4 * 1024 * 1024;
+        const int blocks = (limit - int(qCompress(container, 9).size() - 10)) / 5;
+        auto padded = [&](int count) {
+            return zip({{u"META-INF/container.xml"_s, container, true, count}, {u"OEBPS/content.opf"_s, opf, true}});
+        };
+        CHECK_EQ(readEpub(write(u"within.epub"_s, padded(blocks)), info) ? result(info) : u"bad"_s, expected);
+        CHECK_EQ(readEpub(write(u"over.epub"_s, padded(blocks + 1)), info) ? u"ok"_s : u"none"_s, u"none"_s);
     }
 }

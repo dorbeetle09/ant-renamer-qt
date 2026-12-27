@@ -4,6 +4,7 @@
 #include "ren_actions.h"
 #include "ren_files.h"
 
+#include <QHash>
 #include <QMainWindow>
 #include <QPersistentModelIndex>
 #include <QPointer>
@@ -156,6 +157,7 @@ private:
     void filterFiles();  // keep or remove the files of the list by name, date, time of the day and size (the Filter button)
     int applyFileFilter(const ren::FileFilter& flt, bool keep);  // the pass itself, also used by the command line; returns how many went
     void findFiles();  // Ctrl+F: the Find window (name, folder, dates), which selects what it finds
+    QHash<quint64, QString> findDates_;
     QPointer<QDialog> findDialog_;  // non-modal, deleted when closed
     void fileHeaderMenu(const QPoint& pos);
     void sortFilesBy(int column);
@@ -198,6 +200,7 @@ private:
     void refreshHistory();  // takes in the passes a `-q` run wrote to the history file while this window was open
     void onProgress(const Snapshot& s);
     void onFinished();
+    bool isBusy() const { return worker_ || probing_; }
     void setBusy(bool busy);  // disables what would modify the lists, the batch or the options while a run is in progress
 
     // log

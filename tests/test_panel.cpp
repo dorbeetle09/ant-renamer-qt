@@ -322,8 +322,9 @@ int main(int argc, char** argv) {
             FileList fl;
             for (const char* f : {"a.jpg", "b.jpg", "c.jpg", "d.jpg", "e.jpg"}) {
                 QFile w(td.path() + u'/' + QString::fromLatin1(f));
-                w.open(QIODevice::WriteOnly);
-                w.write("x");
+                if (!w.open(QIODevice::WriteOnly) || w.write("x") != 1) {
+                    return QStringList{};
+                }
                 fl.add(w.fileName());
             }
             panel.selectAction(int(ActionType::Random));

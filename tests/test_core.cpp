@@ -885,6 +885,9 @@ int main(int argc, char** argv) {
     CHECK_EQ(static_cast<ActionFromList&>(again.at(1)).listContents, u"one\ntwo"_s);
 
     {  // hasExplicitExt & maybeKeepExt: dots inside base names or tags must not suppress extension preservation
+        CHECK_EQ(hasSourceExt(u"site.webmanifest"_s) ? u"y"_s : u"n"_s, u"y"_s);
+        CHECK_EQ(hasSourceExt(u"dir.x/.gitignore"_s) ? u"y"_s : u"n"_s, u"n"_s);
+        CHECK_EQ(hasSourceExt(u"a."_s) ? u"y"_s : u"n"_s, u"n"_s);
         CHECK_EQ(hasExplicitExt(u"song.mp3"_s) ? u"y"_s : u"n"_s, u"y"_s);
         CHECK_EQ(hasExplicitExt(u"v2.beta.jpg"_s) ? u"y"_s : u"n"_s, u"y"_s);
         CHECK_EQ(hasExplicitExt(u"a.txt"_s) ? u"y"_s : u"n"_s, u"y"_s);
