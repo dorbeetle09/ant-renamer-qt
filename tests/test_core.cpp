@@ -525,6 +525,12 @@ int main(int argc, char** argv) {
         d.mask = u"'file_'yyyy'_'e"_s;  // f and e inside single quotes stay literal, never expanded into quotes
         CHECK_EQ(d.makeNewName(dir + u"stamp.txt"_s, false).left(5), u"file_"_s);
         CHECK_EQ(d.makeNewName(dir + u"stamp.txt"_s, false).right(5), u"_.txt"_s);
+        options().keepExtIfOmitted = true;
+        d.mask = u"f'.webmanifest'"_s;
+        CHECK_EQ(d.makeNewName(dir + u"stamp.txt"_s, false), u"stamp.webmanifest"_s);
+        d.mask = u"f\".webmanifest\""_s;
+        CHECK_EQ(d.makeNewName(dir + u"stamp.txt"_s, false), u"stamp.webmanifest"_s);
+        options().keepExtIfOmitted = false;
         QFile::remove(dir + u"stamp.txt"_s);
     }
     {  // file tags: size and checksums of "abc"

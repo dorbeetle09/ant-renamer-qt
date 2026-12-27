@@ -1175,7 +1175,8 @@ QString ActionDateTime::makeNewName(const QString& fn, bool isFolder) {
             fmt += c;
         }
     }
-    return maybeKeepExt(formatDateTime(fmt, date), fn, plainFolder(), usedExt, mask);
+    const bool quotedEnd = mask.endsWith(u'\'') || mask.endsWith(u'"');
+    return maybeKeepExt(formatDateTime(fmt, date), fn, plainFolder(), usedExt, quotedEnd ? mask.chopped(1) : mask);
 }
 void ActionDateTime::save(QXmlStreamWriter& w) const {
     begin(w, "DateTime", {{"Mask", mask}, {"WhichDate", whichDate}, {"Offset", offset}});

@@ -62,6 +62,27 @@ struct ExtensionLossTest {
         plan.add(ActionType::CharDel);
         CHECK(!window.confirmExtensionLoss());
 
+        // A trailing separator leaves only ".jpg" in the destination folder.
+        for (const QChar sep : {u'/', u'\\'}) {
+            const QString folder = u"sub"_s + sep;
+            const bool accepted = sep == u'\\' && QDir::separator() != sep;
+            plan.clear();
+            auto& replacement = static_cast<ActionStringRepl&>(plan.add(ActionType::StringRepl));
+            replacement.search = u"a"_s;
+            replacement.replace = folder;
+            CHECK(window.confirmExtensionLoss() == accepted);
+            plan.clear();
+            auto& insertion = static_cast<ActionStringIns&>(plan.add(ActionType::StringInsert));
+            insertion.newString = folder;
+            insertion.fromBegin = false;
+            CHECK(window.confirmExtensionLoss() == accepted);
+            plan.clear();
+            auto& fromList = static_cast<ActionFromList&>(plan.add(ActionType::FromList));
+            fromList.appendExt = true;
+            fromList.listContents = folder;
+            CHECK(window.confirmExtensionLoss() == accepted);
+        }
+
         files.clear();
         files.add(tmp.filePath(u"dir.old"_s));
         files.add(file.fileName());

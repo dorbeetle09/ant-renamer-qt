@@ -36,6 +36,7 @@ bool MainWindow::confirmHiddenFiles() {
 // Fast static pre-check: true only if some action in `plan` could drop or break a file's extension.
 // Avoids probing large lists (and disk I/O like EXIF/MP3/EPUB/hashes) when the plan cannot lose extensions.
 static bool planCanLoseExt(const ActionList& plan) {
+    auto hasSeparator = [](const QString& text) { return text.contains(u'\\') || lastDelim(text) >= 0; };
     // A literal suffix can be quoted, escaped or consumed by an unknown tag. Only skip simple, known masks.
     auto maskPreservesExt = [](const QString& mask, ActionType type) {
         if (!mask.endsWith(u"%ext%"_s) || mask.contains(u'"') || mask.contains(u'$') || mask.contains(QChar(0))) {
@@ -101,7 +102,7 @@ static bool planCanLoseExt(const ActionList& plan) {
             }
             case ActionType::StringRepl: {
                 const auto& sr = static_cast<const ActionStringRepl&>(a);
-                if (sr.inclExt || sr.onlyExt || sr.replace.isEmpty()) {
+                if (sr.inclExt || sr.onlyExt || sr.replace.isEmpty() || hasSeparator(sr.search) || hasSeparator(sr.replace)) {
                     return true;
                 }
                 break;
@@ -109,14 +110,16 @@ static bool planCanLoseExt(const ActionList& plan) {
             case ActionType::MultstrRepl:
             case ActionType::CharDel:
                 return true;  // deleting the whole base leaves only a leading dot
-            case ActionType::StringInsert:
-                if (static_cast<const ActionStringIns&>(a).ext) {
+            case ActionType::StringInsert: {
+                const auto& ins = static_cast<const ActionStringIns&>(a);
+                if (ins.ext || hasSeparator(ins.newString)) {
                     return true;
                 }
                 break;
+            }
             case ActionType::FromList: {
                 const auto& fl = static_cast<const ActionFromList&>(a);
-                if (!fl.appendExt || fl.onlyExt) {
+                if (!fl.appendExt || fl.onlyExt || hasSeparator(fl.listContents)) {
                     return true;
                 }
                 break;
